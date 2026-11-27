@@ -1,0 +1,30 @@
+{
+  "brandId": "total-meat",
+  "displayName": "Total Meat",
+  "tagline": {
+    "bg": "Прясно месо от местни ферми — с доставка до вашата врата",
+    "en": "Fresh meat from local farms — delivered to your door"
+  },
+  "defaultLocale": "bg",
+  "locales": ["bg", "en"],
+  "currency": "EUR",
+  "showBgnDual": true,
+  "serviceArea": "Павликени",
+  "contact": {
+    "phone": "+359 00 000 0000",
+    "email": "orders@total-meat.web.app"
+  },
+  "features": {
+    "loyalty": true,
+    "promos": true,
+    "phoneVerification": true,
+    "guestCheckout": true,
+    "adminSessionMinutes": 10
+  },
+  "pwa": {
+    "themeColor": "#FFFFFF",
+    "backgroundColor": "#FFFFFF",
+    "shortName": "Total Meat"
+  },
+  "firebaseProjectId": "total-meat"
+}

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+lib/
+*.log
+.env
+.env.local
+.env.*.local
+.secret.local
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/
+*-firebase-adminsdk-*.json
+serviceAccount*.json
+.DS_Store
+.lh-profile/
+lh-report.json

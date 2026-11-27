@@ -1,0 +1,92 @@
+rules_version = '2';
+
+// All mutations go through callable Cloud Functions (Admin SDK bypasses rules).
+// These rules govern direct client reads only — deny writes everywhere.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function staffPerms() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/staff/$(request.auth.uid))
+        ? get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.permissions
+        : [];
+    }
+
+    function hasPerm(perm) {
+      return perm in staffPerms() || 'owner' in staffPerms();
+    }
+
+    // Public catalog
+    match /products/{id} {
+      allow read: if resource.data.available == true || hasPerm('products.manage');
+      allow write: if false;
+    }
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Delivery config — public read (zone check + slot picker need it)
+    match /deliveryZones/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /deliverySlots/{id} {
+      allow read: if resource.data.active == true || hasPerm('slots.manage');
+      allow write: if false;
+    }
+
+    // Orders: customers read their own; staff with orders.view read all. No client writes.
+    match /orders/{id} {
+      allow read: if (signedIn() && resource.data.customer.uid == request.auth.uid)
+        || hasPerm('orders.view');
+      allow write: if false;
+    }
+
+    // Users: read own profile; customer-facing staff list all. Writes via functions.
+    match /users/{id} {
+      allow read: if (signedIn() && request.auth.uid == id) || hasPerm('customers.view');
+      allow write: if false;
+    }
+
+    // Staff: members read their own permission set; managers list all.
+    match /staff/{id} {
+      allow read: if (signedIn() && request.auth.uid == id) || hasPerm('staff.manage');
+      allow write: if false;
+    }
+
+    // Promo codes are validated server-side; staff may list for management.
+    match /promos/{id} {
+      allow read: if hasPerm('promos.manage');
+      allow write: if false;
+    }
+    match /loyaltyRules/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Public shop settings singleton.
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Email templates editable by template managers; audit log is server-only.
+    match /emailTemplates/{id} {
+      allow read: if hasPerm('templates.manage');
+      allow write: if false;
+    }
+    match /auditLog/{id} {
+      allow read: if false;
+      allow write: if false;
+    }
+    match /mail/{id} {
+      allow read: if false;
+      allow write: if false;
+    }
+  }
+}

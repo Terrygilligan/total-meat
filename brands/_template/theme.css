@@ -1,0 +1,50 @@
+/**
+ * total-meat palette — light butcher-paper theme.
+ * White surfaces, warm hairlines, near-black ink, oxblood accent.
+ */
+:root {
+  --bg-base: #ffffff;
+  --bg-raised: #ffffff;
+  --bg-sunken: #f7f5f1;
+  --bg-hover: #f1ede5;
+  --surface-paper: #f8f1e2;
+  --surface-paper-ink: #241c15;
+
+  --ink: #1c1917;
+  --ink-muted: #6f675d;
+  --ink-faint: #7d766c;
+
+  --accent-primary: #a32433;
+  --accent-primary-hover: #8a1e2b;
+  --accent-primary-ink: #ffffff;
+
+  --accent-ember: #b45309;
+  --accent-ember-ink: #ffffff;
+
+  --accent-herb: #4d7c4f;
+
+  --line: #e9e3d9;
+  --line-strong: #d7cfc2;
+
+  --status-success: #2e7d4f;
+  --status-warn: #b45309;
+  --status-error: #b3261e;
+  --status-info: #2f6690;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --font-display: 'Archivo', 'Arial Narrow', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+
+/* Brand-level overrides beyond tokens */
+.hero {
+  background: radial-gradient(1100px 320px at 85% -60%, rgba(163, 36, 51, 0.06), transparent),
+    var(--bg-base);
+}
+
+.price-tag {
+  border: 1px solid var(--line-strong);
+}

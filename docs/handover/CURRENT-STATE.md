@@ -1,0 +1,64 @@
+# Current state — 2026-11-27
+
+## Live
+
+- **Storefront:** https://total-meat.web.app (Firebase project `total-meat`)
+- **Repo:** `origin = https://github.com/Terrygilligan/total-meat.git` (initial
+  commit pushed 2026-11-27; folder was not versioned before that)
+- **Region:** everything `europe-west3` — Firestore `(default)`, Storage
+  `total-meat.firebasestorage.app`, all 29 functions, App Engine anchor, Scheduler.
+- **Deployed:** hosting, Firestore rules + indexes, storage rules, functions.
+- **Functions of note:** `sendMail` (mail collection → Brevo REST),
+  `dailySlotRollover` (scheduled 00:30 Sofia via Cloud Scheduler),
+  `placeOrder` (enforces email verification for registered users, phone OTP
+  for guests), `onOrderWritten` (queues status-change mail), plus the admin
+  upsert/delete callables.
+- **Seeded prod data:** 6 categories, 10 products (pork-only launch: 5 live —
+  кайма, плешка, ребра, кебапчета, луканка — all with images + detail fields;
+  5 non-pork hidden via `available:false`), 2 delivery zones
+  (Pavlikeni + villages), 14 slots, settings, loyalty rules, WELCOME10 promo,
+  email templates.
+- **Catalog media:** ~91 photos uploaded to `catalog/products/` in Storage
+  (public-read, token-free URLs); hero shows the localized pork-cuts diagram
+  (`PorkCutsDiagram.tsx`, public-domain `British_Pork_Cuts.svg` via `?raw`).
+- **Storefront deployed features:** pork cuts hero diagram, product details
+  card (origin/storage/cooking tips/best-for chips), continue-shopping
+  button, no landing category chips, footer nowrap fix.
+
+## Cost posture
+
+`npm run cost-check` → ALL CLEAR as of 2026-11-27: 28 Cloud Run services all
+scale-to-zero, one Scheduler job, App Engine app exists but zero services,
+gcf-artifacts 0.00 GB (1-day cleanup policy set). Only standing costs:
+Secret Manager versions (negligible) + Scheduler invocations. Run the check
+first thing each session — exit 1 = something is billing.
+
+## Known gaps / pending
+
+- `BREVO_API_KEY`/`RESEND_API_KEY` exist in Secret Manager as **placeholders** —
+  mail delivery fails 401 until a real key lands.
+- Google + Phone auth providers written but **not yet enabled in console**.
+- Auth email templates unbranded (default Firebase sender → lands in Junk).
+- No forgot-password flow wired.
+- No first staff account yet (`staff/{uid}` doc needed after sign-up).
+- Prod auth contains test account `terrythemeat@duck.com` (random password).
+
+## Accounts
+
+- Emulator: `owner@test.local`/`password1` (staff), `customer@test.local`/`password1`
+  (orders #1007 placed, #1008 delivered, addresses, 45 loyalty pts) — recreated
+  by `scripts/make-test-accounts.mjs` after each emulator restart.
+- Prod: `terrythemeat@duck.com` — created by the email-verification smoke test;
+  mail delivered (to Junk — branding fix pending).
+
+## Lighthouse (2026-11-27, localhost/emulator)
+
+Perf 76 / A11y 100 / BestPractices 77 (Google sign-in cookie — inherent) /
+SEO 100 / CLS 0. Report: `lh-report.json`. Re-run on prod for real numbers.
+
+## Sibling projects — do not touch from here
+
+`farmfresh-5e95e` hosts unrelated live apps (Utility Hub, Games Hub). Its
+31 orphaned legacy meat functions were deleted 2026-11-27. This repo deploys
+ONLY to `total-meat`. A committed `*-firebase-adminsdk-*.json` key still sits
+in the `meatorderingapp` repo — needs removal + rotation (operator item).

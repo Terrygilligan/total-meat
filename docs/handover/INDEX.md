@@ -1,0 +1,37 @@
+# Handover index — Total Meat platform
+
+Reading order for any new agent or reviewer:
+
+1. `AGENTS.md` (repo root) — permanent instructions: invariants, commands,
+   definition of done, agent behavior rules, top gotchas.
+2. `docs/MODEL.md` — data model (collections, fields, enums).
+3. `docs/DECISIONS.md` — locked product/architecture decisions.
+4. `docs/handover/CURRENT-STATE.md` — what's live, what's pending.
+5. `docs/handover/continuity/gotchas.md` — before touching emulators or deploy.
+6. `docs/DEPLOY.md` — provisioning + deploy runbook.
+
+Supporting docs:
+
+- `docs/handover/continuity/onboarding.md` — zero-to-running setup checklist.
+- `docs/handover/continuity/operations.md` — cost checks, mail ops, incidents.
+- `docs/handover/continuity/BUS-FACTOR.md` — when/what to update in these docs.
+- `docs/handover/log/` — dated append-only session log.
+
+## Open work queue (as of 2026-11-27)
+
+Operator items (console/UI only):
+
+- [ ] Real `BREVO_API_KEY` → `firebase functions:secrets:set BREVO_API_KEY`
+      (mail marks `delivery.state: ERROR` on the placeholder until then)
+- [ ] Authentication → Sign-in method: enable **Google** + **Phone** providers
+- [ ] Authentication → Templates: brand verification/reset emails (test mail
+      landed in Junk as `project-729269065760`); optional Brevo SMTP relay
+- [ ] Create first staff doc `staff/{uid}` `{permissions:['owner'], active:true}`
+      after first real sign-up
+- [ ] Optional: custom domain
+
+Code items:
+
+- [ ] Forgot-password flow (login page has no reset path yet)
+- [ ] `terrythemeat@duck.com` prod test account has a random password — decide
+      keep or delete once forgot-password exists

@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// Public read for catalog images; writes restricted to staff with
+// products.manage permission (checked via staff doc) or server-side uploads.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isStaffWriter() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/staff/$(request.auth.uid))
+        && ('products.manage' in firestore.get(/databases/(default)/documents/staff/$(request.auth.uid)).data.permissions
+            || 'owner' in firestore.get(/databases/(default)/documents/staff/$(request.auth.uid)).data.permissions);
+    }
+
+    match /catalog/{allPaths=**} {
+      allow read: if true;
+      allow write: if isStaffWriter()
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    match /brand/{allPaths=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

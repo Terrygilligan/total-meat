@@ -1,0 +1,24 @@
+{
+  "name": "total-meat-platform",
+  "private": true,
+  "version": "0.0.1",
+  "description": "White-label meat ordering & delivery platform — Firebase + Vite/React PWA",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "functions"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @totalmeat/web",
+    "build": "npm run build -w @totalmeat/web && npm run build -w functions",
+    "typecheck": "npm run typecheck -w @totalmeat/web && npm run typecheck -w functions",
+    "emulators": "firebase emulators:start",
+    "deploy": "firebase deploy --project total-meat",
+    "deploy:rules": "firebase deploy --project total-meat --only firestore:rules,storage:rules,firestore:indexes",
+    "new:brand": "node scripts/new-brand.mjs",
+    "cost-check": "node scripts/cost-check.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

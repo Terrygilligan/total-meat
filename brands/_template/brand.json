@@ -1,0 +1,24 @@
+{
+  "brandId": "template",
+  "displayName": "Brand Name",
+  "tagline": { "bg": "Слоган", "en": "Tagline" },
+  "defaultLocale": "bg",
+  "locales": ["bg", "en"],
+  "currency": "EUR",
+  "showBgnDual": false,
+  "serviceArea": "City",
+  "contact": { "phone": "", "email": "" },
+  "features": {
+    "loyalty": true,
+    "promos": true,
+    "phoneVerification": true,
+    "guestCheckout": true,
+    "adminSessionMinutes": 10
+  },
+  "pwa": {
+    "themeColor": "#FFFFFF",
+    "backgroundColor": "#FFFFFF",
+    "shortName": "Brand"
+  },
+  "firebaseProjectId": "your-project-id"
+}

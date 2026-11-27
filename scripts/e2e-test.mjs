@@ -1,0 +1,177 @@
+#!/usr/bin/env node
+/**
+ * E2E smoke test against the emulator suite (run via Windows node.exe):
+ * zone check → list slots → place COD order (guest) → staff weigh → deliver.
+ */
+process.env.FIRESTORE_EMULATOR_HOST ??= 'localhost:8080';
+process.env.GCLOUD_PROJECT ??= 'total-meat';
+
+import { initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
+initializeApp({ projectId: 'total-meat' });
+const db = getFirestore();
+
+const FN = 'http://localhost:5001/total-meat/europe-west3';
+const FS = 'http://localhost:8080/v1/projects/total-meat/databases/(default)/documents';
+const AUTH = 'http://localhost:9099/identitytoolkit.googleapis.com/v1';
+
+const pass = (name, ok, extra = '') =>
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${extra ? ' — ' + extra : ''}`);
+
+async function callable(name, data, idToken) {
+  const res = await fetch(`${FN}/${name}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+    },
+    body: JSON.stringify({ data }),
+  });
+  const json = await res.json();
+  if (!res.ok || json.error) throw new Error(`${name}: ${json.error?.message ?? res.status}`);
+  return json.result ?? json.data;
+}
+
+async function fsGet(path) {
+  const res = await fetch(`${FS}/${path}`);
+  if (!res.ok) throw new Error(`fsGet ${path}: ${res.status}`);
+  return res.json();
+}
+
+const num = (f) => Number(f?.doubleValue ?? f?.integerValue ?? 0);
+const str = (f) => f?.stringValue ?? '';
+
+try {
+  // 1. zone check
+  const zone = await callable('checkZone', { locality: 'Павликени' });
+  pass('checkZone Pavlikeni', zone.served === true && zone.zone?.name === 'Павликени');
+  const zoneId = zone.zone.id;
+
+  const noZone = await callable('checkZone', { locality: 'София' });
+  pass('checkZone Sofia rejected', noZone.served === false);
+
+  // 2. slots
+  const { slots } = await callable('listSlots', { zoneId });
+  pass('listSlots', slots.length > 0, `${slots.length} slots`);
+  const slot = slots[0];
+
+  // 3. fetch an available product from emulator REST (rules require the filter)
+  const qRes = await fetch(`${FS}:runQuery`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId: 'products' }],
+        where: { fieldFilter: { field: { fieldPath: 'available' }, op: 'EQUAL', value: { booleanValue: true } } },
+        limit: 50,
+      },
+    }),
+  }).then((r) => r.json());
+  // highest-priced product so the order clears every zone minimum
+  const prodDocs = qRes.filter((e) => e.document);
+  if (!prodDocs.length) throw new Error('no available products in catalog');
+  const doc0 = prodDocs.reduce((a, b) =>
+    num(a.document.fields.pricePerUnit) >= num(b.document.fields.pricePerUnit) ? a : b,
+  ).document;
+  const productId = doc0.name.split('/').pop();
+  const price = num(doc0.fields.pricePerUnit);
+  pass('catalog readable', !!productId && price > 0, `${productId} @ €${price}`);
+
+  // 4. guest placeOrder — qty sized to clear the €15 zone minimum
+  const qty = Math.max(0.5, Math.ceil((20 / price) * 10) / 10);
+  const placed = await callable('placeOrder', {
+    items: [{ productId, requestedQty: qty }],
+    zoneId,
+    slotId: slot.id,
+    address: { recipientName: 'Тест Тестов', phone: '+359888000111', street: 'ул. Тест 1', locality: 'Павликени' },
+    customerName: 'Тест Тестов',
+    phone: '+359888000111',
+    promoCode: 'WELCOME10',
+  });
+  pass(
+    'placeOrder guest + promo',
+    !!placed.orderId && placed.orderNumber > 1000,
+    `#${placed.orderNumber} est €${placed.totalEstimate}`,
+  );
+
+  // min-order rejection (zone2 needs €25)
+  try {
+    await callable('placeOrder', {
+      items: [{ productId, requestedQty: 0.5 }],
+      zoneId: 'zone2',
+      slotId: slot.id,
+      address: { recipientName: 'X', phone: '1', street: 'x', locality: 'Бяла' },
+      customerName: 'X', phone: '1',
+    });
+    pass('min-order rejection', false);
+  } catch (e) {
+    pass('min-order rejection', /minimum|Minimum/.test(e.message), e.message.slice(0, 60));
+  }
+
+  // 5. staff user via auth emulator + owner perms via firestore REST
+  let signUp = await fetch(`${AUTH}/accounts:signUp?key=fake`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'owner@test.local', password: 'password1', returnSecureToken: true }),
+  }).then((r) => r.json());
+  if (signUp.error?.message === 'EMAIL_EXISTS') {
+    signUp = await fetch(`${AUTH}/accounts:signInWithPassword?key=fake`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'owner@test.local', password: 'password1', returnSecureToken: true }),
+    }).then((r) => r.json());
+  }
+  const uid = signUp.localId;
+  const idToken = signUp.idToken;
+  pass('auth emulator user', !!uid && !!idToken);
+
+  // staff doc via admin SDK (rules deny client writes — as they should)
+  await db.doc(`staff/${uid}`).set({
+    uid, displayName: 'Owner', email: 'owner@test.local',
+    permissions: ['owner'], active: true, createdAt: new Date().toISOString(),
+  });
+
+  // 6. staff flow: confirm → weighing → recordWeights → packed → out_for_delivery → delivered
+  await callable('advanceStatus', { orderId: placed.orderId, to: 'confirmed' }, idToken);
+  const w = await callable(
+    'recordWeights',
+    { orderId: placed.orderId, weights: [{ productId, actualQty: 0.55 }] },
+    idToken,
+  );
+  pass('recordWeights', w.ok === true);
+
+  const order = (await db.doc(`orders/${placed.orderId}`).get()).data();
+  const discount = order.totals.discount;
+  pass('promo discount recorded', discount > 0, `€${discount} off`);
+  const lineActual = order.items[0].lineActual;
+  const totalActual = order.totals.totalActual;
+  // weighed 0.55 kg regardless of the requested qty
+  pass(
+    'weigh-in totals',
+    Math.abs(lineActual - 0.55 * price) < 0.01 && totalActual > 0,
+    `lineActual €${lineActual}, total €${totalActual}`,
+  );
+
+  for (const to of ['packed', 'out_for_delivery', 'delivered']) {
+    await callable('advanceStatus', { orderId: placed.orderId, to }, idToken);
+  }
+  const final = (await db.doc(`orders/${placed.orderId}`).get()).data();
+  pass('delivered', final.status === 'delivered');
+
+  // audit written by staff callables
+  const audit = await db.collection('auditLog').limit(20).get();
+  pass('auditLog written', audit.size >= 4, `${audit.size} entries`);
+
+  // 7. permission denial: unauthenticated recordWeights
+  try {
+    await callable('recordWeights', { orderId: placed.orderId, weights: [] });
+    pass('unauth weigh denied', false);
+  } catch {
+    pass('unauth weigh denied', true);
+  }
+
+  console.log('\nE2E complete.');
+} catch (e) {
+  pass('FATAL', false, e.message);
+  process.exit(1);
+}
