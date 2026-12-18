@@ -102,7 +102,7 @@ costs you time — same change as the fix.
 
 - **Cause:** `deliveryZones` docs carry `minOrder` € values.
 - **Rule:** size test orders dynamically from product price (see
-  `scripts/e2e.mjs` — picks priciest product, qty to clear the minimum).
+  `scripts/e2e-test.mjs` — picks priciest product, qty to clear the minimum).
 
 ### Slot queries return nothing
 

@@ -19,7 +19,8 @@
     "promos": true,
     "phoneVerification": true,
     "guestCheckout": true,
-    "adminSessionMinutes": 10
+    "adminSessionMinutes": 10,
+    "cutsDiagram": true
   },
   "pwa": {
     "themeColor": "#FFFFFF",

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b tsconfig.json tsconfig.node.json && vite build",
-    "typecheck": "tsc -b --noEmit false --emitDeclarationOnly false",
+    "typecheck": "tsc -b tsconfig.json tsconfig.node.json",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -56,7 +56,7 @@ FIREBASE="C:\\Users\\terry\\AppData\\Roaming\\npm\\node_modules\\firebase-tools\
 "$NODE" "$FIREBASE" deploy --project total-meat
 "$NODE" scripts/seed.mjs            # seed emulators; --prod + CONFIRM=yes + FIREBASE_CLI_TOKEN for prod
 "$NODE" scripts/make-test-accounts.mjs   # recreate emulator test accounts
-"$NODE" scripts/e2e.mjs             # full E2E suite against emulators (13 checks)
+"$NODE" scripts/e2e-test.mjs             # full E2E suite against emulators (13 checks)
 "$NODE" scripts/cost-check.mjs      # daily leak check (needs gcloud auth); exit 1 = something bills
 ```
 
@@ -69,7 +69,7 @@ Test accounts (emulator only): `owner@test.local`/`password1` (staff, owner perm
 ## 3. Definition of done
 
 1. `npm run build` clean (typecheck + web + functions).
-2. `scripts/e2e.mjs` passes against the emulator suite when the change touches ordering,
+2. `scripts/e2e-test.mjs` passes against the emulator suite when the change touches ordering,
    auth, slots, or rules.
 3. Every invariant in §1 that the change touches is preserved.
 4. Docs updated **in the same change**: `MODEL.md` for schema/field changes, `DECISIONS.md`
@@ -156,7 +156,8 @@ Condensed list — full symptom→cause→workaround detail lives in
 - i18n lives in `brands/<brand>/i18n/{bg,en}.json`, loaded via `import.meta.glob` in
   `apps/web/src/i18n/index.ts` — NOT `apps/web/src/i18n`.
 - `brand.json` `features` flags drive behavior: `guestCheckout`, `phoneVerification`,
-  `adminSessionMinutes` (admin idle-timeout), `showBgnDual`.
+  `adminSessionMinutes` (admin idle-timeout), `showBgnDual`, `cutsDiagram`
+  (pork-cuts hero vs `hero.image` photo hero on Home).
 - `firestore.rules` changes hit the LIVE storefront — test against emulators first.
 - Emulator data is ephemeral — restart = reseed.
 
@@ -166,7 +167,7 @@ Latest: Perf 76 / A11y 100 / BP 77 (Google-sign-in cookie) / SEO 100 — `lh-rep
 
 ## 6. Current state (2026-11 snapshot)
 
-- Deployed: hosting + rules + indexes + all 29 functions (`europe-west3`), incl. `sendMail`
+- Deployed: hosting + rules + indexes + all 28 functions (`europe-west3`), incl. `sendMail`
   and scheduled `dailySlotRollover` (00:30 Sofia). Seeded: 6 categories, 10 products,
   2 zones, 14 slots, settings, loyalty, WELCOME10, email templates.
 - Pending on operator (see `DEPLOY.md`): real Brevo API key; enable Google + Phone auth

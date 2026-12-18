@@ -6,11 +6,16 @@
 - **GV demo preview:** https://goliamo-vranovo-demo.web.app — static landing
   mockup (`preview/goliamo-vranovo/`) for the Golyamo Vranovo stakeholder
   pitch; separate hosting site, `gv-demo` target in firebase.json. Not a
-  functional shop — landing page only.
+  functional shop — landing page only. **Approved by stakeholders 2026-12-18.**
+- **GV brand (Stage B, built — local only):** `brands/goliamo-vranovo/` is a
+  full brand config (theme.css in their palette, logo webp→svg, i18n,
+  12-product `seed.catalog.json` with Sofia+Ruse zones). Render verified in
+  dev via `BRAND=goliamo-vranovo npm run dev` + `scripts/seed-brand.mjs`.
+  NOT deployed — needs its own Firebase project (Stage C, DEPLOY.md runbook).
 - **Repo:** `origin = https://github.com/Terrygilligan/total-meat.git` (initial
   commit pushed 2026-11-27; folder was not versioned before that)
 - **Region:** everything `europe-west3` — Firestore `(default)`, Storage
-  `total-meat.firebasestorage.app`, all 29 functions, App Engine anchor, Scheduler.
+  `total-meat.firebasestorage.app`, all 28 functions, App Engine anchor, Scheduler.
 - **Deployed:** hosting, Firestore rules + indexes, storage rules, functions.
 - **Functions of note:** `sendMail` (mail collection → Brevo REST),
   `dailySlotRollover` (scheduled 00:30 Sofia via Cloud Scheduler),

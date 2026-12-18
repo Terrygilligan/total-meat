@@ -8,7 +8,7 @@ app `europe-west3` (required for Cloud Scheduler), `BREVO_API_KEY` +
 `RESEND_API_KEY` placeholder secrets, Artifact Registry 1-day cleanup policy.
 
 Deployed: hosting, `firestore.rules`, `firestore.indexes.json`,
-`storage.rules`, all 29 functions (`europe-west3`), `dailySlotRollover`
+`storage.rules`, all 28 functions (`europe-west3`), `dailySlotRollover`
 scheduler job (00:30 Europe/Sofia). Seeded: 6 categories, 10 products,
 2 zones (Павликени + villages), 14 slots, settings, loyalty, WELCOME10,
 email templates.

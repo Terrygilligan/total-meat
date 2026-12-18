@@ -75,8 +75,12 @@ await db.doc(`users/${cust.uid}`).set({
 // products + slots for orders
 const prods = await db.collection('products').where('available', '==', true).limit(3).get();
 const [p1, p2] = prods.docs.map((d) => ({ id: d.id, ...d.data() }));
-const slots = await db.collection('deliverySlots').where('zoneIds', 'array-contains', 'zone1').limit(3).get();
-const s1 = slots.docs[0], s2 = slots.docs[1] ?? slots.docs[0];
+const slots = await db.collection('deliverySlots').where('zoneIds', 'array-contains', 'zone1').get();
+// Today's slots may already be past cutoff — pick the first future ones.
+const usable = slots.docs
+  .filter((d) => d.data().cutoffAt > new Date().toISOString())
+  .sort((a, b) => (a.data().date + a.data().startTime).localeCompare(b.data().date + b.data().startTime));
+const s1 = usable[0], s2 = usable[1] ?? usable[0];
 
 const addr = {
   recipientName: 'Мария Тестова', phone: '+359888123456',

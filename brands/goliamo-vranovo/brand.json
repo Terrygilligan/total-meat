@@ -1,0 +1,48 @@
+{
+  "brandId": "goliamo-vranovo",
+  "displayName": "Свинекомплекс Голямо Враново",
+  "tagline": {
+    "bg": "Магазини за свинско месо и месни продукти — с доставка до вас",
+    "en": "Pork & meat products shops — delivered to you"
+  },
+  "defaultLocale": "bg",
+  "locales": ["bg", "en"],
+  "currency": "EUR",
+  "showBgnDual": true,
+  "serviceArea": "София · Русе",
+  "contact": {
+    "phone": "+359 897 814 832",
+    "email": "office@svk-invest.com"
+  },
+  "features": {
+    "loyalty": true,
+    "promos": true,
+    "phoneVerification": true,
+    "guestCheckout": true,
+    "adminSessionMinutes": 10,
+    "cutsDiagram": false
+  },
+  "hero": {
+    "kicker": {
+      "bg": "Свинекомплекс Голямо Враново · от 1993 г.",
+      "en": "Golyamo Vranovo Pork Complex · est. 1993"
+    },
+    "cta": { "bg": "Поръчай сега →", "en": "Order now →" },
+    "image": "/brand/hero.jpg",
+    "caption": {
+      "bg": "Собствен цех за месопреработка · с. Голямо Враново",
+      "en": "Own meat-processing plant · Golyamo Vranovo"
+    },
+    "stats": [
+      { "value": "100+", "label": { "bg": "месни продукта", "en": "meat products" } },
+      { "value": "9", "label": { "bg": "фирмени магазина", "en": "company stores" } },
+      { "value": "София · Русе", "label": { "bg": "зони за доставка", "en": "delivery zones" } }
+    ]
+  },
+  "pwa": {
+    "themeColor": "#1e1e1e",
+    "backgroundColor": "#fbf6ee",
+    "shortName": "Враново"
+  },
+  "firebaseProjectId": "goliamo-vranovo"
+}
