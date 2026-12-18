@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Свинекомплекс Голямо Враново — онлайн магазин (демо)</title>
+<meta name="description" content="Демонстрация на онлайн магазин за Свинекомплекс Голямо Враново — прясно свинско месо и месни продукти с доставка.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/webp" href="img/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-base:#fbf6ee; --bg-raised:#ffffff; --bg-sunken:#f2ead9; --bg-hover:#ece2cd;
+  --surface-paper:#f7efdd; --surface-paper-ink:#241c15;
+  --ink:#1e1e1e; --ink-muted:#6e6e6e; --ink-faint:#8a8a8a;
+  --accent:#BE180B; --accent-hover:#9a1004; --accent-ink:#ffffff;
+  --line:#ddd5c4; --line-strong:#cfc6ae;
+  --dark:#0a0a0a; --dark-2:#1e1e1e;
+  --radius-md:10px; --radius-lg:16px;
+  --font-display:'Playfair Display',Georgia,serif;
+  --font-body:'Inter','Segoe UI',system-ui,sans-serif;
+}
+* { box-sizing:border-box; margin:0; }
+html { scroll-behavior:smooth; }
+body { font-family:var(--font-body); background:var(--bg-base); color:var(--ink); font-size:15px; }
+
+header.site { position:sticky; top:0; z-index:10; background:#fff; border-bottom:1px solid var(--line); }
+.site-inner { max-width:1120px; margin:0 auto; padding:.7rem 1.25rem; display:flex; align-items:center; gap:1rem; }
+.site-logo { display:flex; align-items:center; gap:.6rem; }
+.site-logo img { height:44px; display:block; }
+.demo-pill { font-size:.65rem; font-weight:700; letter-spacing:.12em; background:var(--accent); color:#fff;
+  padding:.2rem .5rem; border-radius:4px; }
+nav { margin-left:auto; display:flex; align-items:center; gap:1.15rem; }
+nav a { color:var(--ink); text-decoration:none; font-weight:500; font-size:.95rem; cursor:default; }
+nav a:hover { color:var(--accent); }
+.lang { display:flex; border:1px solid var(--line-strong); border-radius:6px; overflow:hidden; font-size:.8rem; font-weight:600; }
+.lang span { padding:.3rem .55rem; }
+.lang .on { background:var(--accent); color:#fff; }
+
+.hero { position:relative; color:#fff; overflow:hidden; }
+.hero::before { content:''; position:absolute; inset:0;
+  background:url('img/hero-banner-butcher.jpg.jpg') center/cover no-repeat; }
+.hero::after { content:''; position:absolute; inset:0;
+  background:linear-gradient(180deg, rgba(10,10,10,.62), rgba(10,10,10,.78) 70%, rgba(10,10,10,.9)),
+             radial-gradient(900px 300px at 80% -20%, rgba(190,24,11,.35), transparent); }
+.hero-inner { position:relative; z-index:1; max-width:1120px; margin:0 auto; padding:5.5rem 1.25rem 5rem; }
+.hero-kicker { font-size:.8rem; letter-spacing:.22em; text-transform:uppercase; color:#e8b9a8; font-weight:600; margin-bottom:1rem; }
+.hero h1 { font-family:var(--font-display); font-weight:600; font-size:3rem; line-height:1.12; max-width:16ch; }
+.hero p { margin-top:1.1rem; font-size:1.06rem; color:#ddd3c2; max-width:52ch; line-height:1.55; }
+.hero-cta { display:inline-block; margin-top:1.8rem; background:var(--accent); color:#fff; text-decoration:none;
+  font-weight:600; padding:.85rem 1.9rem; border-radius:var(--radius-md); font-size:1rem; }
+.hero-cta:hover { background:var(--accent-hover); }
+.hero-meta { margin-top:2.6rem; display:flex; gap:2.4rem; font-size:.85rem; color:#b9b1a2; flex-wrap:wrap; }
+.hero-meta b { display:block; color:#fff; font-family:var(--font-display); font-size:1.35rem; font-weight:600; }
+
+.wrap { max-width:1120px; margin:0 auto; padding:0 1.25rem; }
+.row-between { display:flex; justify-content:space-between; align-items:center; margin:2.2rem 0 1.1rem; flex-wrap:wrap; gap:.8rem; }
+.row-between h2 { font-family:var(--font-display); font-size:1.5rem; font-weight:600; }
+.search { margin-left:auto; max-width:220px; width:100%; padding:.55rem .8rem; border:1px solid var(--line-strong);
+  border-radius:8px; background:#fff; font:inherit; }
+.grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1.1rem; padding-bottom:3rem; }
+@media (max-width:980px) { .grid { grid-template-columns:repeat(2,1fr); } }
+@media (max-width:560px) { .grid { grid-template-columns:1fr; } .hero h1 { font-size:2.1rem; } }
+.card { background:var(--bg-raised); border:1px solid var(--line); border-radius:var(--radius-lg); overflow:hidden;
+  display:flex; flex-direction:column; }
+.card img { width:100%; aspect-ratio:4/3; object-fit:cover; background:var(--bg-sunken); }
+.card .body { padding:.75rem .9rem 1rem; display:flex; flex-direction:column; gap:.35rem; flex:1; }
+.card h3 { font-family:var(--font-display); font-size:1.02rem; font-weight:600; }
+.card .sub { font-size:.8rem; color:var(--ink-muted); }
+.card .foot { margin-top:auto; display:flex; align-items:center; justify-content:space-between; padding-top:.45rem; }
+.price { background:var(--surface-paper); color:var(--surface-paper-ink); border:1px solid var(--line-strong);
+  border-radius:6px; padding:.28rem .55rem; font-weight:700; font-size:.95rem; }
+.price small { display:block; font-weight:500; font-size:.68rem; color:var(--ink-muted); }
+.add { background:var(--accent); color:var(--accent-ink); border:0; border-radius:8px; padding:.5rem .9rem;
+  font:600 .85rem var(--font-body); cursor:pointer; }
+.add:hover { background:var(--accent-hover); }
+.chip { display:inline-block; font-size:.68rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase;
+  color:var(--accent); border:1px solid var(--accent); border-radius:999px; padding:.15rem .5rem; width:max-content; }
+
+footer { background:var(--dark); color:#b9b1a2; }
+.foot-inner { max-width:1120px; margin:0 auto; padding:2.4rem 1.25rem; display:flex; gap:2.5rem; flex-wrap:wrap; align-items:flex-start; }
+.foot-inner img { height:40px; }
+.foot-col { font-size:.85rem; line-height:1.7; }
+.foot-col b { color:#fff; display:block; margin-bottom:.3rem; font-family:var(--font-display); font-weight:600; }
+.foot-col a { color:#b9b1a2; text-decoration:none; }
+.copyright { border-top:1px solid #262626; padding:.9rem 1.25rem; font-size:.75rem; color:#777; text-align:center; }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="site-inner">
+    <a class="site-logo" href="#">
+      <img src="img/logo.webp" alt="Свинекомплекс Голямо Враново">
+      <span class="demo-pill">ДЕМО</span>
+    </a>
+    <nav>
+      <a href="#products">Магазин</a><a href="#">Кошница</a><a href="#">Вход</a>
+      <div class="lang"><span class="on">BG</span><span>EN</span></div>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-kicker">Свинекомплекс Голямо Враново · от 1993 г.</div>
+    <h1>Прясно свинско месо и месни продукти — с доставка до вас</h1>
+    <p>Над 100 вида трайни и малотрайни продукти от собствен цех за месопреработка в с. Голямо Враново. Поръчайте онлайн — доставяме в София и Русе, плащате при получаване.</p>
+    <a class="hero-cta" href="#products">Поръчай сега →</a>
+    <div class="hero-meta">
+      <div><b>100+</b>месни продукта</div>
+      <div><b>9</b>фирмени магазина</div>
+      <div><b>София · Русе</b>зони за доставка</div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap" id="products">
+  <div class="row-between">
+    <h2>Нашите продукти</h2>
+    <input class="search" placeholder="Търси месо…">
+  </div>
+  <div class="grid">
+    <div class="card"><img src="img/lukanka-svinska-500x334.jpg" alt="Луканка свинска"><div class="body">
+      <span class="chip">Трайни колбаси</span><h3>Луканка свинска</h3><div class="sub">сурово-сушена · ~0.45 кг</div>
+      <div class="foot"><span class="price">€14.90<small>29.14 лв / кг</small></span><button class="add">Добави</button></div></div></div>
+    <div class="card"><img src="img/shpekov-salam-ruse-500x334.jpg" alt="Шпеков салам Русе"><div class="body">
+      <span class="chip">Трайни колбаси</span><h3>Шпеков салам „Русе"</h3><div class="sub">~0.40 кг</div>
+      <div class="foot"><span class="price">€11.50<small>22.49 лв / кг</small></span><button class="add">Добави</button></div></div></div>
+    <div class="card"><img src="img/pleshka-s-kost-i-koja-500x500.jpg" alt="Свинска плешка с кост"><div class="body">
+      <span class="chip">Меса трупни</span><h3>Свинска плешка с кост</h3><div class="sub">прясна · на кг</div>
+      <div class="foot"><span class="price">€7.90<small>15.45 лв / кг</small></span><button class="add">Добави</button></div></div></div>
+    <div class="card"><img src="img/gril-nadenica-500x500.jpg" alt="Грил наденица"><div class="body">
+      <span class="chip">Малотрайни колбаси</span><h3>Грил наденица</h3><div class="sub">~0.60 кг</div>
+      <div class="foot"><span class="price">€9.20<small>18.00 лв / кг</small></span><button class="add">Добави</button></div></div></div>
+    <div class="card"><img src="img/kebapp-500x500.jpg" alt="Кебапчета"><div class="body">
+      <span class="chip">Млени меса</span><h3>Кебапчета</h3><div class="sub">~0.50 кг · 8 бр.</div>
+      <div class="foot"><span class="price">€8.40<small>16.43 лв / кг</small></span><button class="add">Добави</button></div></div></div>
+    <div class="card"><img src="img/surovo-sushen-vrat-500x500.jpg" alt="Сурово-сушен врат"><div class="body">
+      <span class="chip">Трайни колбаси</span><h3>Сурово-сушен врат</h3><div class="sub">~0.30 кг</div>
+      <div class="foot"><span class="price">€16.80<small>32.86 лв / кг</small></span><button class="add">Добави</button></div></div></div>
+    <div class="card"><img src="img/thumbnail_domashen-pastet-500x529.jpg" alt="Домашен пастет"><div class="body">
+      <span class="chip">Пастети</span><h3>Домашен пастет</h3><div class="sub">~0.25 кг</div>
+      <div class="foot"><span class="price">€6.30<small>12.32 лв / кг</small></span><button class="add">Добави</button></div></div></div>
+    <div class="card"><img src="img/susheni-pruchitsi-500x500.jpg" alt="Сушени пръчици"><div class="body">
+      <span class="chip">Трайни колбаси</span><h3>Сушени пръчици</h3><div class="sub">~0.20 кг</div>
+      <div class="foot"><span class="price">€18.50<small>36.18 лв / кг</small></span><button class="add">Добави</button></div></div></div>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-inner">
+    <img src="img/logo.webp" alt="Враново">
+    <div class="foot-col"><b>София</b>ул. „Проф. д-р А. Станишев" 4, жк. Люлин 1<br><a href="tel:+359897814832">+359 897 814 832</a><br><a href="mailto:boyan_vranovo@abv.bg">boyan_vranovo@abv.bg</a></div>
+    <div class="foot-col"><b>Русе</b>с. Голямо Враново, общ. Сливо Поле<br><a href="tel:+359886319544">+359 886 319 544</a><br><a href="mailto:office@svk-invest.com">office@svk-invest.com</a></div>
+    <div class="foot-col"><b>Доставка</b>София и Русе · наложен платеж<br>Поръчки до 18:00 за следващия ден</div>
+  </div>
+  <div class="copyright">© Свинекомплекс Голямо Враново Инвест АД — демонстрация на платформата за онлайн поръчки</div>
+</footer>
+
+</body>
+</html>

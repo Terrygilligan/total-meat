@@ -3,6 +3,10 @@
 ## Live
 
 - **Storefront:** https://total-meat.web.app (Firebase project `total-meat`)
+- **GV demo preview:** https://goliamo-vranovo-demo.web.app — static landing
+  mockup (`preview/goliamo-vranovo/`) for the Golyamo Vranovo stakeholder
+  pitch; separate hosting site, `gv-demo` target in firebase.json. Not a
+  functional shop — landing page only.
 - **Repo:** `origin = https://github.com/Terrygilligan/total-meat.git` (initial
   commit pushed 2026-11-27; folder was not versioned before that)
 - **Region:** everything `europe-west3` — Firestore `(default)`, Storage

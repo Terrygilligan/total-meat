@@ -3,6 +3,13 @@
     "default": "total-meat",
     "total-meat": "total-meat"
   },
-  "targets": {},
+  "targets": {
+    "total-meat": {
+      "hosting": {
+        "app": ["total-meat"],
+        "gv-demo": ["goliamo-vranovo-demo"]
+      }
+    }
+  },
   "etags": {}
 }
