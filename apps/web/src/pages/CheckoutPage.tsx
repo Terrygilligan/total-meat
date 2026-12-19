@@ -2,21 +2,26 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { RecaptchaVerifier, signInWithPhoneNumber, type ConfirmationResult } from 'firebase/auth';
-import { auth } from '../lib/firebase';
+import { collection, getDocs, orderBy, query } from 'firebase/firestore';
+import { auth, db } from '../lib/firebase';
 import { api } from '../lib/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import type { DeliverySlot, DeliveryZone } from '@shared/index';
+import type { DeliverySlot, DeliveryZone, PickupPoint } from '@shared/index';
 import { eur } from '../lib/format';
 import brand from '@brand/brand.config';
 
 export default function CheckoutPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const nav = useNavigate();
   const { lines, subtotal, clear } = useCart();
   const { user, sendVerification, reloadUser } = useAuth();
   const [verifySent, setVerifySent] = useState(false);
 
+  const [method, setMethod] = useState<'delivery' | 'pickup'>('delivery');
+  const [pickupPoints, setPickupPoints] = useState<PickupPoint[]>([]);
+  const [pickupPointId, setPickupPointId] = useState('');
   const [name, setName] = useState(user?.displayName ?? '');
   const [phone, setPhone] = useState('');
   const [street, setStreet] = useState('');
@@ -38,10 +43,30 @@ export default function CheckoutPage() {
   const confirmRef = useRef<ConfirmationResult | null>(null);
   const recaptchaDiv = useRef<HTMLDivElement>(null);
 
+  const pickupEnabled = brand.features.pickup === true;
   const needOtp = brand.features.phoneVerification && otpStep !== 'verified';
   // Registered email/password accounts must verify email before ordering.
   // Google accounts arrive verified; phone-auth users have no email to verify.
   const needsEmailVerify = !!user?.email && !user.emailVerified;
+  const fulfillmentReady = method === 'delivery' ? !!zone : !!pickupPointId;
+
+  useEffect(() => {
+    if (!pickupEnabled) return;
+    getDocs(query(collection(db, 'pickupPoints'), orderBy('sortOrder'))).then((s) =>
+      setPickupPoints(
+        s.docs.map((d) => ({ id: d.id, ...d.data() }) as PickupPoint).filter((p) => p.active),
+      ),
+    );
+  }, [pickupEnabled]);
+
+  const selectPickupPoint = async (id: string) => {
+    setPickupPointId(id);
+    setSlotId('');
+    setSlots([]);
+    if (!id) return;
+    const s = await api.listSlots({ pickupPointId: id });
+    setSlots(s.data.slots as DeliverySlot[]);
+  };
 
   const checkZone = async () => {
     setBusy(true);
@@ -102,12 +127,29 @@ export default function CheckoutPage() {
     setError('');
     try {
       const res = await api.placeOrder({
-        items: lines.map((l) => ({ productId: l.productId, requestedQty: l.qty })),
-        zoneId: zone!.id,
+        items: lines.map((l) => ({
+          productId: l.productId,
+          requestedQty: l.qty,
+          ...(l.note ? { note: l.note } : {}),
+        })),
+        method,
+        ...(method === 'delivery'
+          ? {
+              zoneId: zone!.id,
+              address: {
+                recipientName: name,
+                phone,
+                street,
+                locality,
+                postalCode: postcode || undefined,
+                notes: notes || undefined,
+              },
+            }
+          : { pickupPointId }),
         slotId,
-        address: { recipientName: name, phone, street, locality, postalCode: postcode || undefined, notes: notes || undefined },
         customerName: name,
         phone,
+        locale: lang,
         promoCode: promo?.code,
       });
       clear();
@@ -118,7 +160,8 @@ export default function CheckoutPage() {
     setBusy(false);
   };
 
-  const fee = promo?.kind === 'free_delivery' ? 0 : zone?.deliveryFee ?? 0;
+  const fee =
+    method === 'pickup' || promo?.kind === 'free_delivery' ? 0 : (zone?.deliveryFee ?? 0);
   const total = Math.max(0, subtotal + fee - (promo?.discount ?? 0));
 
   if (lines.length === 0) {
@@ -130,34 +173,81 @@ export default function CheckoutPage() {
       <div className="stack">
         <h2>{t('checkout.title')}</h2>
 
-        <div className="card stack">
-          <h3 style={{ margin: 0 }}>{t('checkout.your_details')}</h3>
-          <div className="field"><label>{t('checkout.name')}</label>
-            <input value={name} onChange={(e) => setName(e.target.value)} /></div>
-          <div className="field"><label>{t('checkout.phone')}</label>
-            <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+359" /></div>
-          <div className="field"><label>{t('checkout.street')}</label>
-            <input value={street} onChange={(e) => setStreet(e.target.value)} /></div>
-          <div className="row">
-            <div className="field" style={{ flex: 2 }}><label>{t('checkout.locality')}</label>
-              <input value={locality} onChange={(e) => { setLocality(e.target.value); setZoneChecked(false); setZone(null); }} /></div>
-            <div className="field" style={{ flex: 1 }}><label>{t('checkout.postcode')}</label>
-              <input value={postcode} onChange={(e) => setPostcode(e.target.value)} /></div>
+        {pickupEnabled && (
+          <div className="card stack">
+            <div className="row">
+              <button
+                className={method === 'delivery' ? 'btn-primary' : 'btn-secondary'}
+                onClick={() => setMethod('delivery')}
+              >
+                {t('checkout.method_delivery')}
+              </button>
+              <button
+                className={method === 'pickup' ? 'btn-primary' : 'btn-secondary'}
+                onClick={() => { setMethod('pickup'); setSlotId(''); }}
+              >
+                {t('checkout.method_pickup')}
+              </button>
+            </div>
           </div>
-          <div className="field"><label>{t('checkout.notes')}</label>
-            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} /></div>
-          <button className="btn-secondary" disabled={busy || !locality} onClick={checkZone}>
-            {t('checkout.zone_check')}
-          </button>
-          {zoneChecked && zone && (
-            <div className="notice notice-ok">{t('checkout.zone_ok', { zone: zone.name, fee: zone.deliveryFee })}</div>
-          )}
-          {zoneChecked && !zone && (
-            <div className="notice notice-err">{t('checkout.zone_fail')}</div>
-          )}
-        </div>
+        )}
 
-        {zone && (
+        {method === 'delivery' ? (
+          <div className="card stack">
+            <h3 style={{ margin: 0 }}>{t('checkout.your_details')}</h3>
+            <div className="field"><label>{t('checkout.name')}</label>
+              <input value={name} onChange={(e) => setName(e.target.value)} /></div>
+            <div className="field"><label>{t('checkout.phone')}</label>
+              <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+359" /></div>
+            <div className="field"><label>{t('checkout.street')}</label>
+              <input value={street} onChange={(e) => setStreet(e.target.value)} /></div>
+            <div className="row">
+              <div className="field" style={{ flex: 2 }}><label>{t('checkout.locality')}</label>
+                <input value={locality} onChange={(e) => { setLocality(e.target.value); setZoneChecked(false); setZone(null); }} /></div>
+              <div className="field" style={{ flex: 1 }}><label>{t('checkout.postcode')}</label>
+                <input value={postcode} onChange={(e) => setPostcode(e.target.value)} /></div>
+            </div>
+            <div className="field"><label>{t('checkout.notes')}</label>
+              <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} /></div>
+            <button className="btn-secondary" disabled={busy || !locality} onClick={checkZone}>
+              {t('checkout.zone_check')}
+            </button>
+            {zoneChecked && zone && (
+              <div className="notice notice-ok">{t('checkout.zone_ok', { zone: zone.name, fee: zone.deliveryFee })}</div>
+            )}
+            {zoneChecked && !zone && (
+              <div className="notice notice-err">{t('checkout.zone_fail')}</div>
+            )}
+          </div>
+        ) : (
+          <div className="card stack">
+            <h3 style={{ margin: 0 }}>{t('checkout.your_details')}</h3>
+            <div className="field"><label>{t('checkout.name')}</label>
+              <input value={name} onChange={(e) => setName(e.target.value)} /></div>
+            <div className="field"><label>{t('checkout.phone')}</label>
+              <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+359" /></div>
+            <div className="field"><label>{t('checkout.pickup_point')}</label>
+              <div className="slot-grid">
+                {pickupPoints.map((p) => (
+                  <div
+                    key={p.id}
+                    className={`slot ${pickupPointId === p.id ? 'selected' : ''}`}
+                    onClick={() => selectPickupPoint(p.id)}
+                  >
+                    <div style={{ fontWeight: 700 }}>{p.name[lang] ?? p.name.bg}</div>
+                    <div className="slot-date">{p.address}, {p.locality}</div>
+                    {p.hours?.[lang] && <div className="slot-date">{p.hours[lang]}</div>}
+                  </div>
+                ))}
+              </div>
+            </div>
+            {pickupPointId && (
+              <div className="notice notice-ok">{t('checkout.pickup_free')}</div>
+            )}
+          </div>
+        )}
+
+        {fulfillmentReady && (
           <div className="card stack">
             <h3 style={{ margin: 0 }}>{t('checkout.pick_slot')}</h3>
             <div className="slot-grid">
@@ -200,7 +290,7 @@ export default function CheckoutPage() {
           </div>
         )}
 
-        {zone && brand.features.phoneVerification && (
+        {fulfillmentReady && brand.features.phoneVerification && (
           <div className="card stack">
             <h3 style={{ margin: 0 }}>{t('checkout.verify_phone_title')}</h3>
             {otpStep === 'verified' ? (
@@ -237,7 +327,8 @@ export default function CheckoutPage() {
           </div>
         ))}
         <div className="row-between"><span className="muted">{t('cart.est_subtotal')}</span><span>{eur(subtotal)}</span></div>
-        <div className="row-between"><span className="muted">{t('checkout.delivery_fee')}</span><span>{eur(fee)}</span></div>
+        <div className="row-between"><span className="muted">{t('checkout.delivery_fee')}</span>
+          <span>{method === 'pickup' ? t('checkout.pickup_free') : eur(fee)}</span></div>
         {promo && promo.discount > 0 && (
           <div className="row-between" style={{ color: 'var(--status-success)' }}>
             <span>{t('checkout.discount')} ({promo.code})</span><span>-{eur(promo.discount)}</span>
@@ -256,7 +347,15 @@ export default function CheckoutPage() {
         <p className="muted small">{t('checkout.cod_note')}</p>
         <button
           className="btn-primary"
-          disabled={busy || !zone || !slotId || !name || !street || needOtp || needsEmailVerify}
+          disabled={
+            busy ||
+            !slotId ||
+            !name ||
+            !fulfillmentReady ||
+            (method === 'delivery' && !street) ||
+            needOtp ||
+            needsEmailVerify
+          }
           onClick={placeOrder}
         >
           {t('checkout.place_order')}

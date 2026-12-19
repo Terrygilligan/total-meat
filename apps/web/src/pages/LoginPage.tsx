@@ -3,8 +3,9 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
+import { sendPasswordResetEmail } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { auth, db } from '../lib/firebase';
 import PasswordInput from '../components/PasswordInput';
 import brand from '@brand/brand.config';
 
@@ -12,7 +13,8 @@ export default function LoginPage() {
   const { t } = useTranslation();
   const nav = useNavigate();
   const { signIn, register, signInWithGoogle } = useAuth();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register' | 'reset'>('login');
+  const [resetSent, setResetSent] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -45,6 +47,18 @@ export default function LoginPage() {
     setBusy(false);
   };
 
+  const reset = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setResetSent(true);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setBusy(false);
+  };
+
   const google = async () => {
     setBusy(true);
     setError('');
@@ -67,6 +81,29 @@ export default function LoginPage() {
     }
     setBusy(false);
   };
+
+  if (mode === 'reset') {
+    return (
+      <div className="card stack mt-3" style={{ maxWidth: 400, margin: '2rem auto' }}>
+        <h2>{t('auth.reset_password')}</h2>
+        {resetSent ? (
+          <div className="notice notice-ok">{t('auth.reset_sent')}</div>
+        ) : (
+          <>
+            <div className="field"><label>{t('auth.email')}</label>
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+            {error && <div className="notice notice-err">{error}</div>}
+            <button className="btn-primary" disabled={busy || !email} onClick={reset}>
+              {t('auth.send_reset')}
+            </button>
+          </>
+        )}
+        <button className="btn-ghost" onClick={() => { setMode('login'); setResetSent(false); setError(''); }}>
+          {t('common.back')}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="card stack mt-3" style={{ maxWidth: 400, margin: '2rem auto' }}>
@@ -99,6 +136,11 @@ export default function LoginPage() {
         </svg>
         {t('auth.google')}
       </button>
+      {mode === 'login' && (
+        <button className="btn-ghost" onClick={() => { setMode('reset'); setError(''); }}>
+          {t('auth.forgot')}
+        </button>
+      )}
       <button className="btn-ghost" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
         {mode === 'login' ? t('auth.need_account') : t('auth.have_account')}
       </button>

@@ -13,7 +13,7 @@ const TEMPLATE_KEYS = [
 export default function SettingsAdmin() {
   const { t } = useTranslation();
   const [settings, setSettings] = useState<Partial<ShopSettings>>({});
-  const [tpl, setTpl] = useState({ id: 'order_placed', subject: '', bodyText: '' });
+  const [tpl, setTpl] = useState({ id: 'order_placed', subjectBg: '', subjectEn: '', bodyBg: '', bodyEn: '' });
   const [saved, setSaved] = useState('');
 
   useEffect(() => {
@@ -28,14 +28,24 @@ export default function SettingsAdmin() {
     setTimeout(() => setSaved(''), 2000);
   };
 
+  // Legacy docs store flat strings — treat them as Bulgarian.
+  const loc = (v: unknown) => (typeof v === 'string' ? { bg: v, en: '' } : { bg: (v as Record<string, string>)?.bg ?? '', en: (v as Record<string, string>)?.en ?? '' });
+
   const loadTpl = async (id: string) => {
     const s = await getDoc(doc(db, 'emailTemplates', id));
     const d = s.data();
-    setTpl({ id, subject: d?.subject ?? '', bodyText: d?.bodyText ?? '' });
+    const subj = loc(d?.subject);
+    const body = loc(d?.bodyText);
+    setTpl({ id, subjectBg: subj.bg, subjectEn: subj.en, bodyBg: body.bg, bodyEn: body.en });
   };
 
   const saveTpl = async () => {
-    await api.upsertEmailTemplate(tpl as Record<string, unknown>);
+    const pack = (bg: string, en: string) => (en ? { bg, en } : bg);
+    await api.upsertEmailTemplate({
+      id: tpl.id,
+      subject: pack(tpl.subjectBg, tpl.subjectEn),
+      bodyText: pack(tpl.bodyBg, tpl.bodyEn),
+    } as Record<string, unknown>);
     setSaved('tpl');
     setTimeout(() => setSaved(''), 2000);
   };
@@ -82,10 +92,14 @@ export default function SettingsAdmin() {
             {TEMPLATE_KEYS.map((k) => <option key={k} value={k}>{k}</option>)}
           </select>
         </div>
-        <div className="field"><label>{t('admin.subject')}</label>
-          <input value={tpl.subject} onChange={(e) => setTpl({ ...tpl, subject: e.target.value })} /></div>
-        <div className="field"><label>{t('admin.body_text')}</label>
-          <textarea rows={4} value={tpl.bodyText} onChange={(e) => setTpl({ ...tpl, bodyText: e.target.value })} /></div>
+        <div className="field"><label>{t('admin.subject')} (BG)</label>
+          <input value={tpl.subjectBg} onChange={(e) => setTpl({ ...tpl, subjectBg: e.target.value })} /></div>
+        <div className="field"><label>{t('admin.subject')} (EN)</label>
+          <input value={tpl.subjectEn} onChange={(e) => setTpl({ ...tpl, subjectEn: e.target.value })} /></div>
+        <div className="field"><label>{t('admin.body_text')} (BG)</label>
+          <textarea rows={4} value={tpl.bodyBg} onChange={(e) => setTpl({ ...tpl, bodyBg: e.target.value })} /></div>
+        <div className="field"><label>{t('admin.body_text')} (EN)</label>
+          <textarea rows={4} value={tpl.bodyEn} onChange={(e) => setTpl({ ...tpl, bodyEn: e.target.value })} /></div>
         <button className="btn-primary" onClick={saveTpl} style={{ alignSelf: 'flex-start' }}>{t('common.save')}</button>
         {saved === 'tpl' && <div className="notice notice-ok">✓</div>}
       </div>

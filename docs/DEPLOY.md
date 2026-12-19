@@ -36,5 +36,35 @@ email templates.
 5. **Auth email templates** — Authentication → Templates: verification email
    landed in Junk with "project-729269065760" sender — set display name +
    customize subject/body (custom SMTP via Brevo relay later improves delivery).
-6. **Custom domain** (optional) — Hosting → add domain, update `siteUrl`
+   (Password-reset emails use the same templates — forgot-password is wired in-app.)
+6. **FCM Web Push key** (optional, enables order-status push) — console →
+   Project settings → Cloud Messaging → Web Push certificates → generate key pair →
+   paste the key as `vapidKey` in `brands/<brand>/firebase.ts`. Empty = push off.
+7. **Cloudflare RUM** (optional) — create the RUM site via cf/API, then set
+   `cfBeaconToken` in `brands/<brand>/brand.json`; vite injects the beacon at build.
+8. **Custom domain** (optional) — Hosting → add domain, update `siteUrl`
    derivation in `apps/web/vite.config.ts` if it differs from `<id>.web.app`.
+
+## Backups
+
+On-demand JSON dump (decision in `DECISIONS.md` — no standing GCS bucket):
+
+```
+FIREBASE_ACCESS_TOKEN=<token> node scripts/backup-firestore.mjs --prod
+# token = firebase-tools refresh→access exchange, same as seed.mjs (AGENTS.md §5)
+# output: backups/<project>-<timestamp>.json (gitignored)
+```
+
+## Stakeholder previews
+
+`scripts/new-brand.mjs` emits `preview/<brand>/` + a firebase.json hosting target.
+Deploy it (to whichever project hosts previews — total-meat so far):
+
+```
+firebase hosting:sites:create <brand>-demo
+firebase target:apply hosting <brand>-demo <brand>-demo
+firebase deploy --only hosting:<brand>-demo   → https://<brand>-demo.web.app
+```
+
+Remove later with `firebase hosting:sites:delete <brand>-demo` + drop the
+firebase.json/.firebaserc entries.

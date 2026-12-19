@@ -93,7 +93,10 @@ export default function WeighIn() {
               <tbody>
                 {selected.items.map((i) => (
                   <tr key={i.productId}>
-                    <td>{i.productName}</td>
+                    <td>
+                      {i.productName}
+                      {i.note && <div className="muted small">↳ {i.note}</div>}
+                    </td>
                     <td>{i.requestedQty}{i.unit === 'kg' ? 'kg' : 'pc'}</td>
                     <td>
                       <input

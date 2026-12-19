@@ -10,4 +10,7 @@ export const firebaseConfig = {
   apiKey: '',
   authDomain: 'your-project-id.firebaseapp.com',
   messagingSenderId: '',
+  // FCM Web Push certificate (console → Cloud Messaging → Web configuration).
+  // Empty string = order-status push stays off.
+  vapidKey: '',
 };

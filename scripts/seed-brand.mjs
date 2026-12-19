@@ -55,14 +55,43 @@ const settings = {
   updatedAt: now(),
 };
 
-const emailTemplates = ['order_placed', 'order_confirmed', 'order_out_for_delivery', 'order_delivered'].map((id) => ({
-  id,
-  subject: `${id} — ${seed.settings?.shopName ?? brandId}`,
-  bodyText: '…',
-  updatedAt: now(),
-}));
+const shop = seed.settings?.shopName ?? brandId;
+const emailTemplates = [
+  {
+    id: 'order_placed',
+    subject: { bg: `Поръчка получена — ${shop}`, en: `Order received — ${shop}` },
+    bodyText: {
+      bg: 'Благодарим! Поръчката ви е приета и скоро ще бъде потвърдена.',
+      en: 'Thank you! Your order has been received and will be confirmed shortly.',
+    },
+  },
+  {
+    id: 'order_confirmed',
+    subject: { bg: `Поръчката е потвърдена — ${shop}`, en: `Order confirmed — ${shop}` },
+    bodyText: {
+      bg: 'Поръчката ви е потвърдена и се приготвя.',
+      en: 'Your order has been confirmed and is being prepared.',
+    },
+  },
+  {
+    id: 'order_out_for_delivery',
+    subject: { bg: `Поръчката пътува към вас — ${shop}`, en: `Your order is on its way — ${shop}` },
+    bodyText: {
+      bg: 'Куриерът тръгна — очаквайте доставка в избрания интервал.',
+      en: 'The courier has left — expect delivery within your chosen window.',
+    },
+  },
+  {
+    id: 'order_delivered',
+    subject: { bg: `Доставена — ${shop}`, en: `Delivered — ${shop}` },
+    bodyText: {
+      bg: 'Благодарим за поръчката! Очакваме ви отново.',
+      en: 'Thank you for your order! See you again soon.',
+    },
+  },
+].map((t) => ({ ...t, updatedAt: now() }));
 
-for (const coll of ['categories', 'products', 'deliveryZones', 'deliverySlots', 'promos']) {
+for (const coll of ['categories', 'products', 'deliveryZones', 'deliverySlots', 'pickupPoints', 'promos']) {
   const docs = await db.collection(coll).listDocuments();
   for (let i = 0; i < docs.length; i += 400) {
     const del = db.batch();
@@ -78,6 +107,9 @@ for (const p of seed.products) {
   batch.set(ref, { available: true, imageUrls: [], ...p, createdAt: now(), updatedAt: now() });
 }
 for (const [i, z] of seed.zones.entries()) batch.set(db.doc(`deliveryZones/zone${i + 1}`), z);
+for (const [i, p] of (seed.pickupPoints ?? []).entries()) {
+  batch.set(db.doc(`pickupPoints/point${i + 1}`), p);
+}
 batch.set(db.doc('settings/shop'), settings);
 batch.set(db.doc('settings/counters'), { orderNumber: 1000 });
 batch.set(db.doc('loyaltyRules/main'), seed.loyaltyRules ?? { enabled: false });
@@ -91,6 +123,7 @@ const windows = [
   { label: '16:00–20:00', startTime: '16:00', endTime: '20:00' },
 ];
 const zoneIds = seed.zones.map((_, i) => `zone${i + 1}`);
+const pickupPointIds = (seed.pickupPoints ?? []).map((_, i) => `point${i + 1}`);
 for (let d = 0; d < 7; d++) {
   const date = new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);
   for (const w of windows) {
@@ -100,6 +133,7 @@ for (let d = 0; d < 7; d++) {
       startTime: w.startTime,
       endTime: w.endTime,
       zoneIds,
+      ...(pickupPointIds.length ? { pickupPointIds } : {}),
       capacity: 8,
       booked: 0,
       cutoffAt: `${date}T05:00:00.000Z`,
@@ -111,6 +145,6 @@ for (let d = 0; d < 7; d++) {
 await batch.commit();
 console.log(
   `Seeded ${brandId}: ${seed.categories.length} categories, ${seed.products.length} products, ` +
-    `${seed.zones.length} zones, 14 slots, settings, loyalty, ${seed.promos?.length ?? 0} promo(s), templates.`,
+    `${seed.zones.length} zones, ${seed.pickupPoints?.length ?? 0} pickup points, 14 slots, settings, loyalty, ${seed.promos?.length ?? 0} promo(s), templates.`,
 );
 process.exit(0);

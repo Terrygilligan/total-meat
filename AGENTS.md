@@ -55,9 +55,12 @@ FIREBASE="C:\\Users\\terry\\AppData\\Roaming\\npm\\node_modules\\firebase-tools\
 "$NODE" "$FIREBASE" emulators:start # local firebase (auth/firestore/functions/hosting/storage)
 "$NODE" "$FIREBASE" deploy --project total-meat
 "$NODE" scripts/seed.mjs            # seed emulators; --prod + CONFIRM=yes + FIREBASE_CLI_TOKEN for prod
+"$NODE" scripts/seed-brand.mjs <brand>   # seed a brand's catalog (clears the collections it owns first)
 "$NODE" scripts/make-test-accounts.mjs   # recreate emulator test accounts
-"$NODE" scripts/e2e-test.mjs             # full E2E suite against emulators (13 checks)
+"$NODE" scripts/e2e-test.mjs             # full E2E suite against emulators (14 checks)
 "$NODE" scripts/cost-check.mjs      # daily leak check (needs gcloud auth); exit 1 = something bills
+"$NODE" scripts/cost-check.mjs <projectIds...>  # args override; default = all brands' firebaseProjectId
+"$NODE" scripts/backup-firestore.mjs --prod    # on-demand JSON dump → backups/ (gitignored)
 ```
 
 `VITE_USE_EMULATORS=true` env makes the web app talk to local emulators.
@@ -157,9 +160,16 @@ Condensed list — full symptom→cause→workaround detail lives in
   `apps/web/src/i18n/index.ts` — NOT `apps/web/src/i18n`.
 - `brand.json` `features` flags drive behavior: `guestCheckout`, `phoneVerification`,
   `adminSessionMinutes` (admin idle-timeout), `showBgnDual`, `cutsDiagram`
-  (pork-cuts hero vs `hero.image` photo hero on Home).
+  (pork-cuts hero vs `hero.image` photo hero on Home), `pickup` + `storeLocator`
+  (click & collect — both default off). Top-level `cfBeaconToken` injects a
+  Cloudflare RUM beacon at build.
+- Two service workers coexist: PWA `sw.js` (workbox generateSW) +
+  `apps/web/public/firebase-messaging-sw.js` (static; firebase config passed via
+  the registration-URL `?config=` query so one file serves all brands). Push is
+  off unless `vapidKey` is set in `brands/<brand>/firebase.ts`; FCM isn't emulated.
 - `firestore.rules` changes hit the LIVE storefront — test against emulators first.
-- Emulator data is ephemeral — restart = reseed.
+- Emulator data is ephemeral — restart = reseed. `seed.mjs` and
+  `seed-brand.mjs` share the same collections — last run wins.
 
 **Lighthouse** (this machine): chrome-launcher EPERMs — launch headless Chrome with
 `--remote-debugging-port=9222` manually, attach `lighthouse --port=9222` or the Node API.
@@ -170,8 +180,12 @@ Latest: Perf 76 / A11y 100 / BP 77 (Google-sign-in cookie) / SEO 100 — `lh-rep
 - Deployed: hosting + rules + indexes + all 28 functions (`europe-west3`), incl. `sendMail`
   and scheduled `dailySlotRollover` (00:30 Sofia). Seeded: 6 categories, 10 products,
   2 zones, 14 slots, settings, loyalty, WELCOME10, email templates.
+  **Local functions build is ahead of prod**: pickupPoints callables +
+  `saveFcmToken` + orderEvents push raise the count to 31 — deploy needed.
+- Second brand `goliamo-vranovo` exists (demo catalog, pickup + store locator flags).
 - Pending on operator (see `DEPLOY.md`): real Brevo API key; enable Google + Phone auth
   providers; brand the auth email templates (test mail landed in Junk as
-  `project-729269065760`); first staff `staff/{uid}` doc; custom domain optional.
-- Known gaps: no forgot-password flow wired yet; prod auth contains the
-  `terrythemeat@duck.com` test account with a random password.
+  `project-729269065760`); first staff `staff/{uid}` doc; `vapidKey` for FCM push;
+  `cfBeaconToken` for RUM; custom domain optional.
+- Known gaps: prod auth contains the `terrythemeat@duck.com` test account with a
+  random password.

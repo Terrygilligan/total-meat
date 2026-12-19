@@ -19,7 +19,11 @@ import {
 } from '../../../packages/shared/src/index.js';
 import type { Order, OrderItem, OrderStatus } from '../../../packages/shared/src/types/orders.js';
 import type { Product } from '../../../packages/shared/src/types/catalog.js';
-import type { DeliveryZone, DeliverySlot } from '../../../packages/shared/src/types/delivery.js';
+import type {
+  DeliveryZone,
+  DeliverySlot,
+  PickupPoint,
+} from '../../../packages/shared/src/types/delivery.js';
 import type { Promo, LoyaltyRules, ShopSettings } from '../../../packages/shared/src/types/promos.js';
 
 const COUNTER_DOC = 'settings/counters';
@@ -103,14 +107,27 @@ async function placeOrderCore(
       product.unit === 'kg'
         ? normalizeRequestedQty(product, input.items[idx].requestedQty)
         : Math.max(1, Math.round(input.items[idx].requestedQty));
-    return estimateLine(product, qty);
+    const line = estimateLine(product, qty);
+    const note = input.items[idx].note?.trim();
+    return note ? { ...line, note } : line;
   });
 
-  const zoneSnap = await db.doc(`deliveryZones/${input.zoneId}`).get();
-  if (!zoneSnap.exists || !(zoneSnap.data() as DeliveryZone).active) {
-    throw new HttpsError('failed-precondition', 'Invalid delivery zone.');
+  const isPickup = input.method === 'pickup';
+  let zone: DeliveryZone | undefined;
+  let pickupPoint: PickupPoint | undefined;
+  if (isPickup) {
+    const ppSnap = await db.doc(`pickupPoints/${input.pickupPointId}`).get();
+    if (!ppSnap.exists || !(ppSnap.data() as PickupPoint).active) {
+      throw new HttpsError('failed-precondition', 'Invalid pickup point.');
+    }
+    pickupPoint = { id: ppSnap.id, ...ppSnap.data() } as PickupPoint;
+  } else {
+    const zoneSnap = await db.doc(`deliveryZones/${input.zoneId}`).get();
+    if (!zoneSnap.exists || !(zoneSnap.data() as DeliveryZone).active) {
+      throw new HttpsError('failed-precondition', 'Invalid delivery zone.');
+    }
+    zone = { id: zoneSnap.id, ...zoneSnap.data() } as DeliveryZone;
   }
-  const zone = { id: zoneSnap.id, ...zoneSnap.data() } as DeliveryZone;
 
   const slotSnap = await db.doc(`deliverySlots/${input.slotId}`).get();
   if (!slotSnap.exists) throw new HttpsError('failed-precondition', 'Invalid delivery slot.');
@@ -121,13 +138,17 @@ async function placeOrderCore(
   if (slot.cutoffAt < nowIso()) {
     throw new HttpsError('failed-precondition', 'Cutoff for this slot has passed.');
   }
-  if (slot.zoneIds.length && !slot.zoneIds.includes(zone.id)) {
+  if (isPickup) {
+    if (!slot.pickupPointIds?.includes(pickupPoint!.id)) {
+      throw new HttpsError('failed-precondition', 'Slot does not serve this pickup point.');
+    }
+  } else if (slot.zoneIds.length && !slot.zoneIds.includes(zone!.id)) {
     throw new HttpsError('failed-precondition', 'Slot does not serve this zone.');
   }
 
   const settings = await loadSettings();
   const subtotal = items.reduce((s, i) => s + i.lineEstimate, 0);
-  const minOrder = Math.max(settings?.minOrderValue ?? 0, zone.minOrderValue);
+  const minOrder = Math.max(settings?.minOrderValue ?? 0, zone?.minOrderValue ?? 0);
   if (subtotal < minOrder) {
     throw new HttpsError('failed-precondition', `Minimum order is €${minOrder}.`);
   }
@@ -160,7 +181,7 @@ async function placeOrderCore(
 
   const totals = estimateTotals(
     items,
-    promo?.kind === 'free_delivery' ? 0 : zone.deliveryFee,
+    isPickup || promo?.kind === 'free_delivery' ? 0 : (zone?.deliveryFee ?? 0),
     discount,
     loyaltyRedeemed,
   );
@@ -179,13 +200,24 @@ async function placeOrderCore(
     status: 'placed',
     paymentMethod: 'cod',
     delivery: {
-      zoneId: zone.id,
-      zoneName: zone.name,
+      type: input.method,
+      ...(zone ? { zoneId: zone.id, zoneName: zone.name } : {}),
       slotId: slot.id,
       slotLabel: slot.windowLabel,
       slotDate: slot.date,
-      address: input.address,
+      ...(input.address ? { address: input.address } : {}),
+      ...(pickupPoint
+        ? {
+            pickupPoint: {
+              id: pickupPoint.id,
+              name: pickupPoint.name.bg ?? Object.values(pickupPoint.name)[0],
+              address: pickupPoint.address,
+              locality: pickupPoint.locality,
+            },
+          }
+        : {}),
     },
+    locale: input.locale ?? 'bg',
     totals,
     promoCode: promo?.code ?? null,
     placedBy: ctx.placedBy,

@@ -1,4 +1,5 @@
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import * as admin from 'firebase-admin';
 import { db, REGION, nowIso } from '../lib/admin.js';
 import { requireStaffPerm } from '../lib/guard.js';
 import { audit } from '../lib/audit.js';
@@ -50,6 +51,20 @@ export const upsertProfile = onCall({ region: REGION }, async (request) => {
       addresses: input.addresses,
       ...(snap.exists ? {} : { loyaltyPoints: 0, phoneVerified: false, createdAt: nowIso() }),
     },
+    { merge: true },
+  );
+  return { ok: true };
+});
+
+/** Stores an FCM registration token for order-status push. Client writes are denied → via callable. */
+export const saveFcmToken = onCall({ region: REGION }, async (request) => {
+  const uid = requireAuth(request);
+  const token = (request.data as { token?: string }).token;
+  if (typeof token !== 'string' || token.length < 10 || token.length > 4096) {
+    throw new HttpsError('invalid-argument', 'token required');
+  }
+  await db.doc(`users/${uid}`).set(
+    { fcmTokens: admin.firestore.FieldValue.arrayUnion(token) },
     { merge: true },
   );
   return { ok: true };

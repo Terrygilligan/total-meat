@@ -93,13 +93,18 @@ export default function OrdersAdmin() {
                       <div className="stack small">
                         {o.items.map((i) => (
                           <div className="row-between" key={i.productId}>
-                            <span>{i.productName} × {i.actualQty ?? i.requestedQty}{i.unit === 'kg' ? 'kg' : 'pc'}</span>
+                            <span>
+                              {i.productName} × {i.actualQty ?? i.requestedQty}{i.unit === 'kg' ? 'kg' : 'pc'}
+                              {i.note && <div className="muted">↳ {i.note}</div>}
+                            </span>
                             <span>{eur(i.lineActual ?? i.lineEstimate)}</span>
                           </div>
                         ))}
                         <div className="muted">
-                          {o.delivery.address.street}, {o.delivery.address.locality}
-                          {o.delivery.address.notes && ` · ${o.delivery.address.notes}`}
+                          {o.delivery.type === 'pickup' && o.delivery.pickupPoint
+                            ? `${t('order.method_pickup')}: ${o.delivery.pickupPoint.name} — ${o.delivery.pickupPoint.address}, ${o.delivery.pickupPoint.locality}`
+                            : `${o.delivery.address?.street ?? ''}, ${o.delivery.address?.locality ?? ''}`}
+                          {o.delivery.address?.notes && ` · ${o.delivery.address.notes}`}
                           {o.promoCode && ` · promo: ${o.promoCode}`}
                         </div>
                         {hasPerm('orders.cancel') && ORDER_STATUS_FLOW[o.status].includes('cancelled') && (

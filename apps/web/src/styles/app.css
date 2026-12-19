@@ -344,3 +344,35 @@ tr:hover td { background: var(--bg-hover); }
 /* Pork cuts diagram (hero) */
 .cuts-diagram { max-width: 880px; margin: 1.25rem auto 0; }
 .cuts-diagram svg { width: 100%; height: auto; display: block; }
+
+/* Store locator */
+.locator-map {
+  height: 340px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  overflow: hidden;
+}
+.locator-pin {
+  background: var(--accent-primary);
+  border: 2px solid var(--accent-primary-ink);
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.store-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.4rem 1.5rem;
+  margin-top: 0.8rem;
+}
+
+/* Delivery manifest */
+.manifest-order { border-top: 1px solid var(--line); padding-top: 0.7rem; }
+.manifest-order table { width: 100%; margin: 0.3rem 0; }
+.manifest-order td { padding: 0.15rem 0; vertical-align: top; }
+
+@media print {
+  body * { visibility: hidden; }
+  .manifest-area, .manifest-area * { visibility: visible; }
+  .manifest-area { position: absolute; inset: 0; width: 100%; border: none; }
+  .no-print { display: none !important; }
+}

@@ -1,5 +1,6 @@
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
+import { getMessaging } from 'firebase-admin/messaging';
 import { db, REGION, FieldValue } from '../lib/admin.js';
 import type { Order } from '../../../packages/shared/src/types/orders.js';
 import type { LoyaltyRules } from '../../../packages/shared/src/types/promos.js';
@@ -34,23 +35,61 @@ export const onOrderWritten = onDocumentWritten(
       });
     }
 
-    // Queue notification email if the customer has one on file.
+    // Queue notification email + push if the customer has them on file.
     if (after.customer.uid) {
       const userSnap = await db.doc(`users/${after.customer.uid}`).get();
-      const email = userSnap.data()?.email as string | undefined;
+      const userData = userSnap.data();
+      const email = userData?.email as string | undefined;
+      const tplSnap = await db.doc(`emailTemplates/order_${after.status}`).get();
+      const tpl = tplSnap.data();
+      // Templates may be flat strings (legacy) or {bg,en} — pick by order locale.
+      const lang = after.locale === 'en' ? 'en' : 'bg';
+      const pickLoc = (v: unknown): string | undefined =>
+        typeof v === 'string'
+          ? v
+          : ((v as Record<string, string> | undefined)?.[lang] ??
+            (v as Record<string, string> | undefined)?.bg);
+      const subject =
+        pickLoc(tpl?.subject) ??
+        (lang === 'en'
+          ? `Order #${after.orderNumber}: ${after.status}`
+          : `Поръчка #${after.orderNumber}: ${after.status}`);
+      const text =
+        pickLoc(tpl?.bodyText) ??
+        (lang === 'en'
+          ? `The status of your order #${after.orderNumber} was updated: ${after.status}.`
+          : `Статусът на вашата поръчка #${after.orderNumber} е обновен: ${after.status}.`);
+
       if (email) {
-        const tplSnap = await db.doc(`emailTemplates/order_${after.status}`).get();
-        const tpl = tplSnap.data();
         await db.collection('mail').add({
           to: email,
           message: {
-            subject: tpl?.subject ?? `Поръчка #${after.orderNumber}: ${after.status}`,
-            text:
-              tpl?.bodyText ??
-              `Статусът на вашата поръчка #${after.orderNumber} е обновен: ${after.status}.`,
-            ...(tpl?.bodyHtml ? { html: tpl.bodyHtml } : {}),
+            subject,
+            text,
+            ...(tpl?.bodyHtml ? { html: pickLoc(tpl.bodyHtml) } : {}),
           },
         });
+      }
+
+      // Push is best-effort — a send failure must never fail the order flow.
+      const tokens = (userData?.fcmTokens as string[] | undefined) ?? [];
+      if (tokens.length) {
+        try {
+          const res = await getMessaging().sendEachForMulticast({
+            tokens,
+            notification: { title: subject, body: text },
+          });
+          const stale = tokens.filter(
+            (_, i) => res.responses[i].error?.code === 'messaging/registration-token-not-registered',
+          );
+          if (stale.length) {
+            await db.doc(`users/${after.customer.uid}`).update({
+              fcmTokens: FieldValue.arrayRemove(...stale),
+            });
+          }
+        } catch {
+          // Not emulated locally and optional — swallow.
+        }
       }
     }
   },

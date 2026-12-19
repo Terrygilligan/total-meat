@@ -13,7 +13,8 @@
     "hero_sub": "Order online — we weigh, pack and deliver the same day",
     "cta_browse": "Browse the meat",
     "fresh_badge": "Fresh today",
-    "local_badge": "Local farm"
+    "local_badge": "Local farm",
+    "our_stores": "Our stores"
   },
   "catalog": {
     "categories": "Categories",
@@ -68,7 +69,8 @@
     "empty": "Your cart is empty",
     "est_subtotal": "Estimated subtotal",
     "checkout": "Checkout",
-    "note": "You pay the actual weighed amount on delivery."
+    "note": "You pay the actual weighed amount on delivery.",
+    "line_note_ph": "Prep note (e.g. chopped, whole)"
   },
   "checkout": {
     "title": "Complete your order",
@@ -97,7 +99,11 @@
     "verify_phone_body": "You'll get an SMS with a confirmation code (first order only).",
     "send_code": "Send code",
     "code": "SMS code",
-    "verify": "Verify"
+    "verify": "Verify",
+    "method_delivery": "Delivery",
+    "method_pickup": "Click & collect",
+    "pickup_point": "Pickup store",
+    "pickup_free": "No delivery fee"
   },
   "order": {
     "success_title": "Order received!",
@@ -117,7 +123,9 @@
     "est_total": "Estimated",
     "final_total": "Final total",
     "cancel": "Cancel order",
-    "reorder": "Reorder"
+    "reorder": "Reorder",
+    "method_pickup": "Store pickup",
+    "method_delivery": "Delivery"
   },
   "profile": {
     "title": "My profile",
@@ -149,7 +157,11 @@
     "email_verify_needed": "Verify your email address to place orders",
     "email_verify_sent": "We sent a verification link to {{email}}",
     "resend": "Send verification link",
-    "verified_refresh": "I've verified — check again"
+    "verified_refresh": "I've verified — check again",
+    "forgot": "Forgot password?",
+    "reset_password": "Reset password",
+    "reset_sent": "We emailed you a link to set a new password. Check your inbox.",
+    "send_reset": "Send reset link"
   },
   "admin": {
     "title": "Admin panel",
@@ -227,7 +239,18 @@
     "enabled": "enabled",
     "permissions": "permissions",
     "uid_ph": "user uid (from Firebase Auth)",
-    "reason": "reason"
+    "reason": "reason",
+    "pickup_points": "Pickup points",
+    "address": "Address",
+    "address_ph": "Address",
+    "locality_ph": "Town",
+    "hours_ph": "Opening hours",
+    "name_ph": "Store name",
+    "include_pickup": "include pickup points",
+    "manifest": "Delivery manifest",
+    "manifest_pick": "Pick a slot…",
+    "manifest_empty": "No orders for this slot",
+    "print": "Print"
   },
   "common": {
     "save": "Save",

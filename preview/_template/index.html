@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__DISPLAY_NAME__ — онлайн магазин (демо)</title>
+<meta name="description" content="Демонстрация на онлайн магазин за __DISPLAY_NAME__.">
+<meta name="robots" content="noindex">
+<style>
+:root {
+  --bg-base:#fbf6ee; --bg-raised:#ffffff; --bg-sunken:#f2ead9;
+  --ink:#1e1e1e; --ink-muted:#6e6e6e;
+  --accent:#BE180B; --accent-hover:#9a1004; --accent-ink:#ffffff;
+  --line:#ddd5c4;
+  --dark:#141414;
+  --radius-md:10px; --radius-lg:16px;
+  --font-display:Georgia,'Times New Roman',serif;
+  --font-body:'Segoe UI',system-ui,sans-serif;
+}
+* { box-sizing:border-box; margin:0; }
+body { font-family:var(--font-body); background:var(--bg-base); color:var(--ink); font-size:15px; }
+header.site { position:sticky; top:0; background:#fff; border-bottom:1px solid var(--line); }
+.site-inner { max-width:1120px; margin:0 auto; padding:.7rem 1.25rem; display:flex; align-items:center; gap:1rem; }
+.brand-mark { display:flex; align-items:center; gap:.6rem; font-family:var(--font-display); font-size:1.25rem; }
+.brand-mark img { height:38px; width:auto; }
+.demo-pill { margin-left:auto; background:var(--accent); color:var(--accent-ink); font-size:.7rem; font-weight:700; letter-spacing:.08em; padding:.25rem .6rem; border-radius:999px; }
+.hero { background:linear-gradient(160deg,var(--bg-base),var(--bg-sunken)); }
+.hero-inner { max-width:1120px; margin:0 auto; padding:4rem 1.25rem; }
+.hero h1 { font-family:var(--font-display); font-size:2.6rem; line-height:1.15; max-width:22ch; }
+.hero p { margin-top:1rem; color:var(--ink-muted); max-width:52ch; }
+.hero .cta { display:inline-block; margin-top:1.6rem; background:var(--accent); color:var(--accent-ink); padding:.8rem 1.6rem; border-radius:var(--radius-md); font-weight:600; text-decoration:none; }
+.hero .cta:hover { background:var(--accent-hover); }
+.grid { max-width:1120px; margin:0 auto; padding:2.5rem 1.25rem; display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:1.25rem; }
+.card { background:var(--bg-raised); border:1px solid var(--line); border-radius:var(--radius-lg); overflow:hidden; }
+.card .ph { height:150px; background:var(--bg-sunken); display:flex; align-items:center; justify-content:center; color:var(--ink-muted); font-size:.85rem; }
+.card .body { padding:.9rem 1rem 1.1rem; }
+.card h3 { font-size:1rem; }
+.card .price { margin-top:.4rem; font-weight:700; color:var(--accent); }
+.card button { margin-top:.7rem; width:100%; background:var(--accent); color:var(--accent-ink); border:0; border-radius:var(--radius-md); padding:.55rem; font-weight:600; cursor:pointer; }
+.card button:hover { background:var(--accent-hover); }
+footer { background:var(--dark); color:#d8d2c8; margin-top:2.5rem; }
+.foot-inner { max-width:1120px; margin:0 auto; padding:2.5rem 1.25rem; font-size:.9rem; }
+.foot-inner strong { color:#fff; }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="site-inner">
+    <div class="brand-mark">__DISPLAY_NAME__</div>
+    <span class="demo-pill">ДЕМО</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1>__TAGLINE__</h1>
+    <p>Демонстрация на онлайн поръчки с доставка и вземане от магазин. Бутоните не са активни — това е визуализация за обсъждане.</p>
+    <a class="cta" href="#katalog">Разгледай каталога</a>
+  </div>
+</section>
+
+<main id="katalog" class="grid">
+  <div class="card"><div class="ph">снимка</div><div class="body"><h3>Продукт 1</h3><div class="price">€0.00 / кг</div><button>Добави</button></div></div>
+  <div class="card"><div class="ph">снимка</div><div class="body"><h3>Продукт 2</h3><div class="price">€0.00 / кг</div><button>Добави</button></div></div>
+  <div class="card"><div class="ph">снимка</div><div class="body"><h3>Продукт 3</h3><div class="price">€0.00 / кг</div><button>Добави</button></div></div>
+  <div class="card"><div class="ph">снимка</div><div class="body"><h3>Продукт 4</h3><div class="price">€0.00 / кг</div><button>Добави</button></div></div>
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <strong>__DISPLAY_NAME__</strong> — демо магазин на платформата Total Meat · поръчки с доставка по график, вземане от магазин, наложен платеж.
+  </div>
+</footer>
+</body>
+</html>

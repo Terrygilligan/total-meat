@@ -19,11 +19,14 @@ export {
   upsertSlot,
   deleteSlot,
   generateSlots,
+  upsertPickupPoint,
+  deletePickupPoint,
 } from './callables/delivery.js';
 export {
   setStaffPermissions,
   upsertProfile,
   markPhoneVerified,
+  saveFcmToken,
 } from './callables/staff.js';
 export {
   applyPromo,

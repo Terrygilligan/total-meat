@@ -16,24 +16,45 @@ const address = z.object({
   notes: z.string().max(300).optional(),
 });
 
-export const placeOrderSchema = z.object({
+const placeOrderBase = z.object({
   items: z
     .array(
       z.object({
         productId: z.string().min(1),
         requestedQty: z.number().positive().max(500),
+        /** Customer prep/cut instructions per line. */
+        note: z.string().max(300).optional(),
       }),
     )
     .min(1)
     .max(50),
-  zoneId: z.string().min(1),
+  /** 'delivery' = home delivery (zone + address required); 'pickup' = click & collect. */
+  method: z.enum(['delivery', 'pickup']).default('delivery'),
+  zoneId: z.string().min(1).optional(),
+  pickupPointId: z.string().min(1).optional(),
   slotId: z.string().min(1),
-  address,
+  address: address.optional(),
   customerName: z.string().min(2).max(80),
   phone: z.string().min(6).max(20),
+  /** UI locale for emails/status messages (e.g. 'bg', 'en'). */
+  locale: z.string().max(10).optional(),
   promoCode: z.string().max(40).optional(),
   redeemPoints: z.number().int().min(0).optional(),
 });
+
+const refineFulfillment = (
+  v: { method: 'delivery' | 'pickup'; zoneId?: string; pickupPointId?: string; address?: unknown },
+  ctx: z.RefinementCtx,
+) => {
+  if (v.method === 'delivery') {
+    if (!v.zoneId) ctx.addIssue({ code: 'custom', path: ['zoneId'], message: 'zone required for delivery' });
+    if (!v.address) ctx.addIssue({ code: 'custom', path: ['address'], message: 'address required for delivery' });
+  } else if (!v.pickupPointId) {
+    ctx.addIssue({ code: 'custom', path: ['pickupPointId'], message: 'pickup point required for pickup' });
+  }
+};
+
+export const placeOrderSchema = placeOrderBase.superRefine(refineFulfillment);
 
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
 
@@ -108,10 +129,23 @@ export const slotSchema = z.object({
   windowLabel: z.string().min(3).max(40),
   startTime: z.string().regex(/^\d{2}:\d{2}$/),
   endTime: z.string().regex(/^\d{2}:\d{2}$/),
-  zoneIds: z.array(z.string().min(1)).min(1),
+  zoneIds: z.array(z.string().min(1)).default([]),
+  /** Pickup points this slot serves; combined with zoneIds the slot may serve both. */
+  pickupPointIds: z.array(z.string().min(1)).optional(),
   capacity: z.number().int().min(1).max(1000),
   cutoffAt: z.string().min(10),
   active: z.boolean().default(true),
+});
+
+export const pickupPointSchema = z.object({
+  name: localized,
+  address: z.string().min(3).max(200),
+  locality: z.string().min(2).max(80),
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+  hours: localized.optional(),
+  active: z.boolean().default(true),
+  sortOrder: z.number().int().min(0).max(10000).default(0),
 });
 
 export const promoSchema = z.object({
@@ -136,9 +170,11 @@ export const setPermissionsSchema = z.object({
   active: z.boolean().default(true),
 });
 
-export const orderOnBehalfSchema = placeOrderSchema.extend({
-  customerUid: z.string().optional(),
-});
+export const orderOnBehalfSchema = placeOrderBase
+  .extend({
+    customerUid: z.string().optional(),
+  })
+  .superRefine(refineFulfillment);
 
 export const checkZoneSchema = z.object({
   locality: z.string().min(2).max(80),

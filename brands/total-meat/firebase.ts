@@ -7,4 +7,5 @@ export const firebaseConfig = {
   authDomain: 'total-meat.firebaseapp.com',
   messagingSenderId: '729269065760',
   measurementId: 'G-HB0SVG4QJ4',
+  vapidKey: '',
 };

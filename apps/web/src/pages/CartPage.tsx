@@ -6,7 +6,7 @@ import { eur } from '../lib/format';
 
 export default function CartPage() {
   const { t } = useTranslation();
-  const { lines, setQty, remove, subtotal } = useCart();
+  const { lines, setQty, setNote, remove, subtotal } = useCart();
 
   if (lines.length === 0) {
     return (
@@ -30,6 +30,13 @@ export default function CartPage() {
               <div className="muted small">
                 {eur(l.pricePerUnit)} / {l.unit === 'kg' ? 'kg' : 'pc'}
               </div>
+              <input
+                className="line-note"
+                placeholder={t('cart.line_note_ph')}
+                value={l.note ?? ''}
+                onChange={(e) => setNote(l.productId, e.target.value)}
+                maxLength={300}
+              />
             </div>
             <div className="row">
               <WeightStepper

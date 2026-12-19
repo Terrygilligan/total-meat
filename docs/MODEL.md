@@ -7,15 +7,16 @@ Canonical source of truth = `packages/shared/src/types/`. Change here = update t
 - `products/{id}` — name/desc LocalizedText (`{bg, en?}`), categoryId, pricePerUnit (EUR), unit `kg|piece`, avgPackKg, stepKg, minOrderKg, maxOrderKg?, imageUrls[] (`catalog/products/` in Storage), available, stockStatus, tags[], sortOrder, origin?, storageLife?, cookingTips? (all LocalizedText, optional), bestFor?[] (enum `grill|roast|slow_cook|stew|soup|frying|curing|mince` → localized chips), createdAt/updatedAt
 - `categories/{id}` — name LocalizedText, slug, imageUrl?, sortOrder, active
 - `deliveryZones/{id}` — name, localities[] (Bulgarian names, case-folded match), postalCodes[]?, deliveryFee, minOrderValue, daysOfWeek[] (empty=all), active, sortOrder
-- `deliverySlots/{id}` — date `YYYY-MM-DD`, windowLabel, startTime/endTime `HH:MM`, zoneIds[] (empty=all zones), capacity, booked, cutoffAt ISO, active
-- `orders/{id}` — orderNumber (int, from `settings/counters`), customer{uid?, displayName, phone, phoneVerified}, items[{productId, productName, unit, requestedQty, actualQty?, pricePerUnit (snapshot), lineEstimate, lineActual?}], status, paymentMethod `cod`, delivery{zoneId, zoneName, slotId, slotLabel, slotDate, address}, totals{subtotalEstimate, subtotalActual?, deliveryFee, discount, loyaltyRedeemed, totalEstimate, totalActual?}, promoCode?, placedBy `customer|staff`, placedAt, updatedAt, timeline[{status, at, by, note?}]
-- `users/{uid}` — displayName, phone, phoneVerified, email?, addresses[], loyaltyPoints, createdAt
+- `deliverySlots/{id}` — date `YYYY-MM-DD`, windowLabel, startTime/endTime `HH:MM`, zoneIds[] (empty=all zones), pickupPointIds[] (empty=not for pickup), capacity, booked, cutoffAt ISO, active
+- `pickupPoints/{id}` — name LocalizedText, address LocalizedText, locality, lat/lng (map pin), workingHours?, phone?, active, sortOrder
+- `orders/{id}` — orderNumber (int, from `settings/counters`), customer{uid?, displayName, phone, phoneVerified}, items[{productId, productName, unit, requestedQty, actualQty?, pricePerUnit (snapshot), lineEstimate, lineActual?, note? (per-line cut instructions)}], status, paymentMethod `cod`, delivery{type `delivery|pickup`, zoneId?/zoneName? (delivery only), pickupPoint? (snapshot for pickup), slotId, slotLabel, slotDate, address? (required for delivery, omitted for pickup)}, totals{subtotalEstimate, subtotalActual?, deliveryFee, discount, loyaltyRedeemed, totalEstimate, totalActual?}, promoCode?, locale `bg|en` (captured at checkout, drives notification language), placedBy `customer|staff`, placedAt, updatedAt, timeline[{status, at, by, note?}]
+- `users/{uid}` — displayName, phone, phoneVerified, email?, addresses[], loyaltyPoints, fcmTokens[]? (push registration), createdAt
 - `staff/{uid}` — displayName, email, permissions (`(Permission|'owner')[]`), active, createdAt, createdBy
 - `promos/{id}` — code (uppercase), kind `percent|fixed|free_delivery`, value, minOrderValue, maxUses?, usedCount, validFrom/Until?, active, createdAt
 - `loyaltyRules/main` — earnPerEuro, pointValueEur, minRedeemPoints, enabled
 - `settings/shop` — shopName, phone, email, minOrderValue, orderCutoffHour, currency `EUR`, showBgnDual, phoneVerificationRequired, estimatedToleranceNote, updatedAt
 - `settings/counters` — orderNumber (int)
-- `emailTemplates/{statusKey}` — `order_<status>`: subject, bodyHtml?, bodyText?, updatedAt
+- `emailTemplates/{statusKey}` — `order_<status>`: subject, bodyHtml?, bodyText? — each flat string (legacy) or `{bg, en}` (picked by `order.locale` in `onOrderWritten`), updatedAt
 - `auditLog/{id}` — actorUid, action, target, detail{}, at (serverTimestamp)
 - `mail/{id}` — queued emails (Trigger Email extension shape: `to`, `message{subject,text,html?}`)
 

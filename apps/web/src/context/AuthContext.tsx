@@ -12,6 +12,7 @@ import {
 } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../lib/firebase';
+import { initPush } from '../lib/messaging';
 import type { StaffMember, Permission } from '@shared/index';
 
 interface AuthState {
@@ -45,6 +46,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (auth.currentUser?.uid === u.uid && snap.exists() && snap.data().active) {
           setStaff({ uid: snap.id, ...snap.data() } as StaffMember);
         }
+        // Order-status push — opt-in browser prompt, no-op without a vapidKey.
+        if (auth.currentUser?.uid === u.uid) void initPush();
       }
       setLoading(false);
     });

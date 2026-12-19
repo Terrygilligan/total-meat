@@ -6,8 +6,13 @@ import {
   zoneSchema,
   slotSchema,
   checkZoneSchema,
+  pickupPointSchema,
 } from '../../../packages/shared/src/validation/schemas.js';
-import type { DeliveryZone, DeliverySlot } from '../../../packages/shared/src/types/delivery.js';
+import type {
+  DeliveryZone,
+  DeliverySlot,
+  PickupPoint,
+} from '../../../packages/shared/src/types/delivery.js';
 
 const norm = (s: string) =>
   s.trim().toLowerCase().replace(/[а-я]/g, (c) => c); // keep cyrillic, just case-fold
@@ -27,7 +32,10 @@ export const checkZone = onCall({ region: REGION }, async (request) => {
 });
 
 export const listSlots = onCall({ region: REGION }, async (request) => {
-  const { zoneId } = (request.data ?? {}) as { zoneId?: string };
+  const { zoneId, pickupPointId } = (request.data ?? {}) as {
+    zoneId?: string;
+    pickupPointId?: string;
+  };
   const now = nowIso();
   const snap = await db
     .collection('deliverySlots')
@@ -42,7 +50,9 @@ export const listSlots = onCall({ region: REGION }, async (request) => {
       (s) =>
         s.booked < s.capacity &&
         s.cutoffAt > now &&
-        (!zoneId || s.zoneIds.length === 0 || s.zoneIds.includes(zoneId)),
+        (pickupPointId
+          ? s.pickupPointIds?.includes(pickupPointId)
+          : !zoneId || s.zoneIds.length === 0 || s.zoneIds.includes(zoneId)),
     );
   return { slots };
 });
@@ -76,13 +86,33 @@ export const deleteSlot = onCall({ region: REGION }, async (request) => {
   return { ok: true };
 });
 
+export const upsertPickupPoint = onCall({ region: REGION }, async (request) => {
+  const uid = await requireStaffPerm(request, 'zones.manage');
+  const { id, ...data } = request.data as { id?: string } & Record<string, unknown>;
+  const parsed = pickupPointSchema.parse(data);
+  const ref = id ? db.doc(`pickupPoints/${id}`) : db.collection('pickupPoints').doc();
+  await ref.set(parsed, { merge: true });
+  await audit(uid, id ? 'pickupPoint.update' : 'pickupPoint.create', `pickupPoints/${ref.id}`);
+  return { id: ref.id };
+});
+
+export const deletePickupPoint = onCall({ region: REGION }, async (request) => {
+  const uid = await requireStaffPerm(request, 'zones.manage');
+  const { id } = request.data as { id?: string };
+  if (!id) throw new HttpsError('invalid-argument', 'id required');
+  await db.doc(`pickupPoints/${id}`).update({ active: false });
+  await audit(uid, 'pickupPoint.deactivate', `pickupPoints/${id}`);
+  return { ok: true };
+});
+
 /** Bulk-generate weekday slots for the next N days — saves admin tedium. */
 export const generateSlots = onCall({ region: REGION }, async (request) => {
   const uid = await requireStaffPerm(request, 'slots.manage');
-  const { days, windows, zoneIds, capacity, cutoffHour } = request.data as {
+  const { days, windows, zoneIds, pickupPointIds, capacity, cutoffHour } = request.data as {
     days: number;
     windows: { label: string; start: string; end: string }[];
     zoneIds: string[];
+    pickupPointIds?: string[];
     capacity: number;
     cutoffHour: number;
   };
@@ -101,6 +131,7 @@ export const generateSlots = onCall({ region: REGION }, async (request) => {
         startTime: w.start,
         endTime: w.end,
         zoneIds: zoneIds ?? [],
+        ...(pickupPointIds?.length ? { pickupPointIds } : {}),
         capacity,
         booked: 0,
         cutoffAt: `${date}T${String(cutoffHour).padStart(2, '0')}:00:00.000Z`,

@@ -36,6 +36,8 @@ export interface OrderItem {
   pricePerUnit: number;
   lineEstimate: number;
   lineActual?: number;
+  /** Customer prep/cut instructions, e.g. 'накълцано', 'на едро'. */
+  note?: string;
 }
 
 export interface OrderTotals {
@@ -70,13 +72,21 @@ export interface Order {
   status: OrderStatus;
   paymentMethod: PaymentMethod;
   delivery: {
-    zoneId: string;
-    zoneName: string;
+    /** 'delivery' = home delivery to address; 'pickup' = click & collect at a store. */
+    type: 'delivery' | 'pickup';
+    /** Set on delivery orders only. */
+    zoneId?: string;
+    zoneName?: string;
     slotId: string;
     slotLabel: string;
     slotDate: string;
-    address: Address;
+    /** Required for delivery orders; absent on pickup. */
+    address?: Address;
+    /** Snapshot of the chosen store on pickup orders. */
+    pickupPoint?: { id: string; name: string; address: string; locality: string };
   };
+  /** UI locale the customer ordered in — picks the email-template language. */
+  locale?: string;
   totals: OrderTotals;
   promoCode?: string | null;
   placedBy: 'customer' | 'staff';

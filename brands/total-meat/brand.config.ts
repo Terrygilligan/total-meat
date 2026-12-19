@@ -20,6 +20,10 @@ export interface BrandConfig {
     adminSessionMinutes: number;
     /** Show the pork-cuts diagram in the home hero (default true). */
     cutsDiagram?: boolean;
+    /** Offer click & collect at pickup points (default false). */
+    pickup?: boolean;
+    /** Show the store locator map on the home page (default false). */
+    storeLocator?: boolean;
   };
   /** Optional rich hero: photo card + stats strip instead of the diagram. */
   hero?: {
@@ -31,6 +35,8 @@ export interface BrandConfig {
   };
   pwa: { themeColor: string; backgroundColor: string; shortName: string };
   firebaseProjectId: string;
+  /** Cloudflare RUM beacon token — injected into index.html when set. */
+  cfBeaconToken?: string;
 }
 
 const brand: BrandConfig = data as BrandConfig;

@@ -47,6 +47,7 @@ export default function OrderDetailPage() {
                 {i.actualQty && i.actualQty !== i.requestedQty && (
                   <span className="muted small"> (est. {i.requestedQty})</span>
                 )}
+                {i.note && <div className="muted small">↳ {i.note}</div>}
               </span>
               <span>{eur(i.lineActual ?? i.lineEstimate)}</span>
             </div>
@@ -74,8 +75,24 @@ export default function OrderDetailPage() {
           </div>
         ))}
         <div className="mt-2 muted small">
-          {order.delivery.zoneName} · {order.delivery.slotDate} {order.delivery.slotLabel}
-          <br />{order.delivery.address.street}, {order.delivery.address.locality}
+          {order.delivery.type === 'pickup' && order.delivery.pickupPoint ? (
+            <>
+              {t('order.method_pickup')}: {order.delivery.pickupPoint.name} ·{' '}
+              {order.delivery.slotDate} {order.delivery.slotLabel}
+              <br />
+              {order.delivery.pickupPoint.address}, {order.delivery.pickupPoint.locality}
+            </>
+          ) : (
+            <>
+              {order.delivery.zoneName} · {order.delivery.slotDate} {order.delivery.slotLabel}
+              {order.delivery.address && (
+                <>
+                  <br />
+                  {order.delivery.address.street}, {order.delivery.address.locality}
+                </>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>

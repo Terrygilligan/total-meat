@@ -1,123 +1,444 @@
 {
   "categories": [
-    { "id": "trupni", "name": { "bg": "Меса трупни", "en": "Carcass cuts" }, "slug": "trupni", "sortOrder": 0, "active": true },
-    { "id": "malotr", "name": { "bg": "Малотрайни колбаси", "en": "Fresh sausages" }, "slug": "malotr", "sortOrder": 1, "active": true },
-    { "id": "trajni", "name": { "bg": "Трайни колбаси", "en": "Cured sausages" }, "slug": "trajni", "sortOrder": 2, "active": true },
-    { "id": "mleni", "name": { "bg": "Млени меса", "en": "Minced meats" }, "slug": "mleni", "sortOrder": 3, "active": true },
-    { "id": "pasteti", "name": { "bg": "Пастети и консерви", "en": "Pâtés & preserves" }, "slug": "pasteti", "sortOrder": 4, "active": true },
-    { "id": "subprodukti", "name": { "bg": "Субпродукти", "en": "Offal" }, "slug": "subprodukti", "sortOrder": 5, "active": true }
+    {
+      "id": "trupni",
+      "name": {
+        "bg": "Меса трупни",
+        "en": "Carcass cuts"
+      },
+      "slug": "trupni",
+      "sortOrder": 0,
+      "active": true
+    },
+    {
+      "id": "malotr",
+      "name": {
+        "bg": "Малотрайни колбаси",
+        "en": "Fresh sausages"
+      },
+      "slug": "malotr",
+      "sortOrder": 1,
+      "active": true
+    },
+    {
+      "id": "trajni",
+      "name": {
+        "bg": "Трайни колбаси",
+        "en": "Cured sausages"
+      },
+      "slug": "trajni",
+      "sortOrder": 2,
+      "active": true
+    },
+    {
+      "id": "mleni",
+      "name": {
+        "bg": "Млени меса",
+        "en": "Minced meats"
+      },
+      "slug": "mleni",
+      "sortOrder": 3,
+      "active": true
+    },
+    {
+      "id": "pasteti",
+      "name": {
+        "bg": "Пастети и консерви",
+        "en": "Pâtés & preserves"
+      },
+      "slug": "pasteti",
+      "sortOrder": 4,
+      "active": true
+    },
+    {
+      "id": "subprodukti",
+      "name": {
+        "bg": "Субпродукти",
+        "en": "Offal"
+      },
+      "slug": "subprodukti",
+      "sortOrder": 5,
+      "active": true
+    }
   ],
   "products": [
     {
       "categoryId": "trupni",
-      "name": { "bg": "Свинска плешка с кост", "en": "Pork shoulder, bone-in" },
-      "description": { "bg": "Прясна плешка от собствен цех — за печене и скара", "en": "Fresh shoulder from our own plant — for roasting and grilling" },
-      "pricePerUnit": 7.9, "unit": "kg", "avgPackKg": 1.4, "stepKg": 0.5, "minOrderKg": 0.5,
-      "stockStatus": "in_stock", "tags": ["roast"], "sortOrder": 0, "available": true,
-      "imageUrls": ["https://goliamo-vranovo-demo.web.app/img/pleshka-s-kost-i-koja-500x500.jpg"],
-      "origin": { "bg": "Цех Голямо Враново — собствено производство", "en": "Golyamo Vranovo plant — own production" },
-      "storageLife": { "bg": "0–4°C, до 3 дни", "en": "0–4°C, up to 3 days" },
-      "cookingTips": { "bg": "Печете на фурна с кожата нагоре за хрупкава коричка.", "en": "Roast skin-side up for a crisp crackling." },
-      "bestFor": ["roast", "grill", "slow_cook"]
+      "name": {
+        "bg": "Свинска плешка с кост",
+        "en": "Pork shoulder, bone-in"
+      },
+      "description": {
+        "bg": "Прясна плешка от собствен цех — за печене и скара",
+        "en": "Fresh shoulder from our own plant — for roasting and grilling"
+      },
+      "pricePerUnit": 7.9,
+      "unit": "kg",
+      "avgPackKg": 1.4,
+      "stepKg": 0.5,
+      "minOrderKg": 0.5,
+      "stockStatus": "in_stock",
+      "tags": [
+        "roast"
+      ],
+      "sortOrder": 0,
+      "available": true,
+      "imageUrls": [
+        "https://goliamo-vranovo-demo.web.app/img/pleshka-s-kost-i-koja-500x500.jpg"
+      ],
+      "origin": {
+        "bg": "Цех Голямо Враново — собствено производство",
+        "en": "Golyamo Vranovo plant — own production"
+      },
+      "storageLife": {
+        "bg": "0–4°C, до 3 дни",
+        "en": "0–4°C, up to 3 days"
+      },
+      "cookingTips": {
+        "bg": "Печете на фурна с кожата нагоре за хрупкава коричка.",
+        "en": "Roast skin-side up for a crisp crackling."
+      },
+      "bestFor": [
+        "roast",
+        "grill",
+        "slow_cook"
+      ]
     },
     {
       "categoryId": "trupni",
-      "name": { "bg": "Свински гърди с ребра", "en": "Pork belly ribs" },
-      "pricePerUnit": 8.9, "unit": "kg", "avgPackKg": 1.0, "stepKg": 0.5, "minOrderKg": 0.5,
-      "stockStatus": "in_stock", "tags": ["bbq"], "sortOrder": 1, "available": true,
-      "imageUrls": ["https://goliamo-vranovo-demo.web.app/img/svinski-gurdi-s-rebra-500x500.jpg"],
-      "bestFor": ["grill", "slow_cook"]
+      "name": {
+        "bg": "Свински гърди с ребра",
+        "en": "Pork belly ribs"
+      },
+      "pricePerUnit": 8.9,
+      "unit": "kg",
+      "avgPackKg": 1,
+      "stepKg": 0.5,
+      "minOrderKg": 0.5,
+      "stockStatus": "in_stock",
+      "tags": [
+        "bbq"
+      ],
+      "sortOrder": 1,
+      "available": true,
+      "imageUrls": [
+        "https://goliamo-vranovo-demo.web.app/img/svinski-gurdi-s-rebra-500x500.jpg"
+      ],
+      "bestFor": [
+        "grill",
+        "slow_cook"
+      ],
+      "description": {
+        "bg": "Месести гърди с ребра — за скара и съд",
+        "en": "Meaty belly ribs — for the grill or the pot"
+      }
     },
     {
       "categoryId": "trajni",
-      "name": { "bg": "Луканка свинска", "en": "Pork lukanka" },
-      "description": { "bg": "Сурово-сушена, по традиционна рецепта", "en": "Dry-cured, traditional recipe" },
-      "pricePerUnit": 14.9, "unit": "kg", "avgPackKg": 0.45, "stepKg": 0.2, "minOrderKg": 0.2,
-      "stockStatus": "in_stock", "tags": ["cured"], "sortOrder": 2, "available": true,
-      "imageUrls": ["https://goliamo-vranovo-demo.web.app/img/lukanka-svinska-500x334.jpg"],
-      "storageLife": { "bg": "Хладно и сухо място", "en": "Cool, dry place" },
-      "bestFor": ["curing"]
+      "name": {
+        "bg": "Луканка свинска",
+        "en": "Pork lukanka"
+      },
+      "description": {
+        "bg": "Сурово-сушена, по традиционна рецепта",
+        "en": "Dry-cured, traditional recipe"
+      },
+      "pricePerUnit": 14.9,
+      "unit": "kg",
+      "avgPackKg": 0.45,
+      "stepKg": 0.2,
+      "minOrderKg": 0.2,
+      "stockStatus": "in_stock",
+      "tags": [
+        "cured"
+      ],
+      "sortOrder": 2,
+      "available": true,
+      "imageUrls": [
+        "https://goliamo-vranovo-demo.web.app/img/lukanka-svinska-500x334.jpg"
+      ],
+      "storageLife": {
+        "bg": "Хладно и сухо място",
+        "en": "Cool, dry place"
+      },
+      "bestFor": [
+        "curing"
+      ]
     },
     {
       "categoryId": "trajni",
-      "name": { "bg": "Шпеков салам „Русе\"", "en": "Shpekov salami \"Ruse\"" },
-      "pricePerUnit": 11.5, "unit": "kg", "avgPackKg": 0.4, "stepKg": 0.2, "minOrderKg": 0.2,
-      "stockStatus": "in_stock", "tags": ["cured"], "sortOrder": 3, "available": true,
-      "imageUrls": ["https://goliamo-vranovo-demo.web.app/img/shpekov-salam-ruse-500x334.jpg"],
-      "bestFor": ["curing"]
+      "name": {
+        "bg": "Шпеков салам „Русе\"",
+        "en": "Shpekov salami \"Ruse\""
+      },
+      "pricePerUnit": 11.5,
+      "unit": "kg",
+      "avgPackKg": 0.4,
+      "stepKg": 0.2,
+      "minOrderKg": 0.2,
+      "stockStatus": "in_stock",
+      "tags": [
+        "cured"
+      ],
+      "sortOrder": 3,
+      "available": true,
+      "imageUrls": [
+        "https://goliamo-vranovo-demo.web.app/img/shpekov-salam-ruse-500x334.jpg"
+      ],
+      "bestFor": [
+        "curing"
+      ],
+      "description": {
+        "bg": "Класически шпеков салам по русенска рецепта",
+        "en": "Classic shpekov salami, Ruse recipe"
+      }
     },
     {
       "categoryId": "trajni",
-      "name": { "bg": "Сурово-сушен врат", "en": "Dry-cured neck" },
-      "pricePerUnit": 16.8, "unit": "kg", "avgPackKg": 0.3, "stepKg": 0.15, "minOrderKg": 0.15,
-      "stockStatus": "in_stock", "tags": ["cured"], "sortOrder": 4, "available": true,
-      "imageUrls": ["https://goliamo-vranovo-demo.web.app/img/surovo-sushen-vrat-500x500.jpg"],
-      "bestFor": ["curing"]
+      "name": {
+        "bg": "Сурово-сушен врат",
+        "en": "Dry-cured neck"
+      },
+      "pricePerUnit": 16.8,
+      "unit": "kg",
+      "avgPackKg": 0.3,
+      "stepKg": 0.15,
+      "minOrderKg": 0.15,
+      "stockStatus": "in_stock",
+      "tags": [
+        "cured"
+      ],
+      "sortOrder": 4,
+      "available": true,
+      "imageUrls": [
+        "https://goliamo-vranovo-demo.web.app/img/surovo-sushen-vrat-500x500.jpg"
+      ],
+      "bestFor": [
+        "curing"
+      ],
+      "description": {
+        "bg": "Сурово-сушен свински врат с богат вкус",
+        "en": "Dry-cured pork neck, rich in flavour"
+      }
     },
     {
       "categoryId": "trajni",
-      "name": { "bg": "Сушени пръчици", "en": "Dried sticks" },
-      "pricePerUnit": 18.5, "unit": "kg", "avgPackKg": 0.2, "stepKg": 0.1, "minOrderKg": 0.1,
-      "stockStatus": "in_stock", "tags": ["cured", "snack"], "sortOrder": 5, "available": true,
-      "imageUrls": ["https://goliamo-vranovo-demo.web.app/img/susheni-pruchitsi-500x500.jpg"],
-      "bestFor": ["curing"]
+      "name": {
+        "bg": "Сушени пръчици",
+        "en": "Dried sticks"
+      },
+      "pricePerUnit": 18.5,
+      "unit": "kg",
+      "avgPackKg": 0.2,
+      "stepKg": 0.1,
+      "minOrderKg": 0.1,
+      "stockStatus": "in_stock",
+      "tags": [
+        "cured",
+        "snack"
+      ],
+      "sortOrder": 5,
+      "available": true,
+      "imageUrls": [
+        "https://goliamo-vranovo-demo.web.app/img/susheni-pruchitsi-500x500.jpg"
+      ],
+      "bestFor": [
+        "curing"
+      ],
+      "description": {
+        "bg": "Узрели свински пръчици за гризене",
+        "en": "Cured pork sticks for snacking"
+      }
     },
     {
       "categoryId": "malotr",
-      "name": { "bg": "Грил наденица", "en": "Grill sausage" },
-      "pricePerUnit": 9.2, "unit": "kg", "avgPackKg": 0.6, "stepKg": 0.3, "minOrderKg": 0.3,
-      "stockStatus": "in_stock", "tags": ["grill"], "sortOrder": 6, "available": true,
-      "imageUrls": ["https://goliamo-vranovo-demo.web.app/img/gril-nadenica-500x500.jpg"],
-      "cookingTips": { "bg": "Печете на скара 10–12 минути, обръщайки често.", "en": "Grill 10–12 min, turning often." },
-      "bestFor": ["grill"]
+      "name": {
+        "bg": "Грил наденица",
+        "en": "Grill sausage"
+      },
+      "pricePerUnit": 9.2,
+      "unit": "kg",
+      "avgPackKg": 0.6,
+      "stepKg": 0.3,
+      "minOrderKg": 0.3,
+      "stockStatus": "in_stock",
+      "tags": [
+        "grill"
+      ],
+      "sortOrder": 6,
+      "available": true,
+      "imageUrls": [
+        "https://goliamo-vranovo-demo.web.app/img/gril-nadenica-500x500.jpg"
+      ],
+      "cookingTips": {
+        "bg": "Печете на скара 10–12 минути, обръщайки често.",
+        "en": "Grill 10–12 min, turning often."
+      },
+      "bestFor": [
+        "grill"
+      ],
+      "description": {
+        "bg": "Сочна наденица за скара и тиган",
+        "en": "Juicy sausage for grill or pan"
+      }
     },
     {
       "categoryId": "malotr",
-      "name": { "bg": "Пикантна наденичка", "en": "Spicy sausage" },
-      "pricePerUnit": 10.5, "unit": "kg", "avgPackKg": 0.5, "stepKg": 0.25, "minOrderKg": 0.25,
-      "stockStatus": "in_stock", "tags": ["grill", "spicy"], "sortOrder": 7, "available": true,
-      "imageUrls": ["https://goliamo-vranovo-demo.web.app/img/pikantna-nadenichka-500x500.jpg"],
-      "bestFor": ["grill", "frying"]
+      "name": {
+        "bg": "Пикантна наденичка",
+        "en": "Spicy sausage"
+      },
+      "pricePerUnit": 10.5,
+      "unit": "kg",
+      "avgPackKg": 0.5,
+      "stepKg": 0.25,
+      "minOrderKg": 0.25,
+      "stockStatus": "in_stock",
+      "tags": [
+        "grill",
+        "spicy"
+      ],
+      "sortOrder": 7,
+      "available": true,
+      "imageUrls": [
+        "https://goliamo-vranovo-demo.web.app/img/pikantna-nadenichka-500x500.jpg"
+      ],
+      "bestFor": [
+        "grill",
+        "frying"
+      ],
+      "description": {
+        "bg": "Пикантна наденичка с люта нотка",
+        "en": "Spicy sausage with a hot kick"
+      }
     },
     {
       "categoryId": "mleni",
-      "name": { "bg": "Кебапчета „Враново\" (8 бр)", "en": "Kebapcheta \"Vranovo\" (8 pc)" },
-      "pricePerUnit": 8.4, "unit": "kg", "avgPackKg": 0.5, "stepKg": 0.5, "minOrderKg": 0.5,
-      "stockStatus": "in_stock", "tags": ["grill"], "sortOrder": 8, "available": true,
-      "imageUrls": ["https://goliamo-vranovo-demo.web.app/img/kebapp-500x500.jpg"],
-      "cookingTips": { "bg": "Печете на скара от двете страни по 4–5 минути.", "en": "Grill 4–5 minutes per side." },
-      "bestFor": ["grill"]
+      "name": {
+        "bg": "Кебапчета „Враново\" (8 бр)",
+        "en": "Kebapcheta \"Vranovo\" (8 pc)"
+      },
+      "pricePerUnit": 8.4,
+      "unit": "kg",
+      "avgPackKg": 0.5,
+      "stepKg": 0.5,
+      "minOrderKg": 0.5,
+      "stockStatus": "in_stock",
+      "tags": [
+        "grill"
+      ],
+      "sortOrder": 8,
+      "available": true,
+      "imageUrls": [
+        "https://goliamo-vranovo-demo.web.app/img/kebapp-500x500.jpg"
+      ],
+      "cookingTips": {
+        "bg": "Печете на скара от двете страни по 4–5 минути.",
+        "en": "Grill 4–5 minutes per side."
+      },
+      "bestFor": [
+        "grill"
+      ],
+      "description": {
+        "bg": "Кебапчета от собствено свинско, овалчвани на ръка",
+        "en": "Kebapcheta from our own pork, shaped by hand"
+      }
     },
     {
       "categoryId": "mleni",
-      "name": { "bg": "Кайма свинска", "en": "Pork mince" },
-      "pricePerUnit": 9.9, "unit": "kg", "avgPackKg": 0.5, "stepKg": 0.25, "minOrderKg": 0.25,
-      "stockStatus": "in_stock", "tags": [], "sortOrder": 9, "available": true,
+      "name": {
+        "bg": "Кайма свинска",
+        "en": "Pork mince"
+      },
+      "pricePerUnit": 9.9,
+      "unit": "kg",
+      "avgPackKg": 0.5,
+      "stepKg": 0.25,
+      "minOrderKg": 0.25,
+      "stockStatus": "in_stock",
+      "tags": [],
+      "sortOrder": 9,
+      "available": true,
       "imageUrls": [],
-      "storageLife": { "bg": "0–4°C, до 2 дни", "en": "0–4°C, up to 2 days" },
-      "bestFor": ["frying", "grill", "mince"]
+      "storageLife": {
+        "bg": "0–4°C, до 2 дни",
+        "en": "0–4°C, up to 2 days"
+      },
+      "bestFor": [
+        "frying",
+        "grill",
+        "mince"
+      ],
+      "description": {
+        "bg": "Прясна свинска кайма, смляна в нашия цех",
+        "en": "Fresh pork mince, ground in our plant"
+      }
     },
     {
       "categoryId": "pasteti",
-      "name": { "bg": "Домашен пастет", "en": "Homestyle pâté" },
-      "pricePerUnit": 6.3, "unit": "kg", "avgPackKg": 0.25, "stepKg": 0.25, "minOrderKg": 0.25,
-      "stockStatus": "in_stock", "tags": [], "sortOrder": 10, "available": true,
-      "imageUrls": ["https://goliamo-vranovo-demo.web.app/img/thumbnail_domashen-pastet-500x529.jpg"]
+      "name": {
+        "bg": "Домашен пастет",
+        "en": "Homestyle pâté"
+      },
+      "pricePerUnit": 6.3,
+      "unit": "kg",
+      "avgPackKg": 0.25,
+      "stepKg": 0.25,
+      "minOrderKg": 0.25,
+      "stockStatus": "in_stock",
+      "tags": [],
+      "sortOrder": 10,
+      "available": true,
+      "imageUrls": [
+        "https://goliamo-vranovo-demo.web.app/img/thumbnail_domashen-pastet-500x529.jpg"
+      ],
+      "description": {
+        "bg": "Домашен свински пастет по рецепта на комплекса",
+        "en": "Homestyle pork pâté, house recipe"
+      }
     },
     {
       "categoryId": "subprodukti",
-      "name": { "bg": "Свински дроб", "en": "Pork liver" },
-      "pricePerUnit": 4.9, "unit": "kg", "avgPackKg": 0.5, "stepKg": 0.5, "minOrderKg": 0.5,
-      "stockStatus": "in_stock", "tags": [], "sortOrder": 11, "available": true,
+      "name": {
+        "bg": "Свински дроб",
+        "en": "Pork liver"
+      },
+      "pricePerUnit": 4.9,
+      "unit": "kg",
+      "avgPackKg": 0.5,
+      "stepKg": 0.5,
+      "minOrderKg": 0.5,
+      "stockStatus": "in_stock",
+      "tags": [],
+      "sortOrder": 11,
+      "available": true,
       "imageUrls": [],
-      "storageLife": { "bg": "0–4°C, до 2 дни", "en": "0–4°C, up to 2 days" },
-      "bestFor": ["frying", "stew"]
+      "storageLife": {
+        "bg": "0–4°C, до 2 дни",
+        "en": "0–4°C, up to 2 days"
+      },
+      "bestFor": [
+        "frying",
+        "stew"
+      ],
+      "description": {
+        "bg": "Пряс свински дроб — за пържене и сач",
+        "en": "Fresh pork liver — for frying or sach"
+      }
     }
   ],
   "zones": [
     {
       "name": "София",
-      "localities": ["София", "Sofia", "Люлин", "Младост", "Дружба", "Надежда", "Красно село"],
+      "localities": [
+        "София",
+        "Sofia",
+        "Люлин",
+        "Младост",
+        "Дружба",
+        "Надежда",
+        "Красно село"
+      ],
       "postalCodes": [],
       "deliveryFee": 3,
       "minOrderValue": 30,
@@ -127,7 +448,12 @@
     },
     {
       "name": "Русе",
-      "localities": ["Русе", "Ruse", "Голямо Враново", "Сливо поле"],
+      "localities": [
+        "Русе",
+        "Ruse",
+        "Голямо Враново",
+        "Сливо поле"
+      ],
       "postalCodes": [],
       "deliveryFee": 3,
       "minOrderValue": 30,
@@ -143,8 +469,152 @@
     "minOrderValue": 30,
     "orderCutoffHour": 18
   },
-  "loyaltyRules": { "earnPerEuro": 1, "pointValueEur": 0.05, "minRedeemPoints": 100, "enabled": true },
+  "loyaltyRules": {
+    "earnPerEuro": 1,
+    "pointValueEur": 0.05,
+    "minRedeemPoints": 100,
+    "enabled": true
+  },
   "promos": [
-    { "code": "VRANOVO10", "kind": "percent", "value": 10, "minOrderValue": 40 }
+    {
+      "code": "VRANOVO10",
+      "kind": "percent",
+      "value": 10,
+      "minOrderValue": 40
+    }
+  ],
+  "pickupPoints": [
+    {
+      "name": {
+        "bg": "Фирмен магазин Люлин",
+        "en": "Lyulin flagship store"
+      },
+      "address": "ул. „Проф. д-р Александър Станишев\" 4, жк. Люлин 1",
+      "locality": "София",
+      "lat": 42.718,
+      "lng": 23.2475,
+      "hours": {
+        "bg": "Пон–Пет 8:30–20:00 · Съб 9:00–14:30 · Нед почивен",
+        "en": "Mon–Fri 8:30–20:00 · Sat 9:00–14:30 · Sun closed"
+      },
+      "active": true,
+      "sortOrder": 0
+    },
+    {
+      "name": {
+        "bg": "Фирмен магазин Красна поляна",
+        "en": "Krasna Polyana store"
+      },
+      "address": "жк. Красна поляна, бл. 329",
+      "locality": "София",
+      "lat": 42.707,
+      "lng": 23.2715,
+      "hours": {
+        "bg": "Пон–Пет 10:00–19:00 · Съб 10:00–17:00 · Нед почивен",
+        "en": "Mon–Fri 10:00–19:00 · Sat 10:00–17:00 · Sun closed"
+      },
+      "active": true,
+      "sortOrder": 1
+    },
+    {
+      "name": {
+        "bg": "Свинекомплекс — цех",
+        "en": "Processing plant"
+      },
+      "address": "с. Голямо Враново, общ. Сливо поле",
+      "locality": "Голямо Враново",
+      "lat": 43.943,
+      "lng": 26.329,
+      "hours": {
+        "bg": "Пон–Пет 8:00–17:00",
+        "en": "Mon–Fri 8:00–17:00"
+      },
+      "active": true,
+      "sortOrder": 2
+    },
+    {
+      "name": {
+        "bg": "Фирмен магазин Мартен",
+        "en": "Marten store"
+      },
+      "address": "с. Мартен",
+      "locality": "Мартен",
+      "lat": 43.9167,
+      "lng": 26.0833,
+      "active": true,
+      "sortOrder": 3
+    },
+    {
+      "name": {
+        "bg": "Магазин Здравец изток",
+        "en": "Zdravets East store"
+      },
+      "address": "кв. Здравец изток",
+      "locality": "Русе",
+      "lat": 43.854,
+      "lng": 25.99,
+      "active": true,
+      "sortOrder": 4
+    },
+    {
+      "name": {
+        "bg": "Магазин-ресторант Бабово",
+        "en": "Babovo shop-restaurant"
+      },
+      "address": "с. Бабово",
+      "locality": "Бабово",
+      "lat": 43.733,
+      "lng": 25.967,
+      "active": true,
+      "sortOrder": 5
+    },
+    {
+      "name": {
+        "bg": "Фирмен магазин Велико Търново",
+        "en": "Veliko Tarnovo store"
+      },
+      "address": "гр. Велико Търново",
+      "locality": "Велико Търново",
+      "lat": 43.0757,
+      "lng": 25.6172,
+      "active": true,
+      "sortOrder": 6
+    },
+    {
+      "name": {
+        "bg": "Фирмен магазин Шумен",
+        "en": "Shumen store"
+      },
+      "address": "гр. Шумен",
+      "locality": "Шумен",
+      "lat": 43.2712,
+      "lng": 26.9361,
+      "active": true,
+      "sortOrder": 7
+    },
+    {
+      "name": {
+        "bg": "Магазин Пловдив — Кооперативен пазар",
+        "en": "Plovdiv — Kooperativen pazar"
+      },
+      "address": "бул. Цар Освободител 113А",
+      "locality": "Пловдив",
+      "lat": 42.146,
+      "lng": 24.75,
+      "active": true,
+      "sortOrder": 8
+    },
+    {
+      "name": {
+        "bg": "Магазин Пловдив — Общински пазари",
+        "en": "Plovdiv — Obshtinski pazari"
+      },
+      "address": "сградата на Общински пазари",
+      "locality": "Пловдив",
+      "lat": 42.148,
+      "lng": 24.745,
+      "active": true,
+      "sortOrder": 9
+    }
   ]
 }

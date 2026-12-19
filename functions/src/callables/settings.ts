@@ -29,9 +29,9 @@ export const upsertEmailTemplate = onCall({ region: REGION }, async (request) =>
   const uid = await requireStaffPerm(request, 'templates.manage');
   const { id, subject, bodyHtml, bodyText } = request.data as {
     id: string;
-    subject: string;
-    bodyHtml?: string;
-    bodyText?: string;
+    subject: string | Record<string, string>;
+    bodyHtml?: string | Record<string, string>;
+    bodyText?: string | Record<string, string>;
   };
   if (!id || !subject) throw new HttpsError('invalid-argument', 'id and subject required');
   await db.doc(`emailTemplates/${id}`).set(

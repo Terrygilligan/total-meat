@@ -11,12 +11,15 @@ export interface CartLine {
   stepKg: number;
   minOrderKg: number;
   imageUrl?: string;
+  /** Customer prep/cut instructions for this line. */
+  note?: string;
 }
 
 interface CartState {
   lines: CartLine[];
   add: (product: Product, qty: number) => void;
   setQty: (productId: string, qty: number) => void;
+  setNote: (productId: string, note: string) => void;
   remove: (productId: string) => void;
   clear: () => void;
   subtotal: number;
@@ -66,6 +69,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
         }),
       setQty: (productId, qty) =>
         setLines((ls) => ls.map((l) => (l.productId === productId ? { ...l, qty } : l))),
+      setNote: (productId, note) =>
+        setLines((ls) =>
+          ls.map((l) => (l.productId === productId ? { ...l, note: note || undefined } : l)),
+        ),
       remove: (productId) => setLines((ls) => ls.filter((l) => l.productId !== productId)),
       clear: () => setLines([]),
       subtotal: round2(lines.reduce((s, l) => s + l.qty * l.pricePerUnit, 0)),

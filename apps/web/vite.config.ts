@@ -21,6 +21,7 @@ const brand = JSON.parse(
   defaultLocale: string;
   firebaseProjectId: string;
   pwa: { themeColor: string; backgroundColor: string; shortName: string };
+  cfBeaconToken?: string;
 };
 
 const siteUrl = `https://${brand.firebaseProjectId}.web.app`;
@@ -87,8 +88,13 @@ export default defineConfig({
     {
       name: 'brand-seo',
       transformIndexHtml(html) {
+        // Cloudflare RUM beacon — needed for gray-clouded sites (Firebase-hosted).
+        const beacon = brand.cfBeaconToken
+          ? `\n    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"${brand.cfBeaconToken}"}'></script>`
+          : '';
         return html
           .replace(/<title>.*?<\/title>/, `<title>${brand.displayName}</title>`)
+          .replace('</body>', `${beacon}\n  </body>`)
           .replace(
             '<meta name="theme-color"',
             `<meta name="description" content="${tagline}" />\n    <meta property="og:title" content="${brand.displayName}" />\n    <meta property="og:description" content="${tagline}" />\n    <meta property="og:type" content="website" />\n    <meta property="og:url" content="${siteUrl}/" />\n    <meta property="og:image" content="${siteUrl}/brand/logo.svg" />\n    <link rel="canonical" href="${siteUrl}/" />\n    <meta name="theme-color"`,

@@ -39,6 +39,10 @@ service cloud.firestore {
       allow read: if resource.data.active == true || hasPerm('slots.manage');
       allow write: if false;
     }
+    match /pickupPoints/{id} {
+      allow read: if resource.data.active == true || hasPerm('zones.manage');
+      allow write: if false;
+    }
 
     // Orders: customers read their own; staff with orders.view read all. No client writes.
     match /orders/{id} {

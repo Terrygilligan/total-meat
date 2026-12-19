@@ -162,7 +162,39 @@ try {
   const audit = await db.collection('auditLog').limit(20).get();
   pass('auditLog written', audit.size >= 4, `${audit.size} entries`);
 
-  // 7. permission denial: unauthenticated recordWeights
+  // 7. pickup order: seed a pickup point + tag the slot, place a pickup order.
+  // (Self-contained — doesn't depend on a brand's pickupPoints seed.)
+  await db.doc('pickupPoints/point-test').set({
+    name: { bg: 'Тест магазин', en: 'Test store' },
+    address: 'ул. Тест 5',
+    locality: 'Павликени',
+    lat: 43.24,
+    lng: 25.32,
+    active: true,
+    sortOrder: 0,
+  });
+  await db.doc(`deliverySlots/${slot.id}`).update({ pickupPointIds: ['point-test'] });
+  const picked = await callable('placeOrder', {
+    items: [{ productId, requestedQty: qty, note: 'накълцано' }],
+    method: 'pickup',
+    pickupPointId: 'point-test',
+    slotId: slot.id,
+    customerName: 'Тест Тестов',
+    phone: '+359888000111',
+  });
+  const pOrder = (await db.doc(`orders/${picked.orderId}`).get()).data();
+  pass(
+    'pickup order',
+    picked.orderNumber > 1000 &&
+      pOrder.delivery.type === 'pickup' &&
+      pOrder.delivery.pickupPoint?.id === 'point-test' &&
+      pOrder.delivery.address === undefined &&
+      pOrder.totals.deliveryFee === 0 &&
+      pOrder.items[0].note === 'накълцано',
+    `#${picked.orderNumber} fee €${pOrder.totals.deliveryFee}`,
+  );
+
+  // 8. permission denial: unauthenticated recordWeights
   try {
     await callable('recordWeights', { orderId: placed.orderId, weights: [] });
     pass('unauth weigh denied', false);

@@ -33,6 +33,24 @@
 - **Storefront deployed features:** pork cuts hero diagram, product details
   card (origin/storage/cooking tips/best-for chips), continue-shopping
   button, no landing category chips, footer nowrap fix.
+- **Uncommitted-then-committed feature wave (this session, NOT yet deployed):**
+  - **Click & collect** (`pickupPoints` collection, `delivery.type` pickup|delivery,
+    slots shared via `pickupPointIds`, DeliveryAdmin CRUD, Leaflet store locator,
+    checkout toggle) — flags `pickup`/`storeLocator` off for total-meat, on for GV.
+  - **Per-line cut instructions** (`OrderItem.note` + cart input) and a printable
+    **delivery manifest** in DeliveryAdmin.
+  - **EN data completeness:** localized `{bg,en}` email templates (flat-string
+    fallback preserved), `order.locale` captured at checkout, EN descriptions in
+    both seeds, dual-locale template editor in SettingsAdmin.
+  - **Forgot-password** flow (LoginPage reset mode) and **FCM push** plumbing
+    (`saveFcmToken`, push in `onOrderWritten`, `firebase-messaging-sw.js`) — off
+    until `vapidKey` is set. **RUM beacon** injection via `brand.json cfBeaconToken`.
+  - **Platform scripts:** `cost-check.mjs` is multi-project; new
+    `backup-firestore.mjs` (on-demand JSON dump) and `preview/_template/` +
+    `new-brand.mjs` preview scaffolding.
+  - Local function count is now **31** (28 prod + saveFcmToken +
+    upsertPickupPoint + deletePickupPoint) — a functions deploy is pending.
+- **e2e:** 14 checks, all passing (incl. pickup order + line note).
 
 ## Cost posture
 
@@ -48,7 +66,6 @@ first thing each session — exit 1 = something is billing.
   mail delivery fails 401 until a real key lands.
 - Google + Phone auth providers written but **not yet enabled in console**.
 - Auth email templates unbranded (default Firebase sender → lands in Junk).
-- No forgot-password flow wired.
 - No first staff account yet (`staff/{uid}` doc needed after sign-up).
 - Prod auth contains test account `terrythemeat@duck.com` (random password).
 

@@ -22,9 +22,24 @@ export interface DeliverySlot {
   startTime: string;
   endTime: string;
   zoneIds: string[];
+  /** Pickup points this slot serves (pickup orders). Empty/absent = delivery-only. */
+  pickupPointIds?: string[];
   capacity: number;
   booked: number;
   /** Orders must be placed before this ISO datetime to take this slot. */
   cutoffAt: string;
   active: boolean;
+}
+
+/** Physical store offering click & collect. */
+export interface PickupPoint {
+  id: string;
+  name: Record<string, string>;
+  address: string;
+  locality: string;
+  lat: number;
+  lng: number;
+  hours?: Record<string, string>;
+  active: boolean;
+  sortOrder: number;
 }

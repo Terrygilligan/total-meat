@@ -1,15 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { collection, getDocs, orderBy, query, where } from 'firebase/firestore';
 import { useTranslation } from 'react-i18next';
 import { db } from '../lib/firebase';
-import type { Product } from '@shared/index';
+import type { PickupPoint, Product } from '@shared/index';
 import ProductCard from '../components/ProductCard';
 import PorkCutsDiagram from '../components/PorkCutsDiagram';
 import brand from '@brand/brand.config';
 
+const StoreLocatorMap = lazy(() => import('../components/StoreLocatorMap'));
+
 export default function Home() {
   const { t, i18n } = useTranslation();
   const [products, setProducts] = useState<Product[]>([]);
+  const [pickupPoints, setPickupPoints] = useState<PickupPoint[]>([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const loc = (rec?: Record<string, string>) =>
@@ -20,6 +23,13 @@ export default function Home() {
       setProducts(ps.docs.map((d) => ({ id: d.id, ...d.data() }) as Product));
       setLoading(false);
     });
+    if (brand.features.storeLocator) {
+      getDocs(query(collection(db, 'pickupPoints'), orderBy('sortOrder'))).then((ps) =>
+        setPickupPoints(
+          ps.docs.map((d) => ({ id: d.id, ...d.data() }) as PickupPoint).filter((p) => p.active),
+        ),
+      );
+    }
   }, []);
 
   const filtered = useMemo(() => {
@@ -89,6 +99,23 @@ export default function Home() {
             <ProductCard key={p.id} product={p} />
           ))}
         </div>
+      )}
+
+      {pickupPoints.length > 0 && (
+        <section className="mt-3">
+          <h2>{t('home.our_stores')}</h2>
+          <Suspense fallback={null}>
+            <StoreLocatorMap points={pickupPoints} lang={i18n.language} />
+          </Suspense>
+          <div className="store-list">
+            {pickupPoints.map((p) => (
+              <div className="store-item small" key={p.id}>
+                <b>{p.name[i18n.language] ?? p.name.bg}</b> — {p.address}, {p.locality}
+                {p.hours?.[i18n.language] && <span className="muted"> · {p.hours[i18n.language]}</span>}
+              </div>
+            ))}
+          </div>
+        </section>
       )}
     </>
   );
