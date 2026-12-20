@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { Product } from '@shared/index';
-import { eur } from '../lib/format';
 
 export default function ProductCard({ product }: { product: Product }) {
   const { t, i18n } = useTranslation();
@@ -17,24 +16,20 @@ export default function ProductCard({ product }: { product: Product }) {
       )}
       <div className="body">
         <span className="product-name">{name}</span>
-        <span className="price-tag">
-          {eur(product.pricePerUnit)} {t(product.unit === 'kg' ? 'catalog.per_kg' : 'catalog.per_piece')}
+        <span className="product-price">
+          {product.pricePerUnit.toFixed(2)}
+          <span className="unit">{t(product.unit === 'kg' ? 'catalog.per_kg' : 'catalog.per_piece')}</span>
         </span>
         {product.unit === 'kg' && (
           <span className="meta">{t('catalog.avg_pack', { kg: product.avgPackKg })}</span>
         )}
-        <span className="row mt-1" style={{ gap: '0.4rem' }}>
-          {out ? (
-            <span className="stamp stamp-out">{t('catalog.out_of_stock')}</span>
-          ) : (
-            <>
-              <span className="stamp stamp-fresh">{t('home.fresh_badge')}</span>
-              {product.stockStatus === 'low' && (
-                <span className="stamp stamp-local">{t('catalog.low_stock')}</span>
-              )}
-            </>
-          )}
-        </span>
+        {(out || product.stockStatus === 'low') && (
+          <span className="row mt-1" style={{ gap: '0.4rem' }}>
+            <span className={`stamp ${out ? 'stamp-out' : 'stamp-local'}`}>
+              {t(out ? 'catalog.out_of_stock' : 'catalog.low_stock')}
+            </span>
+          </span>
+        )}
       </div>
     </Link>
   );

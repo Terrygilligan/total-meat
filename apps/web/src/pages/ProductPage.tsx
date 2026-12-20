@@ -81,8 +81,9 @@ export default function ProductPage() {
       </div>
       <div className="card stack">
         <h2 style={{ margin: 0 }}>{name}</h2>
-        <span className="price-tag">
-          {eur(product.pricePerUnit)} {t(product.unit === 'kg' ? 'catalog.per_kg' : 'catalog.per_piece')}
+        <span className="product-price">
+          {product.pricePerUnit.toFixed(2)}
+          <span className="unit">{t(product.unit === 'kg' ? 'catalog.per_kg' : 'catalog.per_piece')}</span>
         </span>
         <div className="notice notice-warn">{t('product.weight_notice')}</div>
         <div className="field">

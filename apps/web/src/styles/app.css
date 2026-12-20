@@ -213,6 +213,18 @@ label { display: block; font-size: 0.85rem; color: var(--ink-muted); margin-bott
   transform: rotate(-1.2deg);
   align-self: flex-start;
 }
+/* Plain inline price on product cards — no sticker. */
+.product-price {
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+.product-price .unit {
+  font-weight: 500;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-left: 0.25rem;
+}
 .meta { color: var(--ink-muted); font-size: 0.8rem; }
 
 /* Stamp badges */
