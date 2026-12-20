@@ -7,7 +7,8 @@
     "total-meat": {
       "hosting": {
         "app": ["total-meat"],
-        "gv-demo": ["goliamo-vranovo-demo"]
+        "gv-demo": ["goliamo-vranovo-demo"],
+        "gv-shop": ["goliamo-vranovo-shop"]
       }
     }
   },

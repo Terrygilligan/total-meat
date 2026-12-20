@@ -5,7 +5,7 @@
  *
  *   FIRESTORE_EMULATOR_HOST=localhost:8080 GCLOUD_PROJECT=total-meat node scripts/seed.mjs
  */
-import { initializeApp } from 'firebase-admin/app';
+import { initializeApp, applicationDefault } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 
 const prod = process.argv.includes('--prod');
@@ -25,6 +25,8 @@ if (process.env.FIREBASE_ACCESS_TOKEN) {
   initOpts.credential = {
     getAccessToken: async () => ({ access_token: accessToken, expires_in: 3599 }),
   };
+} else if (prod || process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+  initOpts.credential = applicationDefault();
 }
 initializeApp(initOpts);
 const db = getFirestore();

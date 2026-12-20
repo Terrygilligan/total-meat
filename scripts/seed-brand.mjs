@@ -13,7 +13,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { initializeApp } from 'firebase-admin/app';
+import { initializeApp, applicationDefault } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 
 const [brandId, ...flags] = process.argv.slice(2);
@@ -38,6 +38,10 @@ if (process.env.FIREBASE_ACCESS_TOKEN) {
   initOpts.credential = {
     getAccessToken: async () => ({ access_token: accessToken, expires_in: 3599 }),
   };
+} else if (prod || process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+  // Firestore client only accepts service-account or ADC — gcloud's
+  // application_default_credentials.json covers this machine.
+  initOpts.credential = applicationDefault();
 }
 initializeApp(initOpts);
 const db = getFirestore();

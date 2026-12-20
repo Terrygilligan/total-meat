@@ -13,7 +13,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { initializeApp } from 'firebase-admin/app';
+import { initializeApp, applicationDefault } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 
 const prod = process.argv.includes('--prod');
@@ -28,6 +28,8 @@ if (process.env.FIREBASE_ACCESS_TOKEN) {
   initOpts.credential = {
     getAccessToken: async () => ({ access_token: accessToken, expires_in: 3599 }),
   };
+} else if (prod || process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+  initOpts.credential = applicationDefault();
 }
 initializeApp(initOpts);
 const db = getFirestore();
