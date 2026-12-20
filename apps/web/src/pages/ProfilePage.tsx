@@ -21,16 +21,22 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (!user) return;
-    getDoc(doc(db, 'users', user.uid)).then((snap) => {
-      if (snap.exists()) {
-        const p = snap.data() as UserProfile;
-        setProfile(p);
-        setName(p.displayName);
-        setPhone(p.phone);
-        setAddresses(p.addresses ?? []);
-      } else {
-        setName(user.displayName ?? '');
-      }
+    const load = () =>
+      getDoc(doc(db, 'users', user.uid)).then((snap) => {
+        if (snap.exists()) {
+          const p = snap.data() as UserProfile;
+          setProfile(p);
+          setName(p.displayName);
+          setPhone(p.phone);
+          setAddresses(p.addresses ?? []);
+        } else {
+          setName(user.displayName ?? '');
+        }
+      });
+    // Token-propagation race right after sign-in can deny this read —
+    // retry once, then degrade to a blank-but-editable profile.
+    load().catch(() => {
+      setTimeout(() => load().catch(() => setName(user.displayName ?? '')), 800);
     });
   }, [user]);
 
