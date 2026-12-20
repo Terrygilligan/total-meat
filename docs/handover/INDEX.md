@@ -12,6 +12,8 @@ Reading order for any new agent or reviewer:
 
 Supporting docs:
 
+- `docs/handover/HIT-BY-A-BUS.md` — takeover runbook if the operator is gone:
+  what runs, what access is needed, rebuild steps, data-loss exposure.
 - `docs/handover/continuity/onboarding.md` — zero-to-running setup checklist.
 - `docs/handover/continuity/operations.md` — cost checks, mail ops, incidents.
 - `docs/handover/continuity/BUS-FACTOR.md` — when/what to update in these docs.
