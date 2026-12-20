@@ -184,6 +184,19 @@ costs you time — same change as the fix.
 - **Rule:** wrap immediate post-login reads in catch + retry once (~800ms);
   never leave `.then()` on Firestore reads without `.catch()`.
 
+### Store-scoped staff: every orders list query is denied outright
+
+- **Cause:** rules scope order reads by `resource.data.storeId in
+  staffStoreIds()` — a query without a `storeId` filter can return docs the
+  rule rejects, so Firestore refuses the WHOLE query (not per-doc filtering).
+- **Rule:** any client `orders` query under staff context must add
+  `where('storeId','in',staff.storeIds)` (or `==` for one store) when
+  `staff.storeIds` is non-empty. Two `in` filters can't combine — WeighIn
+  runs one query per store and merges client-side; Dashboard/manifest query
+  by `storeId` and filter date/slot client-side. Same constraint applies to
+  callables: `requireOrderStoreAccess` blocks mutations on other stores'
+  orders.
+
 ### `vite build --outDir` misses brand assets (and clobbers another brand's dist)
 
 - **Cause:** the `brand-assets` plugin's `closeBundle` hardcoded

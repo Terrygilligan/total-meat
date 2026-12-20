@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { collection, getDocs, orderBy, query } from 'firebase/firestore';
+import { collection, getDocs, orderBy, query, where } from 'firebase/firestore';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { db } from '../../lib/firebase';
@@ -18,7 +18,9 @@ const NEXT_LABEL: Partial<Record<OrderStatus, OrderStatus>> = {
 
 export default function OrdersAdmin() {
   const { t } = useTranslation();
-  const { hasPerm } = useAuth();
+  const { hasPerm, staff } = useAuth();
+  // Store-scoped staff must include a storeId filter — rules deny unscoped lists.
+  const storeIds = staff?.storeIds ?? [];
   const [orders, setOrders] = useState<Order[]>([]);
   const [filter, setFilter] = useState<string>('active');
   const [params] = useSearchParams();
@@ -27,9 +29,15 @@ export default function OrdersAdmin() {
   const [error, setError] = useState('');
 
   const load = () =>
-    getDocs(query(collection(db, 'orders'), orderBy('placedAt', 'desc'))).then((s) =>
-      setOrders(s.docs.map((d) => ({ id: d.id, ...d.data() }) as Order)),
-    );
+    getDocs(
+      storeIds.length
+        ? query(
+            collection(db, 'orders'),
+            where('storeId', 'in', storeIds),
+            orderBy('placedAt', 'desc'),
+          )
+        : query(collection(db, 'orders'), orderBy('placedAt', 'desc')),
+    ).then((s) => setOrders(s.docs.map((d) => ({ id: d.id, ...d.data() }) as Order)));
   useEffect(() => { load(); }, []);
 
   const shown = orders.filter((o) =>

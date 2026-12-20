@@ -26,10 +26,14 @@
   (empty invoker policy); `allUsers`/`run.invoker` added to all 31 services.
 - **Storefront features live:** click & collect + store locator (GV),
   per-line cut notes, printable manifest, forgot-password, dual-locale
-  email templates, EN toggle end-to-end, postcode field on saved addresses.
+  email templates, EN toggle end-to-end, postcode field on saved addresses,
+  **franchise store scoping** (`deliveryZones.pickupPointId` → `order.storeId`
+  stamped at placeOrder; staff `storeIds` scope rules reads AND order
+  callables — empty = global).
 - **Repo:** `origin = https://github.com/Terrygilligan/total-meat.git`.
 - **Region:** everything `europe-west3`.
-- **e2e:** 14 checks, all passing (incl. pickup order + line note).
+- **e2e:** 21 checks, all passing (incl. pickup order, line note, storeId
+  stamping, scoped-staff rules deny/allow matrix).
 
 ## Cost posture
 
@@ -49,11 +53,13 @@ first thing each session — exit 1 = something is billing.
 - No first staff account yet (`staff/{uid}` doc needed after sign-up).
 - `vapidKey` (push) and `cfBeaconToken` (RUM) unset — features stay dark.
 - Prod auth contains test account `terrythemeat@duck.com` (random password).
-- **Franchise plan pending approval** — `~/.devin/plans/plan-44f35d3b78255a7a.md`:
-  zone→store ownership (`deliveryZones.pickupPointId`), `order.storeId`
-  stamping, staff `storeIds` scoping in rules + admin queries. Approved
-  direction: stores own postcode-dictated zones, managers see only their
-  store's orders, built into the shared model (not GV-specific code).
+- **Franchise scoping live in prod 2026-12-20** (plan `plan-44f35d3b78255a7a.md`)
+  — rules + 2 composite indexes + functions deployed; invoker IAM verified.
+  Scoped staff are `orders.*`-only by enforcement in `requirePerm`
+  (scope-escape fix shipped same day). Pre-existing orders lack `storeId` →
+  invisible to scoped staff (owner/global unaffected); optional backfill.
+  GV seed links zone1→point1, zone2→point3. Onboarding runbook:
+  `docs/FRANCHISE-ONBOARDING.md`.
 
 ## Accounts
 

@@ -1,5 +1,5 @@
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
-import { db, REGION, nowIso } from '../lib/admin.js';
+import { db, REGION, nowIso, FieldValue } from '../lib/admin.js';
 import { requireStaffPerm } from '../lib/guard.js';
 import { audit } from '../lib/audit.js';
 import {
@@ -61,8 +61,19 @@ export const upsertZone = onCall({ region: REGION }, async (request) => {
   const uid = await requireStaffPerm(request, 'zones.manage');
   const { id, ...data } = request.data as { id?: string } & Record<string, unknown>;
   const parsed = zoneSchema.parse(data);
+  const { pickupPointId, ...rest } = parsed;
   const ref = id ? db.doc(`deliveryZones/${id}`) : db.collection('deliveryZones').doc();
-  await ref.set(parsed, { merge: true });
+  await ref.set(
+    {
+      ...rest,
+      ...(pickupPointId
+        ? { pickupPointId }
+        : pickupPointId === null
+          ? { pickupPointId: FieldValue.delete() }
+          : {}),
+    },
+    { merge: true },
+  );
   await audit(uid, id ? 'zone.update' : 'zone.create', `deliveryZones/${ref.id}`);
   return { id: ref.id };
 });

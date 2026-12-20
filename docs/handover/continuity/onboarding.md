@@ -26,7 +26,7 @@ NPM="C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js"
 # 4. Dev server (hot reload):  "$NODE" "$NPM" run dev   → :5173
 #    or emulated hosting        → :5000
 
-# 5. Verify:  "$NODE" scripts/e2e-test.mjs            (13 checks)
+# 5. Verify:  "$NODE" scripts/e2e-test.mjs            (21 checks)
 #             "$NODE" scripts/cost-check.mjs     (needs gcloud auth)
 ```
 

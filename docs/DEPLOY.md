@@ -8,7 +8,7 @@ app `europe-west3` (required for Cloud Scheduler), `BREVO_API_KEY` +
 `RESEND_API_KEY` placeholder secrets, Artifact Registry 1-day cleanup policy.
 
 Deployed: hosting, `firestore.rules`, `firestore.indexes.json`,
-`storage.rules`, all 28 functions (`europe-west3`), `dailySlotRollover`
+`storage.rules`, all 31 functions (`europe-west3`), `dailySlotRollover`
 scheduler job (00:30 Europe/Sofia). Seeded: 6 categories, 10 products,
 2 zones (Павликени + villages), 14 slots, settings, loyalty, WELCOME10,
 email templates.
@@ -23,6 +23,9 @@ email templates.
   by adding `roles/run.invoker` for `allUsers` to each
   `run.googleapis.com` service in `europe-west3` (`:getIamPolicy`/`:setIamPolicy`
   via the firebase CLI token works when gcloud creds are expired).
+  `scripts/check-run-iam.mjs` audits all services in one pass (`--fix` repairs).
+  Exception: scheduled functions (`dailySlotRollover`) legitimately bind invoker
+  to the compute SA only — OPTIONS→403 is EXPECTED there, not the trap.
 
 - `firebase.json` `functions.ignore` must NOT include `lib` — the compiled
   output has to upload (Cloud Build doesn't run tsc).

@@ -5,16 +5,19 @@ import { db } from '../../lib/firebase';
 import { api } from '../../lib/api';
 import type { DeliverySlot, DeliveryZone, Order, PickupPoint } from '@shared/index';
 import { eur } from '../../lib/format';
+import { useAuth } from '../../context/AuthContext';
 
 const emptyPp = { nameBg: '', nameEn: '', address: '', locality: '', lat: 0, lng: 0, hoursBg: '', hoursEn: '', phone: '' };
+const emptyZone = { name: '', localities: '', postalCodes: '', deliveryFee: 0, minOrderValue: 0, pickupPointId: '' };
 
 export default function DeliveryAdmin() {
   const { t } = useTranslation();
+  const { staff } = useAuth();
   const [zones, setZones] = useState<DeliveryZone[]>([]);
   const [slots, setSlots] = useState<DeliverySlot[]>([]);
   const [pickupPoints, setPickupPoints] = useState<PickupPoint[]>([]);
   const [ppForm, setPpForm] = useState(emptyPp);
-  const [zoneForm, setZoneForm] = useState({ name: '', localities: '', deliveryFee: 0, minOrderValue: 0 });
+  const [zoneForm, setZoneForm] = useState(emptyZone);
   const [gen, setGen] = useState({ days: 7, windows: '10:00-14:00,16:00-20:00', capacity: 8, cutoffHour: 7, includePickup: false });
   const [manifestSlotId, setManifestSlotId] = useState('');
   const [manifestOrders, setManifestOrders] = useState<Order[] | null>(null);
@@ -57,13 +60,34 @@ export default function DeliveryAdmin() {
       await api.upsertZone({
         name: zoneForm.name,
         localities: zoneForm.localities.split(',').map((s) => s.trim()).filter(Boolean),
+        postalCodes: zoneForm.postalCodes.split(',').map((s) => s.trim()).filter(Boolean),
         deliveryFee: zoneForm.deliveryFee,
         minOrderValue: zoneForm.minOrderValue,
         daysOfWeek: [],
+        pickupPointId: zoneForm.pickupPointId || null,
         active: true,
         sortOrder: zones.length,
       });
-      setZoneForm({ name: '', localities: '', deliveryFee: 0, minOrderValue: 0 });
+      setZoneForm(emptyZone);
+      load();
+    } catch (e) { setError((e as Error).message); }
+  };
+
+  const setZoneStore = async (z: DeliveryZone, pickupPointId: string) => {
+    setError('');
+    try {
+      await api.upsertZone({
+        id: z.id,
+        name: z.name,
+        localities: z.localities,
+        postalCodes: z.postalCodes ?? [],
+        deliveryFee: z.deliveryFee,
+        minOrderValue: z.minOrderValue,
+        daysOfWeek: z.daysOfWeek,
+        pickupPointId: pickupPointId || null,
+        active: z.active,
+        sortOrder: z.sortOrder,
+      });
       load();
     } catch (e) { setError((e as Error).message); }
   };
@@ -97,19 +121,40 @@ export default function DeliveryAdmin() {
       <div className="card stack">
         <h3>{t('admin.zones')}</h3>
         <table>
-          <thead><tr><th>{t('admin.name')}</th><th>{t('admin.localities')}</th><th>{t('admin.fee')}</th><th>{t('admin.min')}</th></tr></thead>
+          <thead><tr><th>{t('admin.name')}</th><th>{t('admin.localities')}</th><th>{t('admin.fee')}</th><th>{t('admin.min')}</th><th>{t('admin.store')}</th></tr></thead>
           <tbody>
             {zones.map((z) => (
               <tr key={z.id}><td>{z.name}</td><td className="small">{z.localities.join(', ')}</td>
-                <td>{eur(z.deliveryFee)}</td><td>{eur(z.minOrderValue)}</td></tr>
+                <td>{eur(z.deliveryFee)}</td><td>{eur(z.minOrderValue)}</td>
+                <td>
+                  <select value={z.pickupPointId ?? ''} onChange={(e) => setZoneStore(z, e.target.value)} style={{ maxWidth: 180 }}>
+                    <option value="">{t('admin.store_none')}</option>
+                    {pickupPoints.map((p) => (
+                      <option key={p.id} value={p.id}>{p.name.bg}</option>
+                    ))}
+                  </select>
+                </td>
+              </tr>
             ))}
           </tbody>
         </table>
         <div className="row" style={{ flexWrap: 'wrap' }}>
           <input placeholder={t('admin.zone_name')} value={zoneForm.name} onChange={(e) => setZoneForm({ ...zoneForm, name: e.target.value })} style={{ maxWidth: 160 }} />
           <input placeholder={t('admin.localities_ph')} value={zoneForm.localities} onChange={(e) => setZoneForm({ ...zoneForm, localities: e.target.value })} style={{ minWidth: 260 }} />
+          <input placeholder={t('admin.postalcodes_ph')} value={zoneForm.postalCodes} onChange={(e) => setZoneForm({ ...zoneForm, postalCodes: e.target.value })} style={{ maxWidth: 170 }} />
           <input type="number" step="0.5" placeholder={t('admin.fee_ph')} value={zoneForm.deliveryFee} onChange={(e) => setZoneForm({ ...zoneForm, deliveryFee: +e.target.value })} style={{ maxWidth: 90 }} />
           <input type="number" step="1" placeholder={t('admin.min_ph')} value={zoneForm.minOrderValue} onChange={(e) => setZoneForm({ ...zoneForm, minOrderValue: +e.target.value })} style={{ maxWidth: 90 }} />
+          <select
+            title={t('admin.fulfilling_store')}
+            value={zoneForm.pickupPointId}
+            onChange={(e) => setZoneForm({ ...zoneForm, pickupPointId: e.target.value })}
+            style={{ maxWidth: 180 }}
+          >
+            <option value="">{t('admin.fulfilling_store')}: {t('admin.store_none')}</option>
+            {pickupPoints.map((p) => (
+              <option key={p.id} value={p.id}>{p.name.bg}</option>
+            ))}
+          </select>
           <button className="btn-primary" onClick={saveZone}>+ {t('common.add')}</button>
         </div>
       </div>
@@ -176,13 +221,17 @@ export default function DeliveryAdmin() {
               const id = e.target.value;
               setManifestSlotId(id);
               if (!id) { setManifestOrders(null); return; }
+              // Scoped staff must query by storeId (rules) — slotId filtered client-side.
+              const storeIds = staff?.storeIds ?? [];
               const s = await getDocs(
-                query(collection(db, 'orders'), where('delivery.slotId', '==', id)),
+                storeIds.length
+                  ? query(collection(db, 'orders'), where('storeId', 'in', storeIds))
+                  : query(collection(db, 'orders'), where('delivery.slotId', '==', id)),
               );
               setManifestOrders(
                 s.docs
                   .map((d) => ({ id: d.id, ...d.data() }) as Order)
-                  .filter((o) => !['cancelled'].includes(o.status))
+                  .filter((o) => o.delivery.slotId === id && !['cancelled'].includes(o.status))
                   .sort((a, b) => a.orderNumber - b.orderNumber),
               );
             }}

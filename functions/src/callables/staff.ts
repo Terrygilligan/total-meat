@@ -25,6 +25,7 @@ export const setStaffPermissions = onCall({ region: REGION }, async (request) =>
       displayName: authUser?.displayName ?? targetData?.displayName ?? '',
       email: authUser?.email ?? targetData?.email ?? '',
       permissions: input.permissions,
+      ...(input.storeIds !== undefined ? { storeIds: input.storeIds } : {}),
       active: input.active,
       createdAt: existing.exists ? targetData?.createdAt : nowIso(),
       createdBy: uid,
@@ -33,6 +34,7 @@ export const setStaffPermissions = onCall({ region: REGION }, async (request) =>
   );
   await audit(uid, 'staff.set_permissions', `staff/${input.uid}`, {
     permissions: input.permissions,
+    ...(input.storeIds !== undefined ? { storeIds: input.storeIds } : {}),
     active: input.active,
   });
   return { ok: true };

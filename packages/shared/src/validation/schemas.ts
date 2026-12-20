@@ -120,6 +120,8 @@ export const zoneSchema = z.object({
   deliveryFee: z.number().min(0).max(1000),
   minOrderValue: z.number().min(0).max(10000),
   daysOfWeek: z.array(z.number().int().min(0).max(6)).default([]),
+  /** Fulfilling store; null clears an existing link. */
+  pickupPointId: z.string().min(1).max(64).nullish(),
   active: z.boolean().default(true),
   sortOrder: z.number().int().min(0).default(0),
 });
@@ -168,6 +170,8 @@ export const applyPromoSchema = z.object({
 export const setPermissionsSchema = z.object({
   uid: z.string().min(1),
   permissions: z.array(z.enum(ALL_PERMISSIONS)),
+  /** Stores this member manages (franchise scoping); empty array = global. */
+  storeIds: z.array(z.string().min(1).max(64)).max(30).optional(),
   active: z.boolean().default(true),
 });
 

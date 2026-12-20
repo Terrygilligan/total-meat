@@ -85,6 +85,8 @@ export interface Order {
     /** Snapshot of the chosen store on pickup orders. */
     pickupPoint?: { id: string; name: string; address: string; locality: string };
   };
+  /** Fulfilling store (pickupPoint doc id) stamped at placeOrder; absent = unowned. */
+  storeId?: string;
   /** UI locale the customer ordered in — picks the email-template language. */
   locale?: string;
   totals: OrderTotals;

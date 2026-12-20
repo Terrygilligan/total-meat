@@ -9,15 +9,38 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function staffPerms() {
+    // Single staff-doc fetch shared by the helpers (rules cache get() per request).
+    function staffData() {
       return signedIn()
         && exists(/databases/$(database)/documents/staff/$(request.auth.uid))
-        ? get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.permissions
+        ? get(/databases/$(database)/documents/staff/$(request.auth.uid)).data
+        : null;
+    }
+
+    function staffPerms() {
+      return staffData() != null && 'permissions' in staffData()
+        ? staffData().permissions
         : [];
     }
 
     function hasPerm(perm) {
       return perm in staffPerms() || 'owner' in staffPerms();
+    }
+
+    // Franchise scoping: staff with storeIds see only their stores' orders.
+    // Empty/absent storeIds = global staff (all orders). Unowned orders
+    // (no storeId) are invisible to store-scoped staff.
+    // NOTE: scoped staff's list queries MUST filter on storeId or Firestore
+    // denies the whole query (rules must hold for every possible result).
+    function staffStoreIds() {
+      return staffData() != null && 'storeIds' in staffData()
+        ? staffData().storeIds
+        : [];
+    }
+
+    function seesOrderStore() {
+      return staffStoreIds().size() == 0
+        || ('storeId' in resource.data && resource.data.storeId in staffStoreIds());
     }
 
     // Public catalog
@@ -44,10 +67,11 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Orders: customers read their own; staff with orders.view read all. No client writes.
+    // Orders: customers read their own; staff read theirs scoped by storeIds.
+    // No client writes.
     match /orders/{id} {
       allow read: if (signedIn() && resource.data.customer.uid == request.auth.uid)
-        || hasPerm('orders.view');
+        || (hasPerm('orders.view') && seesOrderStore());
       allow write: if false;
     }
 

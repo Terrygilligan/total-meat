@@ -250,7 +250,14 @@
     "manifest": "Delivery manifest",
     "manifest_pick": "Pick a slot…",
     "manifest_empty": "No orders for this slot",
-    "print": "Print"
+    "print": "Print",
+    "store": "Store",
+    "stores": "Stores",
+    "store_none": "— none —",
+    "all_stores": "all",
+    "stores_scoped": "Stores — empty = all stores",
+    "fulfilling_store": "Fulfilling store",
+    "postalcodes_ph": "Postal codes (csv)"
   },
   "common": {
     "save": "Save",

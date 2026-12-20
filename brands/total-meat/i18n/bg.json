@@ -250,7 +250,14 @@
     "manifest": "Манифест за доставка",
     "manifest_pick": "Избери час…",
     "manifest_empty": "Няма поръчки за този час",
-    "print": "Печат"
+    "print": "Печат",
+    "store": "Магазин",
+    "stores": "Магазини",
+    "store_none": "— без —",
+    "all_stores": "всички",
+    "stores_scoped": "Магазини — празно = всички",
+    "fulfilling_store": "Изпълняващ магазин",
+    "postalcodes_ph": "Пощенски кодове (csv)"
   },
   "common": {
     "save": "Запази",

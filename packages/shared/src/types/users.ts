@@ -26,6 +26,8 @@ export interface StaffMember {
   email: string;
   /** 'owner' grants every permission implicitly. */
   permissions: (Permission | typeof OWNER_PERMISSION)[];
+  /** Stores (pickupPoint doc ids) this member manages; empty/absent = global. */
+  storeIds?: string[];
   active: boolean;
   createdAt: string;
   createdBy?: string;

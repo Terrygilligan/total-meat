@@ -6,16 +6,27 @@ import { db } from '../../lib/firebase';
 import type { Order, DeliverySlot } from '@shared/index';
 import StatusChip from '../../components/StatusChip';
 import { eur } from '../../lib/format';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Dashboard() {
   const { t } = useTranslation();
+  const { staff } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [slots, setSlots] = useState<DeliverySlot[]>([]);
 
   useEffect(() => {
     const today = new Date().toISOString().slice(0, 10);
-    getDocs(query(collection(db, 'orders'), where('delivery.slotDate', '==', today))).then((s) =>
-      setOrders(s.docs.map((d) => ({ id: d.id, ...d.data() }) as Order)),
+    // Scoped staff must query by storeId (rules) — slotDate filtered client-side.
+    const storeIds = staff?.storeIds ?? [];
+    const ordersQ = storeIds.length
+      ? query(collection(db, 'orders'), where('storeId', 'in', storeIds))
+      : query(collection(db, 'orders'), where('delivery.slotDate', '==', today));
+    getDocs(ordersQ).then((s) =>
+      setOrders(
+        s.docs
+          .map((d) => ({ id: d.id, ...d.data() }) as Order)
+          .filter((o) => o.delivery.slotDate === today),
+      ),
     );
     getDocs(
       query(collection(db, 'deliverySlots'), where('date', '==', today), where('active', '==', true)),

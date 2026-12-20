@@ -443,6 +443,7 @@
       "deliveryFee": 3,
       "minOrderValue": 30,
       "daysOfWeek": [],
+      "pickupPointId": "point1",
       "active": true,
       "sortOrder": 0
     },
@@ -458,6 +459,7 @@
       "deliveryFee": 3,
       "minOrderValue": 30,
       "daysOfWeek": [],
+      "pickupPointId": "point3",
       "active": true,
       "sortOrder": 1
     }

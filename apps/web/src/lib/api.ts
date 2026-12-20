@@ -50,9 +50,10 @@ export const api = {
     'adjustLoyalty',
   ),
 
-  setStaffPermissions: call<{ uid: string; permissions: string[]; active: boolean }, { ok: true }>(
-    'setStaffPermissions',
-  ),
+  setStaffPermissions: call<
+    { uid: string; permissions: string[]; active: boolean; storeIds?: string[] },
+    { ok: true }
+  >('setStaffPermissions'),
   upsertProfile: call<Record<string, unknown>, { ok: true }>('upsertProfile'),
   markPhoneVerified: call<Record<string, never>, { ok: true }>('markPhoneVerified'),
   saveFcmToken: call<{ token: string }, { ok: true }>('saveFcmToken'),

@@ -77,6 +77,19 @@ try {
   const price = num(doc0.fields.pricePerUnit);
   pass('catalog readable', !!productId && price > 0, `${productId} @ €${price}`);
 
+  // Test store for franchise scoping — linking the zone makes the delivery
+  // order below stamp storeId; the pickup order stamps it from the point.
+  await db.doc('pickupPoints/point-test').set({
+    name: { bg: 'Тест магазин', en: 'Test store' },
+    address: 'ул. Тест 5',
+    locality: 'Павликени',
+    lat: 43.24,
+    lng: 25.32,
+    active: true,
+    sortOrder: 0,
+  });
+  await db.doc(`deliveryZones/${zoneId}`).update({ pickupPointId: 'point-test' });
+
   // 4. guest placeOrder — qty sized to clear the €15 zone minimum
   const qty = Math.max(0.5, Math.ceil((20 / price) * 10) / 10);
   const placed = await callable('placeOrder', {
@@ -143,6 +156,7 @@ try {
   const order = (await db.doc(`orders/${placed.orderId}`).get()).data();
   const discount = order.totals.discount;
   pass('promo discount recorded', discount > 0, `€${discount} off`);
+  pass('delivery order storeId stamped', order.storeId === 'point-test', order.storeId);
   const lineActual = order.items[0].lineActual;
   const totalActual = order.totals.totalActual;
   // weighed 0.55 kg regardless of the requested qty
@@ -162,17 +176,7 @@ try {
   const audit = await db.collection('auditLog').limit(20).get();
   pass('auditLog written', audit.size >= 4, `${audit.size} entries`);
 
-  // 7. pickup order: seed a pickup point + tag the slot, place a pickup order.
-  // (Self-contained — doesn't depend on a brand's pickupPoints seed.)
-  await db.doc('pickupPoints/point-test').set({
-    name: { bg: 'Тест магазин', en: 'Test store' },
-    address: 'ул. Тест 5',
-    locality: 'Павликени',
-    lat: 43.24,
-    lng: 25.32,
-    active: true,
-    sortOrder: 0,
-  });
+  // 7. pickup order: tag the slot for the test store, place a pickup order.
   await db.doc(`deliverySlots/${slot.id}`).update({ pickupPointIds: ['point-test'] });
   const picked = await callable('placeOrder', {
     items: [{ productId, requestedQty: qty, note: 'накълцано' }],
@@ -190,7 +194,8 @@ try {
       pOrder.delivery.pickupPoint?.id === 'point-test' &&
       pOrder.delivery.address === undefined &&
       pOrder.totals.deliveryFee === 0 &&
-      pOrder.items[0].note === 'накълцано',
+      pOrder.items[0].note === 'накълцано' &&
+      pOrder.storeId === 'point-test',
     `#${picked.orderNumber} fee €${pOrder.totals.deliveryFee}`,
   );
 
@@ -200,6 +205,92 @@ try {
     pass('unauth weigh denied', false);
   } catch {
     pass('unauth weigh denied', true);
+  }
+
+  // 9. franchise scoping: store-scoped staff see/act on only their store's orders
+  let mgr = await fetch(`${AUTH}/accounts:signUp?key=fake`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'manager@test.local', password: 'password1', returnSecureToken: true }),
+  }).then((r) => r.json());
+  if (mgr.error?.message === 'EMAIL_EXISTS') {
+    mgr = await fetch(`${AUTH}/accounts:signInWithPassword?key=fake`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'manager@test.local', password: 'password1', returnSecureToken: true }),
+    }).then((r) => r.json());
+  }
+  const mgrToken = mgr.idToken;
+  await db.doc(`staff/${mgr.localId}`).set({
+    uid: mgr.localId,
+    displayName: 'Store Mgr',
+    email: 'manager@test.local',
+    permissions: ['orders.view', 'orders.advance'],
+    storeIds: ['point-test'],
+    active: true,
+    createdAt: new Date().toISOString(),
+  });
+  pass('scoped staff user', !!mgrToken);
+
+  // A doc outside their store for negative checks.
+  await db.doc('orders/order-other').set({
+    orderNumber: 9999,
+    customer: { uid: 'someone', displayName: 'Other', phone: '1', phoneVerified: false },
+    items: [],
+    status: 'placed',
+    paymentMethod: 'cod',
+    delivery: { type: 'delivery', slotId: 'x', slotLabel: '', slotDate: '2026-01-01' },
+    storeId: 'other-store',
+    totals: { subtotalEstimate: 0, deliveryFee: 0, discount: 0, loyaltyRedeemed: 0, totalEstimate: 0 },
+    placedBy: 'customer',
+    placedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    timeline: [],
+  });
+
+  const authQ = (body) =>
+    fetch(`${FS}:runQuery`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${mgrToken}` },
+      body: JSON.stringify(body),
+    }).then((r) => r.json());
+
+  // Scoped list (storeId filter present) → allowed.
+  const scoped = await authQ({
+    structuredQuery: {
+      from: [{ collectionId: 'orders' }],
+      where: {
+        fieldFilter: {
+          field: { fieldPath: 'storeId' },
+          op: 'IN',
+          value: { arrayValue: { values: [{ stringValue: 'point-test' }] } },
+        },
+      },
+    },
+  });
+  const scopedDocs = Array.isArray(scoped) ? scoped.filter((e) => e.document) : [];
+  pass('scoped list own store', scopedDocs.length >= 2, `${scopedDocs.length} orders`);
+
+  // Unscoped list → rules deny the whole query for scoped staff.
+  const unscoped = await authQ({ structuredQuery: { from: [{ collectionId: 'orders' }] } });
+  pass('unscoped list denied', !!unscoped.error, unscoped.error?.status ?? '');
+
+  // Single-doc reads: own store OK, other store denied.
+  const ownRead = await fetch(`${FS}/orders/${picked.orderId}`, {
+    headers: { Authorization: `Bearer ${mgrToken}` },
+  });
+  pass('scoped read own-store order', ownRead.ok, `${ownRead.status}`);
+  const otherRead = await fetch(`${FS}/orders/order-other`, {
+    headers: { Authorization: `Bearer ${mgrToken}` },
+  });
+  pass('scoped read other-store denied', !otherRead.ok, `${otherRead.status}`);
+
+  // Callable enforcement: advanceStatus on another store's order is refused.
+  try {
+    await callable('advanceStatus', { orderId: 'order-other', to: 'confirmed' }, mgrToken);
+    pass('scoped callable other-store denied', false);
+  } catch (e) {
+    pass('scoped callable other-store denied', /store/i.test(e.message), e.message.slice(0, 60));
   }
 
   console.log('\nE2E complete.');

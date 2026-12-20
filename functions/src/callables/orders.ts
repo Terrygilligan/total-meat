@@ -1,6 +1,6 @@
 import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/https';
 import { db, REGION, FieldValue, nowIso } from '../lib/admin.js';
-import { requireAuth, requireStaffPerm } from '../lib/guard.js';
+import { requireAuth, requireOrderStoreAccess, requireStaffPerm } from '../lib/guard.js';
 import { audit } from '../lib/audit.js';
 import {
   placeOrderSchema,
@@ -220,6 +220,9 @@ async function placeOrderCore(
     locale: input.locale ?? 'bg',
     totals,
     promoCode: promo?.code ?? null,
+    // Franchise: pickup orders belong to the chosen store; delivery orders to
+    // the zone's fulfilling store. Absent = unowned (global staff only).
+    ...(isPickup ? { storeId: pickupPoint!.id } : zone?.pickupPointId ? { storeId: zone.pickupPointId } : {}),
     placedBy: ctx.placedBy,
     placedAt: nowIso(),
     updatedAt: nowIso(),
@@ -282,6 +285,7 @@ export const advanceStatus = onCall({ region: REGION }, async (request) => {
     const snap = await tx.get(ref);
     if (!snap.exists) throw new HttpsError('not-found', 'Order not found.');
     const order = snap.data() as Order;
+    await requireOrderStoreAccess(uid, order);
     const allowed = ORDER_STATUS_FLOW[order.status] ?? [];
     if (!allowed.includes(to as OrderStatus)) {
       throw new HttpsError('failed-precondition', `Cannot go ${order.status} → ${to}.`);
@@ -313,6 +317,7 @@ export const recordWeights = onCall({ region: REGION }, async (request) => {
     const snap = await tx.get(ref);
     if (!snap.exists) throw new HttpsError('not-found', 'Order not found.');
     const order = snap.data() as Order;
+    await requireOrderStoreAccess(uid, order);
     if (!['confirmed', 'weighing', 'packed'].includes(order.status)) {
       throw new HttpsError('failed-precondition', `Cannot weigh a ${order.status} order.`);
     }
@@ -345,7 +350,10 @@ export const cancelOrder = onCall({ region: REGION }, async (request) => {
   const order = snap.data() as Order;
 
   const isOwner = order.customer.uid === uid;
-  if (!isOwner) await requireStaffPerm(request, 'orders.cancel');
+  if (!isOwner) {
+    await requireStaffPerm(request, 'orders.cancel');
+    await requireOrderStoreAccess(uid, order);
+  }
   if (isOwner && order.status !== 'placed') {
     throw new HttpsError('failed-precondition', 'Too late to cancel — contact the shop.');
   }

@@ -8,6 +8,8 @@ export interface DeliveryZone {
   minOrderValue: number;
   /** Days of week served, 0=Sun..6=Sat. Empty = all days. */
   daysOfWeek: number[];
+  /** Fulfilling store (pickupPoint doc id) — franchise ownership; absent = unowned. */
+  pickupPointId?: string;
   active: boolean;
   sortOrder: number;
 }

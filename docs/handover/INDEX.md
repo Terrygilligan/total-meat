@@ -9,6 +9,8 @@ Reading order for any new agent or reviewer:
 4. `docs/handover/CURRENT-STATE.md` — what's live, what's pending.
 5. `docs/handover/continuity/gotchas.md` — before touching emulators or deploy.
 6. `docs/DEPLOY.md` — provisioning + deploy runbook.
+7. `docs/FRANCHISE-ONBOARDING.md` — how to bring a new store/franchise online:
+   access tiers, permission sets, scoped-staff limits.
 
 Supporting docs:
 
@@ -36,9 +38,15 @@ Operator items:
 
 Code items:
 
-- [ ] Franchise store scoping — approved plan
-      (`~/.devin/plans/plan-44f35d3b78255a7a.md`): `deliveryZones.pickupPointId`,
-      `order.storeId`, staff `storeIds` + rules/admin query scoping
+- [x] Franchise store scoping — implemented 2026-12-20 (rules + callables +
+      admin UI + indexes + GV seed links; see DECISIONS.md)
+- [x] Deploy the franchise change to prod — deployed 2026-12-20 (rules,
+      indexes, 31 functions, 3 hosting sites); invoker IAM verified —
+      callables allUsers, scheduler bound to compute SA (by design);
+      `scripts/check-run-iam.mjs` audits in one pass
+- [ ] Scoped `staff.manage` (franchisees managing own staff) — optional
+      follow-up, see FRANCHISE-ONBOARDING.md "If franchisees must manage
+      their own staff later"
 - [ ] `terrythemeat@duck.com` prod test account has a random password —
       decide keep or delete (forgot-password flow now exists)
 - [ ] TM catalog restore decision: prod DB holds the GV catalog; both

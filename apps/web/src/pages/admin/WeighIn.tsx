@@ -6,9 +6,15 @@ import { api } from '../../lib/api';
 import type { Order } from '@shared/index';
 import StatusChip from '../../components/StatusChip';
 import { eur } from '../../lib/format';
+import { useAuth } from '../../context/AuthContext';
+
+const WEIGH_STATUSES = ['confirmed', 'weighing', 'packed'];
 
 export default function WeighIn() {
   const { t } = useTranslation();
+  const { staff } = useAuth();
+  // 'in' can't combine with a second 'in' → scoped staff query per store.
+  const storeIds = staff?.storeIds ?? [];
   const [orders, setOrders] = useState<Order[]>([]);
   const [selected, setSelected] = useState<Order | null>(null);
   const [weights, setWeights] = useState<Record<string, string>>({});
@@ -16,15 +22,28 @@ export default function WeighIn() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
-  const load = () =>
-    getDocs(
-      query(
-        collection(db, 'orders'),
-        where('status', 'in', ['confirmed', 'weighing', 'packed']),
-        orderBy('placedAt', 'asc'),
-      ),
-    ).then((s) => setOrders(s.docs.map((d) => ({ id: d.id, ...d.data() }) as Order)));
-  useEffect(() => { load(); }, []);
+  const load = async () => {
+    const run = (sid?: string) =>
+      getDocs(
+        sid
+          ? query(
+              collection(db, 'orders'),
+              where('storeId', '==', sid),
+              where('status', 'in', WEIGH_STATUSES),
+              orderBy('placedAt', 'asc'),
+            )
+          : query(
+              collection(db, 'orders'),
+              where('status', 'in', WEIGH_STATUSES),
+              orderBy('placedAt', 'asc'),
+            ),
+      ).then((s) => s.docs.map((d) => ({ id: d.id, ...d.data() }) as Order));
+    const lists = storeIds.length
+      ? await Promise.all(storeIds.map((sid) => run(sid)))
+      : [await run()];
+    setOrders(lists.flat().sort((a, b) => a.placedAt.localeCompare(b.placedAt)));
+  };
+  useEffect(() => { void load(); }, []);
 
   const pick = (o: Order) => {
     setSelected(o);

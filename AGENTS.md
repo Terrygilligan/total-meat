@@ -57,9 +57,10 @@ FIREBASE="C:\\Users\\terry\\AppData\\Roaming\\npm\\node_modules\\firebase-tools\
 "$NODE" scripts/seed.mjs            # seed emulators; --prod + CONFIRM=yes + FIREBASE_CLI_TOKEN for prod
 "$NODE" scripts/seed-brand.mjs <brand>   # seed a brand's catalog (clears the collections it owns first)
 "$NODE" scripts/make-test-accounts.mjs   # recreate emulator test accounts
-"$NODE" scripts/e2e-test.mjs             # full E2E suite against emulators (14 checks)
+"$NODE" scripts/e2e-test.mjs             # full E2E suite against emulators (21 checks)
 "$NODE" scripts/cost-check.mjs      # daily leak check (needs gcloud auth); exit 1 = something bills
 "$NODE" scripts/cost-check.mjs <projectIds...>  # args override; default = all brands' firebaseProjectId
+"$NODE" scripts/check-run-iam.mjs     # audit all Cloud Run invoker IAM (--fix repairs allUsers)
 "$NODE" scripts/backup-firestore.mjs --prod    # on-demand JSON dump → backups/ (gitignored)
 ```
 
@@ -200,7 +201,10 @@ Latest: Perf 76 / A11y 100 / BP 77 (Google-sign-in cookie) / SEO 100 — `lh-rep
   provider (Google done); brand the auth email templates; first staff
   `staff/{uid}` doc; `vapidKey` for FCM push; `cfBeaconToken` for RUM;
   custom domain optional.
-- Franchise plan approved pending implementation: zone→store ownership,
-  `order.storeId`, staff `storeIds` scoping — see DECISIONS.md 2026-12-20.
+- Franchise scoping LIVE 2026-12-20 (`deliveryZones.pickupPointId`,
+  `order.storeId`, staff `storeIds`; rules + callable enforcement) —
+  deployed incl. rules + 2 composite indexes; scoped staff are `orders.*`-only
+  (enforced in `requirePerm`). Pre-existing orders lack storeId
+  (global-staff only). Runbook: `docs/FRANCHISE-ONBOARDING.md`.
 - Known gaps: prod auth contains the `terrythemeat@duck.com` test account with a
   random password.
