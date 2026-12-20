@@ -15,6 +15,15 @@ email templates.
 
 ## Gotchas hit during deploy (fixed)
 
+- **Callables 403 with no CORS headers:** after a deploy, all `onCall` endpoints
+  returned `403 Forbidden` from Google Frontend (before reaching the function) —
+  the Cloud Run services had empty invoker IAM. Callable functions must be
+  publicly invocable (auth is enforced inside via `request.auth`). Check with
+  `curl -X OPTIONS https://europe-west3-total-meat.cloudfunctions.net/<fn>`; fix
+  by adding `roles/run.invoker` for `allUsers` to each
+  `run.googleapis.com` service in `europe-west3` (`:getIamPolicy`/`:setIamPolicy`
+  via the firebase CLI token works when gcloud creds are expired).
+
 - `firebase.json` `functions.ignore` must NOT include `lib` — the compiled
   output has to upload (Cloud Build doesn't run tsc).
 - `functions/.env` supplies `MAIL_PROVIDER`/`MAIL_FROM` — without it deploy
