@@ -40,7 +40,8 @@ export default function StoreLocatorMap({
           .addTo(map)
           .bindPopup(
             `<strong>${p.name[lang] ?? p.name.bg}</strong><br/>${p.address}, ${p.locality}` +
-              (p.hours?.[lang] ? `<br/>${p.hours[lang]}` : ''),
+              (p.hours?.[lang] ? `<br/>${p.hours[lang]}` : '') +
+              (p.phone ? `<br/>${p.phone}` : ''),
           );
       }
       mapRef.current = map;

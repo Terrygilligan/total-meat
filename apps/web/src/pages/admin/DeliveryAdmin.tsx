@@ -6,7 +6,7 @@ import { api } from '../../lib/api';
 import type { DeliverySlot, DeliveryZone, Order, PickupPoint } from '@shared/index';
 import { eur } from '../../lib/format';
 
-const emptyPp = { nameBg: '', nameEn: '', address: '', locality: '', lat: 0, lng: 0, hoursBg: '', hoursEn: '' };
+const emptyPp = { nameBg: '', nameEn: '', address: '', locality: '', lat: 0, lng: 0, hoursBg: '', hoursEn: '', phone: '' };
 
 export default function DeliveryAdmin() {
   const { t } = useTranslation();
@@ -42,6 +42,7 @@ export default function DeliveryAdmin() {
         ...(ppForm.hoursBg || ppForm.hoursEn
           ? { hours: { bg: ppForm.hoursBg, en: ppForm.hoursEn || ppForm.hoursBg } }
           : {}),
+        ...(ppForm.phone ? { phone: ppForm.phone } : {}),
         active: true,
         sortOrder: pickupPoints.length,
       });
@@ -116,11 +117,12 @@ export default function DeliveryAdmin() {
       <div className="card stack">
         <h3>{t('admin.pickup_points')}</h3>
         <table>
-          <thead><tr><th>{t('admin.name')}</th><th>{t('checkout.locality')}</th><th>{t('admin.address')}</th><th></th></tr></thead>
+          <thead><tr><th>{t('admin.name')}</th><th>{t('checkout.locality')}</th><th>{t('admin.address')}</th><th>{t('checkout.phone')}</th><th></th></tr></thead>
           <tbody>
             {pickupPoints.map((p) => (
               <tr key={p.id}>
                 <td>{p.name.bg}</td><td className="small">{p.locality}</td><td className="small">{p.address}</td>
+                <td className="small">{p.phone ?? '—'}</td>
                 <td>{p.active && <button className="btn-ghost" onClick={async () => { await api.deletePickupPoint({ id: p.id }); load(); }}>✕</button>}</td>
               </tr>
             ))}
@@ -133,6 +135,7 @@ export default function DeliveryAdmin() {
           <input type="number" step="0.0001" placeholder="lat" value={ppForm.lat || ''} onChange={(e) => setPpForm({ ...ppForm, lat: +e.target.value })} style={{ maxWidth: 90 }} />
           <input type="number" step="0.0001" placeholder="lng" value={ppForm.lng || ''} onChange={(e) => setPpForm({ ...ppForm, lng: +e.target.value })} style={{ maxWidth: 90 }} />
           <input placeholder={t('admin.hours_ph')} value={ppForm.hoursBg} onChange={(e) => setPpForm({ ...ppForm, hoursBg: e.target.value })} style={{ maxWidth: 160 }} />
+          <input placeholder={t('checkout.phone')} value={ppForm.phone} onChange={(e) => setPpForm({ ...ppForm, phone: e.target.value })} style={{ maxWidth: 140 }} />
           <button className="btn-primary" disabled={!ppForm.nameBg || !ppForm.address || !ppForm.lat} onClick={savePickupPoint}>+ {t('common.add')}</button>
         </div>
       </div>

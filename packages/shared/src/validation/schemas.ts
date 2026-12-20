@@ -144,6 +144,7 @@ export const pickupPointSchema = z.object({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
   hours: localized.optional(),
+  phone: z.string().min(6).max(20).optional(),
   active: z.boolean().default(true),
   sortOrder: z.number().int().min(0).max(10000).default(0),
 });

@@ -40,6 +40,7 @@ export interface PickupPoint {
   lat: number;
   lng: number;
   hours?: Record<string, string>;
+  phone?: string;
   active: boolean;
   sortOrder: number;
 }

@@ -237,6 +237,7 @@ export default function CheckoutPage() {
                     <div style={{ fontWeight: 700 }}>{p.name[lang] ?? p.name.bg}</div>
                     <div className="slot-date">{p.address}, {p.locality}</div>
                     {p.hours?.[lang] && <div className="slot-date">{p.hours[lang]}</div>}
+                    {p.phone && <div className="slot-date">{p.phone}</div>}
                   </div>
                 ))}
               </div>
