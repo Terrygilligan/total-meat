@@ -40,10 +40,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(u);
       setStaff(null);
       if (u) {
-        const snap = await getDoc(doc(db, 'staff', u.uid));
+        // The staff read can fire before Firestore's auth token propagates
+        // after sign-in (rules see anonymous → denied). Retry once, then give
+        // up quietly — a missed read just hides the admin tab for this load.
+        let snap;
+        try {
+          snap = await getDoc(doc(db, 'staff', u.uid));
+        } catch {
+          await new Promise((r) => setTimeout(r, 800));
+          snap = await getDoc(doc(db, 'staff', u.uid)).catch(() => null);
+        }
         // Guard: only apply if this auth state is still current — a slow read
         // must not grant the admin tab after sign-out / account switch.
-        if (auth.currentUser?.uid === u.uid && snap.exists() && snap.data().active) {
+        if (snap && auth.currentUser?.uid === u.uid && snap.exists() && snap.data().active) {
           setStaff({ uid: snap.id, ...snap.data() } as StaffMember);
         }
         // Order-status push — opt-in browser prompt, no-op without a vapidKey.

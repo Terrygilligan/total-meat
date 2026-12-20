@@ -70,6 +70,16 @@ export default function ProfilePage() {
         {addresses.map((a, i) => (
           <div className="card" key={i}>
             <div className="row">
+              <div className="field" style={{ flex: 1 }}><label>{t('checkout.name')}</label>
+                <input value={a.recipientName} onChange={(e) => {
+                  const next = [...addresses]; next[i] = { ...a, recipientName: e.target.value }; setAddresses(next);
+                }} /></div>
+              <div className="field" style={{ flex: 1 }}><label>{t('checkout.phone')}</label>
+                <input value={a.phone} onChange={(e) => {
+                  const next = [...addresses]; next[i] = { ...a, phone: e.target.value }; setAddresses(next);
+                }} /></div>
+            </div>
+            <div className="row">
               <div className="field" style={{ flex: 2 }}><label>{t('checkout.street')}</label>
                 <input value={a.street} onChange={(e) => {
                   const next = [...addresses]; next[i] = { ...a, street: e.target.value }; setAddresses(next);
@@ -77,6 +87,10 @@ export default function ProfilePage() {
               <div className="field" style={{ flex: 1 }}><label>{t('checkout.locality')}</label>
                 <input value={a.locality} onChange={(e) => {
                   const next = [...addresses]; next[i] = { ...a, locality: e.target.value }; setAddresses(next);
+                }} /></div>
+              <div className="field" style={{ flex: 1 }}><label>{t('checkout.postcode')}</label>
+                <input value={a.postalCode ?? ''} onChange={(e) => {
+                  const next = [...addresses]; next[i] = { ...a, postalCode: e.target.value }; setAddresses(next);
                 }} /></div>
             </div>
           </div>
