@@ -17,21 +17,27 @@ Supporting docs:
 - `docs/handover/continuity/BUS-FACTOR.md` — when/what to update in these docs.
 - `docs/handover/log/` — dated append-only session log.
 
-## Open work queue (as of 2026-11-27)
+## Open work queue (as of 2026-12-20)
 
-Operator items (console/UI only):
+Operator items:
 
 - [ ] Real `BREVO_API_KEY` → `firebase functions:secrets:set BREVO_API_KEY`
       (mail marks `delivery.state: ERROR` on the placeholder until then)
-- [ ] Authentication → Sign-in method: enable **Google** + **Phone** providers
+- [ ] Authentication → Sign-in method: enable **Phone** provider (Google done)
 - [ ] Authentication → Templates: brand verification/reset emails (test mail
       landed in Junk as `project-729269065760`); optional Brevo SMTP relay
 - [ ] Create first staff doc `staff/{uid}` `{permissions:['owner'], active:true}`
       after first real sign-up
+- [ ] `vapidKey` in `brands/<brand>/firebase.ts` to turn on FCM push;
+      `cfBeaconToken` in `brand.json` for RUM
 - [ ] Optional: custom domain
 
 Code items:
 
-- [ ] Forgot-password flow (login page has no reset path yet)
-- [ ] `terrythemeat@duck.com` prod test account has a random password — decide
-      keep or delete once forgot-password exists
+- [ ] Franchise store scoping — approved plan
+      (`~/.devin/plans/plan-44f35d3b78255a7a.md`): `deliveryZones.pickupPointId`,
+      `order.storeId`, staff `storeIds` + rules/admin query scoping
+- [ ] `terrythemeat@duck.com` prod test account has a random password —
+      decide keep or delete (forgot-password flow now exists)
+- [ ] TM catalog restore decision: prod DB holds the GV catalog; both
+      storefronts show it until `seed.mjs --prod` re-seeds TM data

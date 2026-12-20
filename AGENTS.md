@@ -142,14 +142,24 @@ Condensed list — full symptom→cause→workaround detail lives in
   invocations).
 - `functions/tsconfig.json` compiles `packages/shared/src` into `functions/lib` — keep shared
   free of browser-only APIs and node_modules imports except zod.
+- **Callables 403 from Google Frontend (CORS-looking error, `internal [0]`)** = empty Cloud
+  Run invoker IAM. Every gen2 service needs `allUsers`/`roles/run.invoker` — all 31 were
+  found stripped (2026-12-20). Verify after function deploys: `curl -X OPTIONS <fn url>` → 204.
+- **Second hosting site (`gv-shop`)** serves `apps/web/dist-goliamo-vranovo` — build via
+  `node scripts/build-brand.mjs <brand>`; its domain must be in Auth `authorizedDomains`
+  for signInWithPopup; both sites share the one `(default)` DB (no brand scoping).
 
 **Prod access without console**
 
 - firebase-tools' stored OAuth token (`~/.config/configstore/firebase-tools.json`,
   refresh→access token) authorizes REST calls to firebase.googleapis.com /
-  firestore.googleapis.com / secretmanager.googleapis.com / appengine.googleapis.com —
+  firestore.googleapis.com / secretmanager.googleapis.com / appengine.googleapis.com /
+  identitytoolkit.googleapis.com / run.googleapis.com —
   this is how the project was provisioned (Firestore DB, App Engine, secrets) without
   console clicks. `seed.mjs` accepts the same token via `FIREBASE_CLI_TOKEN`.
+- firebase-admin's Firestore client REJECTS the raw token credential — prod scripts
+  (`seed*`, `backup*`) fall back to `applicationDefault()`; gcloud ADC on this machine
+  works even when the gcloud account credentials themselves are expired.
 
 **Firestore/app specifics**
 
@@ -175,17 +185,22 @@ Condensed list — full symptom→cause→workaround detail lives in
 `--remote-debugging-port=9222` manually, attach `lighthouse --port=9222` or the Node API.
 Latest: Perf 76 / A11y 100 / BP 77 (Google-sign-in cookie) / SEO 100 — `lh-report.json`.
 
-## 6. Current state (2026-11 snapshot)
+## 6. Current state (2026-12-20)
 
-- Deployed: hosting + rules + indexes + all 28 functions (`europe-west3`), incl. `sendMail`
-  and scheduled `dailySlotRollover` (00:30 Sofia). Seeded: 6 categories, 10 products,
-  2 zones, 14 slots, settings, loyalty, WELCOME10, email templates.
-  **Local functions build is ahead of prod**: pickupPoints callables +
-  `saveFcmToken` + orderEvents push raise the count to 31 — deploy needed.
-- Second brand `goliamo-vranovo` exists (demo catalog, pickup + store locator flags).
-- Pending on operator (see `DEPLOY.md`): real Brevo API key; enable Google + Phone auth
-  providers; brand the auth email templates (test mail landed in Junk as
-  `project-729269065760`); first staff `staff/{uid}` doc; `vapidKey` for FCM push;
-  `cfBeaconToken` for RUM; custom domain optional.
+- Three hosting sites on `total-meat`: `total-meat.web.app` (`app`),
+  `goliamo-vranovo-shop.web.app` (`gv-shop`, real GV storefront),
+  `goliamo-vranovo-demo.web.app` (`gv-demo`, static preview). **Shared DB, no
+  brand scoping — prod currently holds the GV catalog; both shops show it.**
+- Deployed: hosting + rules + indexes + all 31 functions (`europe-west3`),
+  incl. `sendMail`, `dailySlotRollover`, `saveFcmToken`, pickup-point callables.
+  Cloud Run invoker IAM repaired (allUsers) — was 403ing every callable.
+- Google sign-in works on both storefronts (authorized domains, CSP, SW
+  `/__/` denylist, profile-schema fixes all landed 2026-12-20).
+- Pending on operator (see `DEPLOY.md`): real Brevo API key; enable Phone auth
+  provider (Google done); brand the auth email templates; first staff
+  `staff/{uid}` doc; `vapidKey` for FCM push; `cfBeaconToken` for RUM;
+  custom domain optional.
+- Franchise plan approved pending implementation: zone→store ownership,
+  `order.storeId`, staff `storeIds` scoping — see DECISIONS.md 2026-12-20.
 - Known gaps: prod auth contains the `terrythemeat@duck.com` test account with a
   random password.

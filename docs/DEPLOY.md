@@ -93,3 +93,8 @@ A bare `firebase deploy` releases ALL hosting targets, so every target's dist
 dir must exist: run `npm run build` (total-meat) and
 `node scripts/build-brand.mjs goliamo-vranovo` before a full deploy, or scope
 with `--only hosting:app` / `--only hosting:gv-shop`.
+
+New storefront sites also need their domain in Firebase Auth
+`authorizedDomains` (`signInWithPopup` throws `auth/unauthorized-domain`
+otherwise) — PATCH `identitytoolkit.googleapis.com/v2/projects/<p>/config`
+with the full list including `<site>.web.app` + `<site>.firebaseapp.com`.

@@ -130,11 +130,81 @@ costs you time — same change as the fix.
 - **Rule:** any async post-auth fetch must re-check `auth.currentUser?.uid`
   before applying result.
 
+### Every callable returns 403 from Google Frontend (before reaching the function)
+
+- **Symptom:** browser shows `internal [0]`; console CORS error, OPTIONS
+  preflight 403. `curl -X OPTIONS <fn url>` → bare `403 Forbidden` HTML.
+- **Cause:** the Cloud Run services backing gen2 functions had an **empty
+  invoker IAM policy** — nothing could invoke them. Callable functions must be
+  publicly invocable (auth is enforced inside via `request.auth`).
+- **Fix:** add `roles/run.invoker` for `allUsers` on each service via
+  `run.googleapis.com` `:getIamPolicy`/`:setIamPolicy` (firebase CLI OAuth token
+  works when gcloud creds are expired — see Prod access). Verify:
+  `curl -X OPTIONS https://europe-west3-total-meat.cloudfunctions.net/<fn>`
+  must return `204` + `access-control-allow-origin`.
+
+### Google sign-in popup 404s through the SPA (React Router "Unexpected Application Error")
+
+- **Cause:** the PWA service worker answered *every* navigation with
+  `index.html` — including Firebase's reserved `/__/auth/handler` on
+  `<project>.firebaseapp.com` (a SW registers there after any visit).
+- **Fix:** `workbox.navigateFallbackDenylist: [/^\/__\//]` in vite.config.
+  The old SW stays active until a page on that origin reloads — first popup
+  may still fail once, then self-heals (or unregister via DevTools).
+
+### `auth/unauthorized-domain` on a second hosting site
+
+- **Cause:** `signInWithPopup` only permits origins in Identity Toolkit
+  `authorizedDomains` — new sites aren't added automatically.
+- **Fix:** PATCH `identitytoolkit.googleapis.com/v2/projects/<p>/config`
+  (`updateMask=authorizedDomains`) with the full list incl.
+  `<site>.web.app` + `<site>.firebaseapp.com`.
+
+### Auth popup/fonts blocked by hosting CSP
+
+- **Cause:** `script-src 'self'` blocked `apis.google.com/js/api.js` (the
+  gapi client Firebase Auth loads for popups); `style-src`/`font-src`
+  blocked Google Fonts (`fonts.googleapis.com` css + `fonts.gstatic.com`
+  files) used by brand themes.
+- **Rule:** hosting CSP needs `script-src … https://apis.google.com`,
+  `style-src … https://fonts.googleapis.com`, `font-src … https://fonts.gstatic.com`.
+
+### `INTERNAL [500]` from a callable on an edge-case payload
+
+- **Cause:** `schema.parse(request.data)` throws ZodError → unhandled → 500.
+  (Google sign-in sent `phone:''` which failed `min(6)`.)
+- **Rule:** use `safeParse` and re-throw `HttpsError('invalid-argument', msg)`;
+  treat `''` as a valid "unset" for optional profile fields.
+
+### `Missing or insufficient permissions` right after sign-in
+
+- **Cause:** a `getDoc` fired in the same tick as `onAuthStateChanged` can
+  reach Firestore before its auth token propagates → rules see anonymous →
+  denied → unhandled promise rejection (and e.g. a missed staff check).
+- **Rule:** wrap immediate post-login reads in catch + retry once (~800ms);
+  never leave `.then()` on Firestore reads without `.catch()`.
+
+### `vite build --outDir` misses brand assets (and clobbers another brand's dist)
+
+- **Cause:** the `brand-assets` plugin's `closeBundle` hardcoded
+  `dist/brand|robots|sitemap` — ignored `--outDir` AND overwrote the default
+  bundle's assets with the other brand's.
+- **Fix:** capture `config.build.outDir` in `configResolved` and write there.
+  Per-brand bundles go to `dist-<brandId>` via `scripts/build-brand.mjs`.
+
 ## Prod access without console
 
 - firebase-tools' stored OAuth token (`~/.config/configstore/firebase-tools.json`,
   refresh → access token) authorizes REST calls to firebase.googleapis.com,
   firestore.googleapis.com, secretmanager.googleapis.com,
-  serviceusage.googleapis.com, appengine.googleapis.com — the whole project
+  serviceusage.googleapis.com, appengine.googleapis.com,
+  identitytoolkit.googleapis.com, run.googleapis.com — the whole project
   was provisioned this way. `scripts/seed.mjs` accepts it via
   `FIREBASE_CLI_TOKEN` + `--prod` + `CONFIRM=yes`.
+- **firebase-admin's Firestore client rejects the raw OAuth-token credential**
+  (`getAccessToken` objects) — token exchange alone can't drive `seed*` /
+  `backup` scripts against prod. They fall back to
+  `applicationDefault()` when `--prod`/`GOOGLE_APPLICATION_CREDENTIALS` is set;
+  gcloud's `application_default_credentials.json` exists on this machine and
+  keeps working even when `gcloud`'s *account* credentials are expired
+  (gcloud CLI commands fail, ADC/SDK calls succeed).

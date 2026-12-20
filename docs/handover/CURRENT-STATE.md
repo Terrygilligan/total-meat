@@ -1,55 +1,34 @@
-# Current state — 2026-11-27
+# Current state — 2026-12-20
 
 ## Live
 
-- **Storefront:** https://total-meat.web.app (Firebase project `total-meat`)
-- **GV demo preview:** https://goliamo-vranovo-demo.web.app — static landing
-  mockup (`preview/goliamo-vranovo/`) for the Golyamo Vranovo stakeholder
-  pitch; separate hosting site, `gv-demo` target in firebase.json. Not a
-  functional shop — landing page only. **Approved by stakeholders 2026-12-18.**
-- **GV brand (Stage B, built — local only):** `brands/goliamo-vranovo/` is a
-  full brand config (theme.css in their palette, logo webp→svg, i18n,
-  12-product `seed.catalog.json` with Sofia+Ruse zones). Render verified in
-  dev via `BRAND=goliamo-vranovo npm run dev` + `scripts/seed-brand.mjs`.
-  NOT deployed — needs its own Firebase project (Stage C, DEPLOY.md runbook).
-- **Repo:** `origin = https://github.com/Terrygilligan/total-meat.git` (initial
-  commit pushed 2026-11-27; folder was not versioned before that)
-- **Region:** everything `europe-west3` — Firestore `(default)`, Storage
-  `total-meat.firebasestorage.app`, all 28 functions, App Engine anchor, Scheduler.
-- **Deployed:** hosting, Firestore rules + indexes, storage rules, functions.
-- **Functions of note:** `sendMail` (mail collection → Brevo REST),
-  `dailySlotRollover` (scheduled 00:30 Sofia via Cloud Scheduler),
-  `placeOrder` (enforces email verification for registered users, phone OTP
-  for guests), `onOrderWritten` (queues status-change mail), plus the admin
-  upsert/delete callables.
-- **Seeded prod data:** 6 categories, 10 products (pork-only launch: 5 live —
-  кайма, плешка, ребра, кебапчета, луканка — all with images + detail fields;
-  5 non-pork hidden via `available:false`), 2 delivery zones
-  (Pavlikeni + villages), 14 slots, settings, loyalty rules, WELCOME10 promo,
-  email templates.
-- **Catalog media:** ~91 photos uploaded to `catalog/products/` in Storage
-  (public-read, token-free URLs); hero shows the localized pork-cuts diagram
-  (`PorkCutsDiagram.tsx`, public-domain `British_Pork_Cuts.svg` via `?raw`).
-- **Storefront deployed features:** pork cuts hero diagram, product details
-  card (origin/storage/cooking tips/best-for chips), continue-shopping
-  button, no landing category chips, footer nowrap fix.
-- **Uncommitted-then-committed feature wave (this session, NOT yet deployed):**
-  - **Click & collect** (`pickupPoints` collection, `delivery.type` pickup|delivery,
-    slots shared via `pickupPointIds`, DeliveryAdmin CRUD, Leaflet store locator,
-    checkout toggle) — flags `pickup`/`storeLocator` off for total-meat, on for GV.
-  - **Per-line cut instructions** (`OrderItem.note` + cart input) and a printable
-    **delivery manifest** in DeliveryAdmin.
-  - **EN data completeness:** localized `{bg,en}` email templates (flat-string
-    fallback preserved), `order.locale` captured at checkout, EN descriptions in
-    both seeds, dual-locale template editor in SettingsAdmin.
-  - **Forgot-password** flow (LoginPage reset mode) and **FCM push** plumbing
-    (`saveFcmToken`, push in `onOrderWritten`, `firebase-messaging-sw.js`) — off
-    until `vapidKey` is set. **RUM beacon** injection via `brand.json cfBeaconToken`.
-  - **Platform scripts:** `cost-check.mjs` is multi-project; new
-    `backup-firestore.mjs` (on-demand JSON dump) and `preview/_template/` +
-    `new-brand.mjs` preview scaffolding.
-  - Local function count is now **31** (28 prod + saveFcmToken +
-    upsertPickupPoint + deletePickupPoint) — a functions deploy is pending.
+- **Storefronts (all on project `total-meat`):**
+  - https://total-meat.web.app — TM-branded storefront (`app` hosting target).
+  - https://goliamo-vranovo-shop.web.app — GV storefront (`gv-shop` target,
+    served from `apps/web/dist-goliamo-vranovo`, built by
+    `scripts/build-brand.mjs`).
+  - https://goliamo-vranovo-demo.web.app — static landing mockup
+    (`gv-demo` target, `preview/goliamo-vranovo/`).
+- **SHARED PROD DB — important:** there is no brand scoping. Both storefronts
+  read the same `(default)` Firestore and show whichever catalog was seeded
+  last — currently the **GV catalog** (6 categories, 12 products, Sofia+Ruse
+  zones, 10 pickup points). `total-meat.web.app` therefore displays GV
+  products; accepted for the test phase. Restore TM's catalog with
+  `CONFIRM=yes GCLOUD_PROJECT=total-meat node scripts/seed.mjs --prod` —
+  which then makes the GV site show TM data.
+- **Auth:** shared Firebase Auth — Google provider enabled;
+  `goliamo-vranovo-shop.web.app`/`.firebaseapp.com` added to
+  `authorizedDomains` (PATCH via identitytoolkit REST). Email+Google sign-in
+  verified live on the GV site.
+- **Functions:** all **31** deployed (europe-west3), incl. `saveFcmToken`,
+  `upsertPickupPoint`, `deletePickupPoint`, `sendMail`, `dailySlotRollover`.
+  **Cloud Run invoker IAM repaired 2026-12-20** — every callable was 403ing
+  (empty invoker policy); `allUsers`/`run.invoker` added to all 31 services.
+- **Storefront features live:** click & collect + store locator (GV),
+  per-line cut notes, printable manifest, forgot-password, dual-locale
+  email templates, EN toggle end-to-end, postcode field on saved addresses.
+- **Repo:** `origin = https://github.com/Terrygilligan/total-meat.git`.
+- **Region:** everything `europe-west3`.
 - **e2e:** 14 checks, all passing (incl. pickup order + line note).
 
 ## Cost posture
@@ -64,10 +43,17 @@ first thing each session — exit 1 = something is billing.
 
 - `BREVO_API_KEY`/`RESEND_API_KEY` exist in Secret Manager as **placeholders** —
   mail delivery fails 401 until a real key lands.
-- Google + Phone auth providers written but **not yet enabled in console**.
+- **Phone** auth provider still not enabled (Google is; flag
+  `phoneVerification` stays off).
 - Auth email templates unbranded (default Firebase sender → lands in Junk).
 - No first staff account yet (`staff/{uid}` doc needed after sign-up).
+- `vapidKey` (push) and `cfBeaconToken` (RUM) unset — features stay dark.
 - Prod auth contains test account `terrythemeat@duck.com` (random password).
+- **Franchise plan pending approval** — `~/.devin/plans/plan-44f35d3b78255a7a.md`:
+  zone→store ownership (`deliveryZones.pickupPointId`), `order.storeId`
+  stamping, staff `storeIds` scoping in rules + admin queries. Approved
+  direction: stores own postcode-dictated zones, managers see only their
+  store's orders, built into the shared model (not GV-specific code).
 
 ## Accounts
 
