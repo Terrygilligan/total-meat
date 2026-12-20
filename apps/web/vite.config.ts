@@ -74,6 +74,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Firebase Auth serves /__/auth/handler etc. on this origin — the SW
+        // must not answer those navigations with index.html (breaks popups).
+        navigateFallbackDenylist: [/^\/__\//],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/firebasestorage\.googleapis\.com\/.*/i,
