@@ -184,6 +184,6 @@ export const checkZoneSchema = z.object({
 
 export const profileSchema = z.object({
   displayName: z.string().min(2).max(80),
-  phone: z.string().min(6).max(20),
+  phone: z.union([z.literal(''), z.string().min(6).max(20)]),
   addresses: z.array(address).max(10).default([]),
 });

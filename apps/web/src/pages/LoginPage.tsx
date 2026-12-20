@@ -68,7 +68,7 @@ export default function LoginPage() {
       const snap = await getDoc(doc(db, 'users', cred.user.uid));
       if (!snap.exists()) {
         await api.upsertProfile({
-          displayName: cred.user.displayName ?? '',
+          displayName: cred.user.displayName || cred.user.email?.split('@')[0] || 'customer',
           phone: cred.user.phoneNumber ?? '',
           addresses: [],
         });

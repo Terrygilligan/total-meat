@@ -40,7 +40,11 @@ export const setStaffPermissions = onCall({ region: REGION }, async (request) =>
 
 export const upsertProfile = onCall({ region: REGION }, async (request) => {
   const uid = requireAuth(request);
-  const input = profileSchema.parse(request.data);
+  const parsed = profileSchema.safeParse(request.data);
+  if (!parsed.success) {
+    throw new HttpsError('invalid-argument', parsed.error.issues[0]?.message ?? 'invalid profile');
+  }
+  const input = parsed.data;
   const ref = db.doc(`users/${uid}`);
   const snap = await ref.get();
   await ref.set(
