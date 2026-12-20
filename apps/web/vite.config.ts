@@ -49,6 +49,8 @@ const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 </urlset>
 `;
 
+let resolvedOutDir = path.resolve(__dirname, 'dist');
+
 export default defineConfig({
   plugins: [
     react(),
@@ -105,6 +107,9 @@ export default defineConfig({
     // Also serves robots.txt + sitemap.xml generated from the brand config.
     {
       name: 'brand-assets',
+      configResolved(config) {
+        resolvedOutDir = config.build.outDir;
+      },
       configureServer(server) {
         server.middlewares.use('/brand', (req, res, next) => {
           const rel = req.url?.split('?')[0] ?? '';
@@ -130,7 +135,7 @@ export default defineConfig({
         }
       },
       closeBundle() {
-        const out = path.resolve(__dirname, 'dist/brand');
+        const out = path.join(resolvedOutDir, 'brand');
         fs.mkdirSync(out, { recursive: true });
         const assetsDir = path.join(brandDir, 'assets');
         if (fs.existsSync(assetsDir)) {
@@ -138,8 +143,8 @@ export default defineConfig({
             fs.copyFileSync(path.join(assetsDir, f), path.join(out, f));
           }
         }
-        fs.writeFileSync(path.resolve(__dirname, 'dist/robots.txt'), robotsTxt);
-        fs.writeFileSync(path.resolve(__dirname, 'dist/sitemap.xml'), sitemapXml);
+        fs.writeFileSync(path.join(resolvedOutDir, 'robots.txt'), robotsTxt);
+        fs.writeFileSync(path.join(resolvedOutDir, 'sitemap.xml'), sitemapXml);
       },
     },
   ],
