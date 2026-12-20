@@ -68,3 +68,19 @@ firebase deploy --only hosting:<brand>-demo   → https://<brand>-demo.web.app
 
 Remove later with `firebase hosting:sites:delete <brand>-demo` + drop the
 firebase.json/.firebaserc entries.
+
+## Second storefront site (goliamo-vranovo-shop)
+
+The GV brand is deployed as a second hosting target `gv-shop` on this project
+at https://goliamo-vranovo-shop.web.app, served from `apps/web/dist-goliamo-vranovo`.
+Both sites share the project's single `(default)` Firestore DB — there is no
+brand scoping, so whichever catalog was seeded last is what BOTH storefronts
+show (currently the GV catalog; restore TM with
+`CONFIRM=yes GCLOUD_PROJECT=total-meat node scripts/seed.mjs --prod`).
+
+Build the bundle with `node scripts/build-brand.mjs <brandId>` — it writes
+`apps/web/dist-<brandId>` (`dist` for total-meat) with the correct `BRAND` env.
+A bare `firebase deploy` releases ALL hosting targets, so every target's dist
+dir must exist: run `npm run build` (total-meat) and
+`node scripts/build-brand.mjs goliamo-vranovo` before a full deploy, or scope
+with `--only hosting:app` / `--only hosting:gv-shop`.
