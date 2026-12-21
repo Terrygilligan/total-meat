@@ -1,9 +1,12 @@
-import { httpsCallable } from 'firebase/functions';
-import { functions } from './firebase';
+import { httpsCallable, type HttpsCallableResult } from 'firebase/functions';
+import { getFunctionsInstance } from './firebase';
 import type { PlaceOrderInput } from '@shared/validation/schemas';
 import type { OrderStatus } from '@shared/types/orders';
 
-const call = <Req, Res>(name: string) => httpsCallable<Req, Res>(functions, name);
+const call =
+  <Req, Res>(name: string) =>
+  async (req: Req): Promise<HttpsCallableResult<Res>> =>
+    httpsCallable<Req, Res>(await getFunctionsInstance(), name)(req);
 
 export const api = {
   placeOrder: call<PlaceOrderInput, { orderId: string; orderNumber: number; totalEstimate: number }>(

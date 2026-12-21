@@ -15,5 +15,5 @@ ui-debug.log
 serviceAccount*.json
 .DS_Store
 .lh-profile/
-lh-report.json
+lh-report*.json
 backups/

@@ -173,7 +173,9 @@ Condensed list — full symptom→cause→workaround detail lives in
   `adminSessionMinutes` (admin idle-timeout), `showBgnDual`, `cutsDiagram`
   (pork-cuts hero vs `hero.image` photo hero on Home), `pickup` + `storeLocator`
   (click & collect — both default off). Top-level `cfBeaconToken` injects a
-  Cloudflare RUM beacon at build.
+  Cloudflare RUM beacon at build; top-level `fonts: [<url>]` injects font
+  `<link>`s + preconnects (preferred over CSS `@import` — render-blocking), and
+  `hero.image` gets a `<link rel="preload">` for LCP discovery.
 - Two service workers coexist: PWA `sw.js` (workbox generateSW) +
   `apps/web/public/firebase-messaging-sw.js` (static; firebase config passed via
   the registration-URL `?config=` query so one file serves all brands). Push is
@@ -184,7 +186,10 @@ Condensed list — full symptom→cause→workaround detail lives in
 
 **Lighthouse** (this machine): chrome-launcher EPERMs — launch headless Chrome with
 `--remote-debugging-port=9222` manually, attach `lighthouse --port=9222` or the Node API.
-Latest: Perf 76 / A11y 100 / BP 77 (Google-sign-in cookie) / SEO 100 — `lh-report.json`.
+Latest gv-shop (2026-12-21, mobile): Perf 82 / A11y 96 / BP 100 / SEO 100 —
+`lh-report-gvshop4.json`. Perf was 61 before the chunking pass (main 1.07MB→
+612KB: lazy firebase storage/functions/messaging, lazy non-home pages,
+vendor-react/router/i18n manualChunks, hero preload, brand `fonts` <link>s).
 
 ## 6. Current state (2026-12-20)
 

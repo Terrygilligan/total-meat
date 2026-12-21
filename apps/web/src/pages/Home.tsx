@@ -69,7 +69,7 @@ export default function Home() {
               )}
             </div>
             <figure className="hero-photo">
-              <img src={brand.hero.image} alt="" />
+              <img src={brand.hero.image} alt="" fetchPriority="high" />
               {brand.hero.caption && <figcaption>{loc(brand.hero.caption)}</figcaption>}
             </figure>
           </div>

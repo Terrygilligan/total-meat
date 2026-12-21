@@ -4,13 +4,15 @@ import Layout from './components/Layout';
 import StaffRoute from './components/StaffRoute';
 import Home from './pages/Home';
 import ProductPage from './pages/ProductPage';
-import CartPage from './pages/CartPage';
-import CheckoutPage from './pages/CheckoutPage';
-import OrderSuccessPage from './pages/OrderSuccessPage';
-import MyOrdersPage from './pages/MyOrdersPage';
-import OrderDetailPage from './pages/OrderDetailPage';
-import ProfilePage from './pages/ProfilePage';
-import LoginPage from './pages/LoginPage';
+
+// Landing pages stay eager; secondary flows lazy-load on navigation.
+const CartPage = lazy(() => import('./pages/CartPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
+const OrderSuccessPage = lazy(() => import('./pages/OrderSuccessPage'));
+const MyOrdersPage = lazy(() => import('./pages/MyOrdersPage'));
+const OrderDetailPage = lazy(() => import('./pages/OrderDetailPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
 
 // Admin suite is lazy-loaded — shoppers never download it.
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
@@ -25,6 +27,7 @@ const StaffAdmin = lazy(() => import('./pages/admin/StaffAdmin'));
 const SettingsAdmin = lazy(() => import('./pages/admin/SettingsAdmin'));
 
 const admin = (el: ReactElement) => <Suspense fallback={null}>{el}</Suspense>;
+const page = admin;
 
 const router = createBrowserRouter([
   {
@@ -32,13 +35,13 @@ const router = createBrowserRouter([
     children: [
       { path: '/', element: <Home /> },
       { path: '/product/:id', element: <ProductPage /> },
-      { path: '/cart', element: <CartPage /> },
-      { path: '/checkout', element: <CheckoutPage /> },
-      { path: '/order-success/:orderId', element: <OrderSuccessPage /> },
-      { path: '/orders', element: <MyOrdersPage /> },
-      { path: '/orders/:orderId', element: <OrderDetailPage /> },
-      { path: '/profile', element: <ProfilePage /> },
-      { path: '/login', element: <LoginPage /> },
+      { path: '/cart', element: page(<CartPage />) },
+      { path: '/checkout', element: page(<CheckoutPage />) },
+      { path: '/order-success/:orderId', element: page(<OrderSuccessPage />) },
+      { path: '/orders', element: page(<MyOrdersPage />) },
+      { path: '/orders/:orderId', element: page(<OrderDetailPage />) },
+      { path: '/profile', element: page(<ProfilePage />) },
+      { path: '/login', element: page(<LoginPage />) },
       {
         path: '/admin',
         element: (

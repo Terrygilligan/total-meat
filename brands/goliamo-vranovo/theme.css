@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&display=swap');
+/* Font loads via brand.json "fonts" → <link> in index.html (not @import —
+ * a CSS @import is render-blocking serial: CSS → font-css → font files). */
 
 /**
  * goliamo-vranovo palette — matches goliamo-vranovo.com identity.

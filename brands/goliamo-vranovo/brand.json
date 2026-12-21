@@ -46,5 +46,8 @@
     "backgroundColor": "#fbf6ee",
     "shortName": "Враново"
   },
-  "firebaseProjectId": "goliamo-vranovo"
+  "firebaseProjectId": "goliamo-vranovo",
+  "fonts": [
+    "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&display=swap"
+  ]
 }

@@ -12,7 +12,6 @@ import {
 } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../lib/firebase';
-import { initPush } from '../lib/messaging';
 import type { StaffMember, Permission } from '@shared/index';
 
 interface AuthState {
@@ -56,7 +55,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setStaff({ uid: snap.id, ...snap.data() } as StaffMember);
         }
         // Order-status push — opt-in browser prompt, no-op without a vapidKey.
-        if (auth.currentUser?.uid === u.uid) void initPush();
+        // Dynamic import keeps firebase/messaging + api.ts out of the main chunk.
+        if (auth.currentUser?.uid === u.uid) {
+          void import('../lib/messaging').then((m) => m.initPush());
+        }
       }
       setLoading(false);
     });

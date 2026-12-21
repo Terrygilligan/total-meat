@@ -22,6 +22,8 @@ const brand = JSON.parse(
   firebaseProjectId: string;
   pwa: { themeColor: string; backgroundColor: string; shortName: string };
   cfBeaconToken?: string;
+  fonts?: string[];
+  hero?: { image?: string };
 };
 
 const siteUrl = `https://${brand.firebaseProjectId}.web.app`;
@@ -56,6 +58,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: 'script-defer',
       manifest: {
         name: brand.displayName,
         short_name: brand.pwa.shortName,
@@ -97,8 +100,21 @@ export default defineConfig({
         const beacon = brand.cfBeaconToken
           ? `\n    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"${brand.cfBeaconToken}"}'></script>`
           : '';
+        // Brand webfonts as parallel <link>s (not CSS @import — that serializes
+        // font discovery behind the CSS download and delays first paint).
+        const fonts = (brand.fonts ?? [])
+          .map(
+            (href) =>
+              `\n    <link rel="preconnect" href="https://fonts.googleapis.com" />\n    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n    <link rel="stylesheet" href="${href}" />`,
+          )
+          .join('');
+        // LCP image is client-rendered — preload it so discovery doesn't wait
+        // for the JS bundle to boot. fetchpriority=high matches the <img>.
+        const heroPreload = brand.hero?.image
+          ? `\n    <link rel="preload" as="image" href="${brand.hero.image}" fetchpriority="high" />`
+          : '';
         return html
-          .replace(/<title>.*?<\/title>/, `<title>${brand.displayName}</title>`)
+          .replace(/<title>.*?<\/title>/, `${fonts}${heroPreload}\n    <title>${brand.displayName}</title>`)
           .replace('</body>', `${beacon}\n  </body>`)
           .replace(
             '<meta name="theme-color"',
@@ -155,6 +171,30 @@ export default defineConfig({
     alias: {
       '@shared': path.resolve(__dirname, '../../packages/shared/src'),
       '@brand': brandDir,
+    },
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          // Framework vendor chunks — change rarely, cache forever.
+          if (id.includes('node_modules')) {
+            if (id.includes('react-router') || id.includes('@remix-run')) {
+              return 'vendor-router';
+            }
+            if (
+              id.includes('/react-dom/') ||
+              id.includes('/react/') ||
+              id.includes('/scheduler/')
+            ) {
+              return 'vendor-react';
+            }
+            if (id.includes('i18next')) {
+              return 'vendor-i18n';
+            }
+          }
+        },
+      },
     },
   },
 });

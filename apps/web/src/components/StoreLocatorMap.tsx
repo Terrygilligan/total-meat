@@ -32,11 +32,11 @@ export default function StoreLocatorMap({
       map.fitBounds(bounds, { padding: [30, 30], maxZoom: 13 });
       const icon = L.divIcon({
         className: 'locator-pin',
-        iconSize: [18, 18],
-        iconAnchor: [9, 9],
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
       });
       for (const p of points) {
-        L.marker([p.lat, p.lng], { icon })
+        L.marker([p.lat, p.lng], { icon, title: p.name[lang] ?? p.name.bg })
           .addTo(map)
           .bindPopup(
             `<strong>${p.name[lang] ?? p.name.bg}</strong><br/>${p.address}, ${p.locality}` +
