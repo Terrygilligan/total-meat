@@ -184,6 +184,11 @@ Condensed list — full symptom→cause→workaround detail lives in
   `apps/web/public/firebase-messaging-sw.js` (static; firebase config passed via
   the registration-URL `?config=` query so one file serves all brands). Push is
   off unless `vapidKey` is set in `brands/<brand>/firebase.ts`; FCM isn't emulated.
+- Cookie consent is `localStorage['tm_consent_v1']` (`lib/consent.ts`). The RUM
+  beacon loads ONLY after `consent.analytics` — never re-add a static tracker
+  script to index.html; new third-party trackers need a new consent category
+  (bump `v`). Webfonts must be self-hosted under `assets/fonts/` (see gv
+  `theme.css` @font-face) or disclosed — Google Fonts links leak visitor IP.
 - `firestore.rules` changes hit the LIVE storefront — test against emulators first.
 - Emulator data is ephemeral — restart = reseed. `seed.mjs` and
   `seed-brand.mjs` share the same collections — last run wins.

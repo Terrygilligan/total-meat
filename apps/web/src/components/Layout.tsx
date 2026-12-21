@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import LangToggle from './LangToggle';
+import ConsentBanner from './ConsentBanner';
+import { CONSENT_OPEN_EVENT } from '../lib/consent';
 import brand from '@brand/brand.config';
 
 export default function Layout() {
@@ -43,9 +45,20 @@ export default function Layout() {
       <footer className="footer">
         <div className="container row-between">
           <span>{brand.displayName} · {brand.serviceArea}</span>
+          <span className="row">
+            <Link to="/privacy">{t('footer.privacy')}</Link>
+            <button
+              type="button"
+              className="btn-ghost small"
+              onClick={() => window.dispatchEvent(new Event(CONSENT_OPEN_EVENT))}
+            >
+              {t('footer.cookie_settings')}
+            </button>
+          </span>
           <span>{brand.contact.phone} · {brand.contact.email}</span>
         </div>
       </footer>
+      <ConsentBanner />
     </>
   );
 }

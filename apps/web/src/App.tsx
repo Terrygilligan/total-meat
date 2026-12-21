@@ -13,6 +13,7 @@ const MyOrdersPage = lazy(() => import('./pages/MyOrdersPage'));
 const OrderDetailPage = lazy(() => import('./pages/OrderDetailPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
 
 // Admin suite is lazy-loaded — shoppers never download it.
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
@@ -42,6 +43,7 @@ const router = createBrowserRouter([
       { path: '/orders/:orderId', element: page(<OrderDetailPage />) },
       { path: '/profile', element: page(<ProfilePage />) },
       { path: '/login', element: page(<LoginPage />) },
+      { path: '/privacy', element: page(<PrivacyPage />) },
       {
         path: '/admin',
         element: (

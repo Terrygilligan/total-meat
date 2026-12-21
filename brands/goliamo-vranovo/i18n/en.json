@@ -282,5 +282,43 @@
     "no": "No",
     "eur": "€",
     "bgn": "lv"
+  },
+  "footer": {
+    "privacy": "Privacy",
+    "cookie_settings": "Cookie settings"
+  },
+  "consent": {
+    "title": "Cookies",
+    "text": "We use cookies and local storage to run the shop, and — only with your consent — privacy-friendly analytics to improve it.",
+    "learn_more": "Learn more",
+    "reject": "Reject all",
+    "customize": "Customize",
+    "accept": "Accept all",
+    "save": "Save selection",
+    "necessary": "Necessary",
+    "necessary_desc": "Sign-in session, cart, language and this choice — always on.",
+    "analytics": "Analytics",
+    "analytics_desc": "Anonymous visit statistics (Cloudflare Web Analytics — no cookies, no personal data)."
+  },
+  "privacy": {
+    "title": "Privacy & cookies",
+    "intro": "Here is what we store on your device and how we handle your personal data.",
+    "necessary_h": "Strictly necessary (always on)",
+    "necessary_body": "These keep the shop working — they can't be switched off and don't need consent:",
+    "necessary_items": [
+      "Sign-in session (Firebase Authentication)",
+      "Shopping cart contents (local storage on this device)",
+      "Language and display preferences",
+      "Your cookie-consent choice itself"
+    ],
+    "analytics_h": "Analytics (with your consent)",
+    "analytics_body": "If you accept, we load Cloudflare Web Analytics — a privacy-friendly tool collecting anonymous, aggregated visit statistics. It sets no cookies and doesn't track you across sites. Decline or withdraw any time via \"Cookie settings\" in the footer; withdrawal applies from the next page load.",
+    "push_h": "Order notifications",
+    "push_body": "After signing in you may enable push notifications for order-status updates — a service feature, not marketing. Your browser asks permission separately and you can revoke it in your browser or device settings at any time.",
+    "rights_h": "Your data & your rights (GDPR)",
+    "rights_body": "Orders are cash-on-delivery — we only keep the data needed to fulfil them. You can request access, correction or deletion of your personal data. Account holders can delete their account any time under Profile — delivered-order billing records are retained only as long as tax law requires.",
+    "rights_link": "Profile → Delete account",
+    "contact_h": "Data controller & contact",
+    "contact_body": "For privacy questions or requests email {{email}} or call {{phone}}."
   }
 }

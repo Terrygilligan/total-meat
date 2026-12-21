@@ -401,3 +401,20 @@ tr:hover td { background: var(--bg-hover); }
   .manifest-area { position: absolute; inset: 0; width: 100%; border: none; }
   .no-print { display: none !important; }
 }
+
+/* Cookie consent banner — fixed bottom bar until a choice is made */
+.consent-banner {
+  position: fixed;
+  inset: auto 0 0 0;
+  background: var(--bg-raised);
+  border-top: 1px solid var(--line-strong);
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.12);
+  padding: 0.9rem 0;
+  z-index: 90;
+}
+.consent-text { margin: 0 0 0.6rem; font-size: 0.9rem; }
+.consent-options { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.7rem; }
+.consent-option { display: flex; gap: 0.6rem; align-items: flex-start; }
+.consent-option input { margin-top: 0.25rem; }
+.consent-option small { display: block; color: var(--ink-muted); }
+.consent-actions { justify-content: flex-end; flex-wrap: wrap; }

@@ -96,10 +96,6 @@ export default defineConfig({
     {
       name: 'brand-seo',
       transformIndexHtml(html) {
-        // Cloudflare RUM beacon — needed for gray-clouded sites (Firebase-hosted).
-        const beacon = brand.cfBeaconToken
-          ? `\n    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"${brand.cfBeaconToken}"}'></script>`
-          : '';
         // Brand webfonts as parallel <link>s (not CSS @import — that serializes
         // font discovery behind the CSS download and delays first paint).
         const fonts = (brand.fonts ?? [])
@@ -115,7 +111,6 @@ export default defineConfig({
           : '';
         return html
           .replace(/<title>.*?<\/title>/, `${fonts}${heroPreload}\n    <title>${brand.displayName}</title>`)
-          .replace('</body>', `${beacon}\n  </body>`)
           .replace(
             '<meta name="theme-color"',
             `<meta name="description" content="${tagline}" />\n    <meta property="og:title" content="${brand.displayName}" />\n    <meta property="og:description" content="${tagline}" />\n    <meta property="og:type" content="website" />\n    <meta property="og:url" content="${siteUrl}/" />\n    <meta property="og:image" content="${siteUrl}/brand/logo.svg" />\n    <link rel="canonical" href="${siteUrl}/" />\n    <meta name="theme-color"`,
@@ -158,9 +153,7 @@ export default defineConfig({
         fs.mkdirSync(out, { recursive: true });
         const assetsDir = path.join(brandDir, 'assets');
         if (fs.existsSync(assetsDir)) {
-          for (const f of fs.readdirSync(assetsDir)) {
-            fs.copyFileSync(path.join(assetsDir, f), path.join(out, f));
-          }
+          fs.cpSync(assetsDir, out, { recursive: true });
         }
         fs.writeFileSync(path.join(resolvedOutDir, 'robots.txt'), robotsTxt);
         fs.writeFileSync(path.join(resolvedOutDir, 'sitemap.xml'), sitemapXml);
