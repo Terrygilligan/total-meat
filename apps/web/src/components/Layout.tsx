@@ -12,6 +12,7 @@ export default function Layout() {
 
   return (
     <>
+      <a className="skip-link" href="#main">{t('nav.skip')}</a>
       <header className="site-header">
         <div className="container">
           <Link to="/" className="site-logo">
@@ -37,7 +38,7 @@ export default function Layout() {
           </nav>
         </div>
       </header>
-      <main className="container" style={{ paddingTop: '1.5rem' }}>
+      <main id="main" tabIndex={-1} className="container" style={{ paddingTop: '1.5rem' }}>
         <Outlet />
       </main>
       <footer className="footer">

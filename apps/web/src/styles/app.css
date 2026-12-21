@@ -8,7 +8,7 @@
   --surface-paper-ink: #241c15;
   --ink: #1c1917;
   --ink-muted: #6f675d;
-  --ink-faint: #7d766c;
+  --ink-faint: #757064;
   --accent-primary: #a32433;
   --accent-primary-hover: #8a1e2b;
   --accent-primary-ink: #ffffff;
@@ -28,6 +28,19 @@
 }
 
 * { box-sizing: border-box; }
+
+/* Skip link — visually hidden until keyboard focus (WCAG 2.4.1). */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--bg-base);
+  padding: 0.6rem 1rem;
+  border-radius: 0 0 var(--radius-sm) 0;
+}
+.skip-link:focus { left: 0; text-decoration: none; }
 
 body {
   margin: 0;
@@ -156,13 +169,14 @@ label { display: block; font-size: 0.85rem; color: var(--ink-muted); margin-bott
 .site-header .container {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
   padding-top: 0.6rem;
   padding-bottom: 0.6rem;
 }
 .site-logo { display: flex; align-items: center; }
 .site-logo img { height: 32px; }
-.site-nav { display: flex; gap: 1rem; margin-left: auto; align-items: center; }
+.site-nav { display: flex; gap: 0.4rem 1rem; margin-left: auto; align-items: center; flex-wrap: wrap; }
 .site-nav a { color: var(--ink-muted); font-size: 0.9rem; }
 .site-nav a.active, .site-nav a:hover { color: var(--ink); text-decoration: none; }
 .nav-btn {
@@ -311,7 +325,7 @@ tr:hover td { background: var(--bg-hover); }
 }
 .admin-signout:hover { background: var(--status-error); color: #fff; }
 @media (max-width: 720px) { .admin-signout { margin-top: 0; white-space: nowrap; } }
-.admin-main { padding: 1.25rem; }
+.admin-main { padding: 1.25rem; min-width: 0; overflow-x: auto; }
 @media (max-width: 720px) {
   .admin-shell { grid-template-columns: 1fr; }
   .admin-side { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--line); }
@@ -351,7 +365,6 @@ tr:hover td { background: var(--bg-hover); }
   font-size: 0.85rem;
 }
 .footer .container { flex-wrap: wrap; row-gap: 0.3rem; }
-.footer span { white-space: nowrap; }
 
 /* Pork cuts diagram (hero) */
 .cuts-diagram { max-width: 880px; margin: 1.25rem auto 0; }

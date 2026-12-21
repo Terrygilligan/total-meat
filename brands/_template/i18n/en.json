@@ -6,7 +6,8 @@
     "profile": "Profile",
     "admin": "Admin",
     "login": "Sign in",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "skip": "Skip to content"
   },
   "home": {
     "hero_title": "Fresh meat to your door",

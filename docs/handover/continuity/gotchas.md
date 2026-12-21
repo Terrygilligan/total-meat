@@ -221,3 +221,12 @@ costs you time — same change as the fix.
   gcloud's `application_default_credentials.json` exists on this machine and
   keeps working even when `gcloud`'s *account* credentials are expired
   (gcloud CLI commands fail, ADC/SDK calls succeed).
+
+### Headless Chrome clamps window width to ~489px — cannot test 320px reflow
+
+- **Symptom:** `--window-size=320,800` screenshots show content clipped at
+  320px, looking like horizontal overflow — but `documentElement.clientWidth`
+  is actually ~489. The screenshot is a 489-wide layout cropped to 320.
+- **Workaround:** serve a same-origin wrapper page that iframes the app at
+  `width:320px` and reports `scrollWidth` + offenders into `document.title`,
+  then read it via `--dump-dom`. (Used for the WCAG 1.4.10 check 2026-12-21.)
