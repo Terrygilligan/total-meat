@@ -55,6 +55,7 @@ export const upsertProfile = onCall({ region: REGION }, async (request) => {
       displayName: input.displayName,
       phone: input.phone,
       addresses: input.addresses,
+      ...(request.auth?.token.email ? { email: request.auth.token.email } : {}),
       ...(snap.exists ? {} : { loyaltyPoints: 0, phoneVerified: false, createdAt: nowIso() }),
     },
     { merge: true },
