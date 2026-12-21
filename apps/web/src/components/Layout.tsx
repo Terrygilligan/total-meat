@@ -12,7 +12,6 @@ export default function Layout() {
 
   return (
     <>
-      <a className="skip-link" href="#main">{t('nav.skip')}</a>
       <header className="site-header">
         <div className="container">
           <Link to="/" className="site-logo">
