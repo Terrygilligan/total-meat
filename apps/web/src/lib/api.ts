@@ -58,6 +58,7 @@ export const api = {
     { ok: true }
   >('setStaffPermissions'),
   upsertProfile: call<Record<string, unknown>, { ok: true }>('upsertProfile'),
+  deleteAccount: call<{ uid?: string }, { ok: true }>('deleteAccount'),
   markPhoneVerified: call<Record<string, never>, { ok: true }>('markPhoneVerified'),
   saveFcmToken: call<{ token: string }, { ok: true }>('saveFcmToken'),
 

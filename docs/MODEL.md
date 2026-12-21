@@ -20,6 +20,29 @@ Canonical source of truth = `packages/shared/src/types/`. Change here = update t
 - `auditLog/{id}` — actorUid, action, target, detail{}, at (serverTimestamp)
 - `mail/{id}` — queued emails (Trigger Email extension shape: `to`, `message{subject,text,html?}`)
 
+## Account erasure (GDPR Art. 17)
+
+`deleteAccount` callable — self-service (empty `uid`) or staff with
+`customers.manage` passing `{ uid }` for off-app requests. Refuses active
+`staff/{uid}` accounts; blocked while any non-terminal order exists. Order of
+operations: disable the Auth user first (blocks new orders mid-flight) →
+Firestore writes → `admin.auth().deleteUser` last.
+
+- Hard-deleted: `users/{uid}` (recursiveDelete — no subcollections today, but
+  future-proof), Firebase Auth record, `mail/` docs whose `to` matches the
+  account email (queried as both string and `array-contains` — Trigger-Email
+  shape allows `string | string[]`).
+- Orders are **decoupled, never cascade-deleted** — they are the COD tax
+  record. `delivered` orders keep their billing snapshot (name/phone/address)
+  with `customer.uid` → `null`; `cancelled`/`failed_delivery` orders are
+  anonymized (`displayName` → `'Erased customer'`, `phone` → `''`,
+  `delivery.address` removed).
+- Every run writes an `account.erasure` `auditLog` entry: actor, target,
+  `requestedBy: self|staff`, counts (`ordersRetained`/`ordersAnonymized`/
+  `mailPurged`), retention basis. No PII — uid only.
+- Guests have no uid to key on — their erasure is a manual runbook step
+  (DEPLOY.md).
+
 ## Order lifecycle
 
 `placed → confirmed → weighing → packed → out_for_delivery → delivered` with `cancelled`/`failed_delivery` branches (`ORDER_STATUS_FLOW` in shared/types/orders.ts). Weights recorded via `recordWeights` during confirmed/weighing/packed; `totalActual` required before `delivered`. Slot `booked` incremented on placement, released by `onOrderWritten` trigger on cancel.

@@ -191,3 +191,8 @@ export const profileSchema = z.object({
   phone: z.union([z.literal(''), z.string().min(6).max(20)]),
   addresses: z.array(address).max(10).default([]),
 });
+
+/** GDPR Art. 17 erasure. `uid` targets another account (staff with customers.manage). */
+export const deleteAccountSchema = z.object({
+  uid: z.string().min(1).optional(),
+});

@@ -28,6 +28,7 @@ export {
   markPhoneVerified,
   saveFcmToken,
 } from './callables/staff.js';
+export { deleteAccount } from './callables/account.js';
 export {
   applyPromo,
   upsertPromo,

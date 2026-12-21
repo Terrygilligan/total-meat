@@ -4,10 +4,12 @@
  * zone check → list slots → place COD order (guest) → staff weigh → deliver.
  */
 process.env.FIRESTORE_EMULATOR_HOST ??= 'localhost:8080';
+process.env.FIREBASE_AUTH_EMULATOR_HOST ??= 'localhost:9099';
 process.env.GCLOUD_PROJECT ??= 'total-meat';
 
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
+import { getAuth } from 'firebase-admin/auth';
 initializeApp({ projectId: 'total-meat' });
 const db = getFirestore();
 
@@ -291,6 +293,138 @@ try {
     pass('scoped callable other-store denied', false);
   } catch (e) {
     pass('scoped callable other-store denied', /store/i.test(e.message), e.message.slice(0, 60));
+  }
+
+  // 10. GDPR Art. 17 erasure — customer with mixed order history.
+  let cust = await fetch(`${AUTH}/accounts:signUp?key=fake`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'erase-me@test.local', password: 'password1', returnSecureToken: true }),
+  }).then((r) => r.json());
+  if (cust.error?.message === 'EMAIL_EXISTS') {
+    cust = await fetch(`${AUTH}/accounts:signInWithPassword?key=fake`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'erase-me@test.local', password: 'password1', returnSecureToken: true }),
+    }).then((r) => r.json());
+  }
+  const custUid = cust.localId;
+  const custToken = cust.idToken;
+  await db.doc(`users/${custUid}`).set({
+    uid: custUid,
+    displayName: 'Erase Me',
+    phone: '+359888000222',
+    phoneVerified: false,
+    addresses: [],
+    loyaltyPoints: 0,
+    createdAt: new Date().toISOString(),
+  });
+
+  // Order A: staff places for this customer, then drives it to delivered.
+  const ordA = await callable('orderOnBehalf', {
+    items: [{ productId, requestedQty: qty }],
+    zoneId,
+    slotId: slot.id,
+    address: { recipientName: 'Erase Me', phone: '+359888000222', street: 'ул. Тест 1', locality: 'Павликени' },
+    customerName: 'Erase Me',
+    phone: '+359888000222',
+    customerUid: custUid,
+  }, idToken);
+  await callable('advanceStatus', { orderId: ordA.orderId, to: 'confirmed' }, idToken);
+  await callable('recordWeights', { orderId: ordA.orderId, weights: [{ productId, actualQty: 0.55 }] }, idToken);
+  for (const to of ['packed', 'out_for_delivery', 'delivered']) {
+    await callable('advanceStatus', { orderId: ordA.orderId, to }, idToken);
+  }
+
+  // Order B: placed then cancelled by the customer → full anonymization.
+  const ordB = await callable('orderOnBehalf', {
+    items: [{ productId, requestedQty: qty }],
+    zoneId,
+    slotId: slot.id,
+    address: { recipientName: 'Erase Me', phone: '+359888000222', street: 'ул. Тест 1', locality: 'Павликени' },
+    customerName: 'Erase Me',
+    phone: '+359888000222',
+    customerUid: custUid,
+  }, idToken);
+  await callable('cancelOrder', { orderId: ordB.orderId }, custToken);
+
+  // Order C: still open → erasure must be blocked until it resolves.
+  const ordC = await callable('orderOnBehalf', {
+    items: [{ productId, requestedQty: qty }],
+    zoneId,
+    slotId: slot.id,
+    address: { recipientName: 'Erase Me', phone: '+359888000222', street: 'ул. Тест 1', locality: 'Павликени' },
+    customerName: 'Erase Me',
+    phone: '+359888000222',
+    customerUid: custUid,
+  }, idToken);
+  try {
+    await callable('deleteAccount', {}, custToken);
+    pass('erasure blocked by open order', false);
+  } catch (e) {
+    pass('erasure blocked by open order', /open order/i.test(e.message), e.message.slice(0, 60));
+  }
+  await callable('cancelOrder', { orderId: ordC.orderId }, custToken);
+
+  // Self-service erasure.
+  await callable('deleteAccount', {}, custToken);
+  const gUser = await db.doc(`users/${custUid}`).get();
+  pass('erasure deletes users doc', !gUser.exists);
+  const gA = (await db.doc(`orders/${ordA.orderId}`).get()).data();
+  pass(
+    'delivered order snapshot retained, uid cut',
+    gA.customer.uid === null &&
+      gA.customer.displayName === 'Erase Me' &&
+      gA.delivery.address?.street === 'ул. Тест 1' &&
+      gA.status === 'delivered',
+  );
+  const gB = (await db.doc(`orders/${ordB.orderId}`).get()).data();
+  pass(
+    'cancelled order anonymized',
+    gB.customer.uid === null &&
+      gB.customer.displayName !== 'Erase Me' &&
+      gB.customer.phone === '' &&
+      gB.delivery.address === undefined,
+  );
+  const authGone = await getAuth().getUser(custUid).then(() => false).catch(() => true);
+  pass('auth record deleted', authGone);
+  const erasureAudit = await db
+    .collection('auditLog')
+    .where('action', '==', 'account.erasure')
+    .get();
+  pass('erasure audited', !erasureAudit.empty);
+
+  // Staff-initiated erasure (off-app GDPR request via customers.manage).
+  let cust2 = await fetch(`${AUTH}/accounts:signUp?key=fake`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'erase-staff@test.local', password: 'password1', returnSecureToken: true }),
+  }).then((r) => r.json());
+  if (cust2.error?.message === 'EMAIL_EXISTS') {
+    cust2 = await fetch(`${AUTH}/accounts:signInWithPassword?key=fake`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'erase-staff@test.local', password: 'password1', returnSecureToken: true }),
+    }).then((r) => r.json());
+  }
+  await db.doc(`users/${cust2.localId}`).set({
+    uid: cust2.localId,
+    displayName: 'Erase Staff',
+    phone: '+359888000333',
+    phoneVerified: false,
+    addresses: [],
+    loyaltyPoints: 0,
+    createdAt: new Date().toISOString(),
+  });
+  await callable('deleteAccount', { uid: cust2.localId }, idToken);
+  pass('staff erasure removes account', !(await db.doc(`users/${cust2.localId}`).get()).exists);
+
+  // Unauthenticated erasure is refused.
+  try {
+    await callable('deleteAccount', {});
+    pass('unauth erasure denied', false);
+  } catch {
+    pass('unauth erasure denied', true);
   }
 
   console.log('\nE2E complete.');

@@ -21,6 +21,17 @@ export default function CustomersAdmin() {
     setAdj(null);
   };
 
+  // GDPR Art. 17 — off-app requests (phone/email) handled by staff here.
+  const erase = async (u: UserProfile) => {
+    if (!window.confirm(t('admin.erase_confirm', { name: u.displayName }))) return;
+    try {
+      await api.deleteAccount({ uid: u.uid });
+      setUsers((list) => list.filter((x) => x.uid !== u.uid));
+    } catch (e) {
+      window.alert((e as Error).message);
+    }
+  };
+
   return (
     <div className="stack">
       <h2>{t('admin.customers')}</h2>
@@ -32,7 +43,10 @@ export default function CustomersAdmin() {
               <td>{u.displayName}</td>
               <td className="small">{u.phone}{u.phoneVerified && ' ✓'}</td>
               <td>{u.loyaltyPoints}</td>
-              <td><button className="btn-ghost" onClick={() => setAdj({ uid: u.uid, delta: '0', reason: '' })}>±</button></td>
+              <td>
+                <button className="btn-ghost" onClick={() => setAdj({ uid: u.uid, delta: '0', reason: '' })}>±</button>
+                <button className="btn-danger" onClick={() => erase(u)}>{t('admin.erase_customer')}</button>
+              </td>
             </tr>
           ))}
         </tbody>

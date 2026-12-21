@@ -103,3 +103,29 @@ New storefront sites also need their domain in Firebase Auth
 `authorizedDomains` (`signInWithPopup` throws `auth/unauthorized-domain`
 otherwise) — PATCH `identitytoolkit.googleapis.com/v2/projects/<p>/config`
 with the full list including `<site>.web.app` + `<site>.firebaseapp.com`.
+
+## GDPR erasure — manual guest path
+
+Registered customers self-delete in Profile → Delete account (`deleteAccount`
+callable); staff erase a customer for off-app requests via Admin → Customers →
+Erase (`customers.manage`). Both paths write an `account.erasure` audit entry.
+
+Guest orders have no uid, so the callable can't key on them. For a guest
+Art. 17 request: find the orders by phone/order number (Firestore console or
+gcloud ADC + admin SDK), then manually scrub non-delivered orders
+(`customer.displayName` → 'Erased customer', `customer.phone` → '',
+`delivery.address` removed) and record the action in `auditLog`. Delivered
+orders keep their billing snapshot — statutory tax retention.
+
+## GDPR erasure — manual guest path
+
+Registered customers self-delete in Profile → Delete account (
+callable); staff erase a customer for off-app requests via Admin → Customers →
+Erase (). Both paths write an  audit entry.
+
+Guest orders have no uid, so the callable can't key on them. For a guest
+Art. 17 request: find the orders by phone/order number (Firestore console or
+ ADC + admin SDK), then manually scrub non-delivered orders
+( → 'Erased customer',  → '',
+ removed) and record the action in . Delivered
+orders keep their billing snapshot — statutory tax retention.

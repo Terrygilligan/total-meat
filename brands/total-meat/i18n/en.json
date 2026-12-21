@@ -134,7 +134,15 @@
     "addresses": "Addresses",
     "add_address": "Add address",
     "save": "Save",
-    "order_history": "Order history"
+    "order_history": "Order history",
+    "delete_account": "Delete account",
+    "delete_title": "Delete your account?",
+    "delete_explain": "This permanently erases your profile, saved addresses and loyalty points, and signs you out everywhere. Completed orders keep a billing record (name, phone, address) as required by tax law — it can no longer be linked to you. Cancelled orders are fully anonymized.",
+    "delete_pw_prompt": "Enter your password to confirm",
+    "delete_google_prompt": "Confirm by signing in with Google again",
+    "delete_phone_prompt": "Type your phone number to confirm",
+    "delete_wrong_phone": "That phone number doesn't match this account",
+    "delete_confirm": "Permanently delete"
   },
   "auth": {
     "login": "Sign in",
@@ -240,6 +248,8 @@
     "permissions": "permissions",
     "uid_ph": "user uid (from Firebase Auth)",
     "reason": "reason",
+    "erase_customer": "Erase",
+    "erase_confirm": "Erase {{name}}'s account and personal data? Billing records for delivered orders are kept as required by tax law.",
     "pickup_points": "Pickup points",
     "address": "Address",
     "address_ph": "Address",

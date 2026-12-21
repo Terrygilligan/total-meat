@@ -36,6 +36,10 @@ These are invariants, not conventions — violating one is a defect even if test
 - **Mail never blocks orders.** `sendMail` (`mail/{id}` onCreate → Brevo REST) records
   `delivery.state` on the doc and no-ops safely without a key; a mail failure must never fail
   the order flow.
+- **Erasure never deletes order docs.** `deleteAccount` decouples identity from
+  the order record: `delivered` orders keep their billing snapshot (statutory
+  tax retention) with `customer.uid` → `null`; cancelled/failed orders are
+  anonymized. Never add a cascade delete from users to orders.
 - **Cost axiom: everything scales to zero.** No resource gets provisioned that bills while
   idle — no min-instances, no cpu-always-allocated, no VPC connectors/Redis/Cloud SQL/GCE.
   The only scheduled job is `firebase-schedule-dailySlotRollover-europe-west3` and the only
@@ -213,3 +217,7 @@ vendor-react/router/i18n manualChunks, hero preload, brand `fonts` <link>s).
   (global-staff only). Runbook: `docs/FRANCHISE-ONBOARDING.md`.
 - Known gaps: prod auth contains the `terrythemeat@duck.com` test account with a
   random password.
+- GDPR Art. 17 erasure landed 2026-12-21: `deleteAccount` callable
+  (self-service + `customers.manage`), Profile danger zone with re-auth,
+  CustomersAdmin Erase. Split-by-status orders; `account.erasure` audit
+  entries; guest erasure = manual runbook (DEPLOY.md).

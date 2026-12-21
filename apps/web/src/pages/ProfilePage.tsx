@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
+import {
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
+  EmailAuthProvider,
+  GoogleAuthProvider,
+} from 'firebase/auth';
 import { useTranslation } from 'react-i18next';
 import { db } from '../lib/firebase';
 import { api } from '../lib/api';
@@ -18,6 +24,50 @@ export default function ProfilePage() {
   const [phone, setPhone] = useState('');
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [saved, setSaved] = useState(false);
+  const [delOpen, setDelOpen] = useState(false);
+  const [delPw, setDelPw] = useState('');
+  const [delPhone, setDelPhone] = useState('');
+  const [delErr, setDelErr] = useState('');
+  const [delBusy, setDelBusy] = useState(false);
+
+  const providers = user?.providerData.map((p) => p.providerId) ?? [];
+
+  // Treats +359/00359/leading-0 formats as equivalent; compares last 9 digits.
+  const normPhone = (v: string) => {
+    let d = v.replace(/\D/g, '');
+    if (d.startsWith('00359')) d = d.slice(2);
+    if (d.startsWith('0')) d = `359${d.slice(1)}`;
+    return d;
+  };
+
+  const eraseAccount = async () => {
+    if (!user) return;
+    setDelErr('');
+    setDelBusy(true);
+    try {
+      if (providers.includes('password')) {
+        await reauthenticateWithCredential(
+          user,
+          EmailAuthProvider.credential(user.email ?? '', delPw),
+        );
+      } else if (providers.includes('google.com')) {
+        await reauthenticateWithPopup(user, new GoogleAuthProvider());
+      } else {
+        const expected = profile?.phone || user.phoneNumber || '';
+        if (!expected || normPhone(delPhone).slice(-9) !== normPhone(expected).slice(-9)) {
+          setDelErr(t('profile.delete_wrong_phone'));
+          setDelBusy(false);
+          return;
+        }
+      }
+      await api.deleteAccount({});
+      await signOut();
+      nav('/', { replace: true });
+    } catch (e) {
+      setDelErr((e as Error).message);
+      setDelBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -112,6 +162,58 @@ export default function ProfilePage() {
         >
           {t('nav.logout')}
         </button>
+        <div className="notice notice-warn stack" style={{ color: 'var(--ink)' }}>
+          {!delOpen ? (
+            <button
+              type="button"
+              className="btn-danger"
+              style={{ alignSelf: 'flex-start' }}
+              onClick={() => setDelOpen(true)}
+            >
+              {t('profile.delete_account')}
+            </button>
+          ) : (
+            <>
+              <strong>{t('profile.delete_title')}</strong>
+              <span className="small">{t('profile.delete_explain')}</span>
+              {providers.includes('password') && (
+                <div className="field">
+                  <label>{t('profile.delete_pw_prompt')}</label>
+                  <input
+                    type="password"
+                    value={delPw}
+                    onChange={(e) => setDelPw(e.target.value)}
+                  />
+                </div>
+              )}
+              {!providers.includes('password') && providers.includes('google.com') && (
+                <span className="small">{t('profile.delete_google_prompt')}</span>
+              )}
+              {!providers.includes('password') && !providers.includes('google.com') && (
+                <div className="field">
+                  <label>{t('profile.delete_phone_prompt')}</label>
+                  <input value={delPhone} onChange={(e) => setDelPhone(e.target.value)} />
+                </div>
+              )}
+              {delErr && (
+                <span className="small" style={{ color: 'var(--status-error)' }}>{delErr}</span>
+              )}
+              <div className="row">
+                <button
+                  type="button"
+                  className="btn-danger"
+                  disabled={delBusy}
+                  onClick={eraseAccount}
+                >
+                  {t('profile.delete_confirm')}
+                </button>
+                <button type="button" className="btn-ghost" onClick={() => setDelOpen(false)}>
+                  {t('common.cancel')}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
       {brand.features.loyalty && (
         <div className="card" style={{ textAlign: 'center' }}>
