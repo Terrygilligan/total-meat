@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { RecaptchaVerifier, signInWithPhoneNumber, type ConfirmationResult } from 'firebase/auth';
-import { collection, getDocs, orderBy, query } from 'firebase/firestore';
+import { collection, getDocs, orderBy, query, where } from 'firebase/firestore';
 import { auth, db } from '../lib/firebase';
 import { api } from '../lib/api';
 import { useCart } from '../context/CartContext';
@@ -52,7 +52,7 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     if (!pickupEnabled) return;
-    getDocs(query(collection(db, 'pickupPoints'), orderBy('sortOrder'))).then((s) =>
+    getDocs(query(collection(db, 'pickupPoints'), where('active', '==', true), orderBy('sortOrder'))).then((s) =>
       setPickupPoints(
         s.docs.map((d) => ({ id: d.id, ...d.data() }) as PickupPoint).filter((p) => p.active),
       ),

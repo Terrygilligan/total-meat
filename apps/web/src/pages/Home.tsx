@@ -24,7 +24,7 @@ export default function Home() {
       setLoading(false);
     });
     if (brand.features.storeLocator) {
-      getDocs(query(collection(db, 'pickupPoints'), orderBy('sortOrder'))).then((ps) =>
+      getDocs(query(collection(db, 'pickupPoints'), where('active', '==', true), orderBy('sortOrder'))).then((ps) =>
         setPickupPoints(
           ps.docs.map((d) => ({ id: d.id, ...d.data() }) as PickupPoint).filter((p) => p.active),
         ),

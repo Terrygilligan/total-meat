@@ -124,7 +124,7 @@
 }
 
 /* Dark footer — mirrors their site's dark band */
-.footer {
+footer.footer {
   background: #0a0a0a;
   color: #e2dac8;
   border-top: 0;
