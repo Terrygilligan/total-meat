@@ -1,6 +1,6 @@
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { db, REGION, nowIso } from '../lib/admin.js';
-import { requireStaffPerm, requireOrderStoreAccess } from '../lib/guard.js';
+import { requireStaffPerm, requireOrderStoreAccess, assertStoreScope } from '../lib/guard.js';
 import { audit } from '../lib/audit.js';
 import {
   jobSchema,
@@ -19,14 +19,17 @@ export const upsertJob = onCall({ region: REGION }, async (request) => {
   const uid = await requireStaffPerm(request, 'jobs.manage');
   const { id, ...data } = request.data as { id?: string } & Record<string, unknown>;
   const parsed = jobSchema.parse(data);
+  const storeIds = (await db.doc(`staff/${uid}`).get()).data()?.storeIds as
+    | string[]
+    | undefined;
   // Destination store must be in scope (absent storeId = company-wide → global only).
-  await requireOrderStoreAccess(uid, { storeId: parsed.storeId ?? undefined });
+  assertStoreScope(storeIds, { storeId: parsed.storeId ?? undefined });
   const ref = id ? db.doc(`jobs/${id}`) : db.collection('jobs').doc();
   if (id) {
     // The posting's CURRENT owner must also be in scope — a scoped manager
     // can't take over or move another store's listing.
     const existing = (await ref.get()).data() as JobOpening | undefined;
-    if (existing) await requireOrderStoreAccess(uid, { storeId: existing.storeId });
+    if (existing) assertStoreScope(storeIds, { storeId: existing.storeId });
   }
   await ref.set(
     {
@@ -71,6 +74,7 @@ export const applyForJob = onCall({ region: REGION }, async (request) => {
     name: input.name,
     phone: input.phone,
     ...(input.message ? { message: input.message } : {}),
+    ...(input.locale ? { locale: input.locale } : {}),
     status: 'new',
     createdAt: nowIso(),
     deleteAfter,

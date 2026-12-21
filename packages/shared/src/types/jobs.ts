@@ -28,6 +28,8 @@ export interface JobApplication {
   name: string;
   phone: string;
   message?: string;
+  /** UI locale at apply time — for future localized notifications. */
+  locale?: string;
   status: JobApplicationStatus;
   createdAt: string;
   /** Bulgaria PDPA Art. 25k — purged by dailySlotRollover past this date. */

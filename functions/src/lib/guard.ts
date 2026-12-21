@@ -43,13 +43,20 @@ export async function requireStaffPerm(
  * carrying a storeId field). Empty/absent storeIds = global staff.
  * Unowned docs (no storeId) are out of scope for store-scoped staff.
  */
+export function assertStoreScope(
+  storeIds: string[] | undefined,
+  doc: { storeId?: string },
+): void {
+  const ids = storeIds ?? [];
+  if (ids.length && !(doc.storeId && ids.includes(doc.storeId))) {
+    throw new HttpsError('permission-denied', 'Document belongs to another store.');
+  }
+}
+
 export async function requireOrderStoreAccess(
   uid: string,
   order: { storeId?: string },
 ): Promise<void> {
   const snap = await db.doc(`staff/${uid}`).get();
-  const storeIds: string[] = snap.data()?.storeIds ?? [];
-  if (storeIds.length && !(order.storeId && storeIds.includes(order.storeId))) {
-    throw new HttpsError('permission-denied', 'Document belongs to another store.');
-  }
+  assertStoreScope(snap.data()?.storeIds, order);
 }

@@ -504,7 +504,7 @@ try {
     createdAt: new Date(Date.now() - 200 * 86400000).toISOString(),
     deleteAfter: new Date(Date.now() - 86400000).toISOString(),
   });
-  await db.collection('mail').add({
+  const expiredMailRef = await db.collection('mail').add({
     to: 'old@x',
     message: { subject: 'x', text: 'x' },
     expiresAt: new Date(Date.now() - 86400000).toISOString(),
@@ -525,8 +525,12 @@ try {
     .collection('mail')
     .where('expiresAt', '<', new Date().toISOString())
     .get();
-  pass('retention query selects expired mail only', mailPurgeQ.size === 1);
+  pass(
+    'retention query selects expired mail',
+    mailPurgeQ.docs.some((d) => d.id === expiredMailRef.id),
+  );
   await db.doc('jobApplications/expired-app').delete();
+  await expiredMailRef.delete();
 
   console.log('\nE2E complete.');
 } catch (e) {

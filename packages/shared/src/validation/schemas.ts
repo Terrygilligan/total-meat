@@ -220,8 +220,12 @@ export const jobApplicationSchema = z.object({
   locale: z.string().max(10).optional(),
 });
 
-export const updateJobApplicationSchema = z.object({
-  id: z.string().min(1).max(64),
-  status: z.enum(['new', 'reviewed', 'rejected', 'hired']).optional(),
-  delete: z.boolean().optional(),
-});
+export const updateJobApplicationSchema = z
+  .object({
+    id: z.string().min(1).max(64),
+    status: z.enum(['new', 'reviewed', 'rejected', 'hired']).optional(),
+    delete: z.boolean().optional(),
+  })
+  .refine((v) => v.status !== undefined || v.delete === true, {
+    message: 'status or delete required',
+  });

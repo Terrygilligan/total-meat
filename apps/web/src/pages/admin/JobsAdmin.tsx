@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { collection, getDocs, orderBy, query, where } from 'firebase/firestore';
 import { useTranslation } from 'react-i18next';
 import { db } from '../../lib/firebase';
@@ -46,6 +46,7 @@ export default function JobsAdmin() {
   const [apps, setApps] = useState<JobApplication[]>([]);
   const [pickupPoints, setPickupPoints] = useState<PickupPoint[]>([]);
   const [editing, setEditing] = useState<EditingJob | null>(null);
+  const [saveError, setSaveError] = useState(false);
 
   const storeName = (id?: string) =>
     id ? pickupPoints.find((p) => p.id === id)?.name.bg ?? id : t('admin.store_none');
@@ -82,24 +83,29 @@ export default function JobsAdmin() {
     ? pickupPoints.filter((p) => allowedStores.includes(p.id))
     : pickupPoints;
 
-  const save = async () => {
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
     if (!editing) return;
     const strip = (l: Loc) => Object.fromEntries(Object.entries(l).filter(([, v]) => v.trim()));
     const { id, ...rest } = editing;
-    await api.upsertJob({
-      ...(id ? { id } : {}),
-      title: strip(rest.title),
-      location: strip(rest.location),
-      pay: strip(rest.pay),
-      ...(rest.schedule.bg || rest.schedule.en ? { schedule: strip(rest.schedule) } : {}),
-      ...(rest.description.bg || rest.description.en ? { description: strip(rest.description) } : {}),
-      storeId: editing.storeId || null,
-      ...(editing.contactEmail ? { contactEmail: editing.contactEmail } : {}),
-      active: editing.active,
-      sortOrder: editing.sortOrder,
-    });
-    setEditing(null);
-    load();
+    try {
+      await api.upsertJob({
+        ...(id ? { id } : {}),
+        title: strip(rest.title),
+        location: strip(rest.location),
+        pay: strip(rest.pay),
+        ...(rest.schedule.bg || rest.schedule.en ? { schedule: strip(rest.schedule) } : {}),
+        ...(rest.description.bg || rest.description.en ? { description: strip(rest.description) } : {}),
+        storeId: editing.storeId || null,
+        ...(editing.contactEmail ? { contactEmail: editing.contactEmail } : {}),
+        active: editing.active,
+        sortOrder: editing.sortOrder,
+      });
+      setEditing(null);
+      load();
+    } catch {
+      setSaveError(true);
+    }
   };
 
   const setStatus = async (id: string, status: JobApplicationStatus) => {
@@ -108,7 +114,6 @@ export default function JobsAdmin() {
   };
 
   const locField = (
-    label: string,
     key: 'title' | 'location' | 'pay' | 'schedule' | 'description',
     required = false,
   ) =>
@@ -138,7 +143,7 @@ export default function JobsAdmin() {
         <h2>{t('admin.jobs')}</h2>
         <div className="row">
           <button className={tab === 'postings' ? 'btn-primary' : 'btn-ghost'} onClick={() => setTab('postings')}>
-            {t('admin.jobs')}
+            {t('admin.jpostings')}
           </button>
           <button className={tab === 'applications' ? 'btn-primary' : 'btn-ghost'} onClick={() => setTab('applications')}>
             {t('admin.job_apps')} ({apps.length})
@@ -241,13 +246,13 @@ export default function JobsAdmin() {
       )}
 
       {editing && (
-        <div className="card stack">
+        <form className="card stack" onSubmit={save}>
           <h3>{editing.id ? t('common.edit') : t('common.add')}</h3>
-          {locField('', 'title', true)}
-          {locField('', 'location', true)}
-          {locField('', 'pay', true)}
-          {locField('', 'schedule')}
-          {locField('', 'description')}
+          {locField('title', true)}
+          {locField('location', true)}
+          {locField('pay', true)}
+          {locField('schedule')}
+          {locField('description')}
           <div className="row">
             <div className="field" style={{ flex: 1 }}>
               <label>{t('admin.store')}</label>
@@ -277,7 +282,7 @@ export default function JobsAdmin() {
                 min={0}
                 max={10000}
                 value={editing.sortOrder}
-                onChange={(e) => setEditing({ ...editing, sortOrder: Number(e.target.value) })}
+                onChange={(e) => setEditing({ ...editing, sortOrder: Number(e.target.value) || 0 })}
               />
             </div>
           </div>
@@ -285,11 +290,12 @@ export default function JobsAdmin() {
             <input type="checkbox" style={{ width: 'auto' }} checked={editing.active} onChange={(e) => setEditing({ ...editing, active: e.target.checked })} />
             {t('admin.active')}
           </label>
+          {saveError && <div className="notice notice-err">{t('jobs.error')}</div>}
           <div className="row">
-            <button className="btn-primary" onClick={save}>{t('common.save')}</button>
-            <button className="btn-ghost" onClick={() => setEditing(null)}>{t('common.cancel')}</button>
+            <button type="submit" className="btn-primary">{t('common.save')}</button>
+            <button type="button" className="btn-ghost" onClick={() => setEditing(null)}>{t('common.cancel')}</button>
           </div>
-        </div>
+        </form>
       )}
     </div>
   );

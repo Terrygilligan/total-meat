@@ -120,11 +120,19 @@ export const dailySlotRollover = onSchedule(
       .where('expiresAt', '<', now)
       .get();
 
-    if (stale.empty && expiredApps.empty && expiredMail.empty) return;
-    const batch = db.batch();
-    stale.docs.forEach((d) => batch.update(d.ref, { active: false }));
-    expiredApps.docs.forEach((d) => batch.delete(d.ref));
-    expiredMail.docs.forEach((d) => batch.delete(d.ref));
-    await batch.commit();
+    // Chunked commits per collection — one oversized batch (>500 ops) would
+    // fail the whole job silently; partial progress per run is fine.
+    for (let i = 0; i < stale.docs.length; i += 400) {
+      const batch = db.batch();
+      stale.docs.slice(i, i + 400).forEach((d) => batch.update(d.ref, { active: false }));
+      await batch.commit();
+    }
+    for (const docs of [expiredApps.docs, expiredMail.docs]) {
+      for (let i = 0; i < docs.length; i += 400) {
+        const batch = db.batch();
+        docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+        await batch.commit();
+      }
+    }
   },
 );
