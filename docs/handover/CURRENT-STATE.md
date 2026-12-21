@@ -50,7 +50,8 @@ first thing each session — exit 1 = something is billing.
 - **Phone** auth provider still not enabled (Google is; flag
   `phoneVerification` stays off).
 - Auth email templates unbranded (default Firebase sender → lands in Junk).
-- No first staff account yet (`staff/{uid}` doc needed after sign-up).
+- First staff account created 2026-12-21 (owner, Google-sign-in uid) via
+  `scripts/create-owner-staff.mjs` — Admin panel accessible.
 - `vapidKey` (push) and `cfBeaconToken` (RUM) unset — features stay dark.
 - Prod auth contains test account `terrythemeat@duck.com` (random password).
 - **Franchise scoping live in prod 2026-12-20** (plan `plan-44f35d3b78255a7a.md`)

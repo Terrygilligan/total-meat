@@ -37,9 +37,11 @@ email templates.
 
 ## Remaining console actions (user)
 
-1. **First staff account** — sign up in the app, then Firestore console →
-   `staff/{uid}`: `{uid, displayName, email, permissions:['owner'], active:true, createdAt}`.
-   (Or ask me — I can provision it via the admin token.)
+1. ~~**First staff account**~~ — DONE 2026-12-21 via
+   `scripts/create-owner-staff.mjs <uid> <email> <name>` (gcloud ADC, bypasses
+   client-write rules; `owner` can't be granted via callables/console script
+   otherwise). Owner = the Google-sign-in account. Reuse the script for any
+   future owner; normal staff go through Admin → Staff instead.
 2. **Brevo API key** — `firebase functions:secrets:set BREVO_API_KEY`
    (secrets exist with placeholder values now; mail marks ERROR until set).
    Update `MAIL_FROM` in `functions/.env` to your verified sender, redeploy.

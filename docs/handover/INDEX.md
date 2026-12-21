@@ -30,8 +30,9 @@ Operator items:
 - [ ] Authentication → Sign-in method: enable **Phone** provider (Google done)
 - [ ] Authentication → Templates: brand verification/reset emails (test mail
       landed in Junk as `project-729269065760`); optional Brevo SMTP relay
-- [ ] Create first staff doc `staff/{uid}` `{permissions:['owner'], active:true}`
-      after first real sign-up
+- [x] Create first staff doc `staff/{uid}` `{permissions:['owner'], active:true}`
+      — done 2026-12-21 via `scripts/create-owner-staff.mjs` (owner = the
+      Google-sign-in account); admin tab now live for that uid
 - [ ] `vapidKey` in `brands/<brand>/firebase.ts` to turn on FCM push;
       `cfBeaconToken` in `brand.json` for RUM
 - [ ] Optional: custom domain
