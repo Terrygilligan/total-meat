@@ -13,6 +13,7 @@ const SECTIONS: { to: string; label: string; perm?: Permission }[] = [
   { to: '/admin/delivery', label: 'admin.slots', perm: 'slots.manage' },
   { to: '/admin/customers', label: 'admin.customers', perm: 'customers.view' },
   { to: '/admin/promos', label: 'admin.promos', perm: 'promos.manage' },
+  { to: '/admin/jobs', label: 'admin.jobs', perm: 'jobs.manage' },
   { to: '/admin/staff', label: 'admin.staff', perm: 'staff.manage' },
   { to: '/admin/settings', label: 'admin.settings', perm: 'settings.manage' },
 ];

@@ -30,6 +30,12 @@ export {
 } from './callables/staff.js';
 export { deleteAccount } from './callables/account.js';
 export {
+  upsertJob,
+  deleteJob,
+  applyForJob,
+  updateJobApplication,
+} from './callables/jobs.js';
+export {
   applyPromo,
   upsertPromo,
   deletePromo,

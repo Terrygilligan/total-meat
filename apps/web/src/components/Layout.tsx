@@ -46,6 +46,7 @@ export default function Layout() {
         <div className="container row-between">
           <span>{brand.displayName} · {brand.serviceArea}</span>
           <span className="row">
+            <Link to="/jobs">{t('footer.jobs')}</Link>
             <Link to="/privacy">{t('footer.privacy')}</Link>
             <button
               type="button"

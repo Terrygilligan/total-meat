@@ -16,10 +16,14 @@ export async function requirePerm(uid: string, perm: Permission): Promise<void> 
   if (!data?.active || !(perms.includes(perm) || perms.includes('owner'))) {
     throw new HttpsError('permission-denied', `Missing permission: ${perm}`);
   }
-  if (!perm.startsWith('orders.') && (data?.storeIds ?? []).length) {
+  if (
+    !perm.startsWith('orders.') &&
+    !perm.startsWith('jobs.') &&
+    (data?.storeIds ?? []).length
+  ) {
     throw new HttpsError(
       'permission-denied',
-      `Store-scoped staff may only use orders.* permissions (requested: ${perm})`,
+      `Store-scoped staff may only use orders.* / jobs.* permissions (requested: ${perm})`,
     );
   }
 }
@@ -34,9 +38,10 @@ export async function requireStaffPerm(
 }
 
 /**
- * Franchise scoping: staff with non-empty storeIds may only act on orders
- * belonging to one of their stores. Empty/absent storeIds = global staff.
- * Unowned orders (no storeId) are out of scope for store-scoped staff.
+ * Franchise scoping: staff with non-empty storeIds may only act on docs
+ * belonging to one of their stores (orders, jobs, jobApplications — any doc
+ * carrying a storeId field). Empty/absent storeIds = global staff.
+ * Unowned docs (no storeId) are out of scope for store-scoped staff.
  */
 export async function requireOrderStoreAccess(
   uid: string,
@@ -45,6 +50,6 @@ export async function requireOrderStoreAccess(
   const snap = await db.doc(`staff/${uid}`).get();
   const storeIds: string[] = snap.data()?.storeIds ?? [];
   if (storeIds.length && !(order.storeId && storeIds.includes(order.storeId))) {
-    throw new HttpsError('permission-denied', 'Order belongs to another store.');
+    throw new HttpsError('permission-denied', 'Document belongs to another store.');
   }
 }

@@ -618,5 +618,26 @@
       "active": true,
       "sortOrder": 9
     }
+  ],
+  "jobs": [
+    {
+      "title": { "bg": "Продавач-касиер", "en": "Sales assistant" },
+      "location": { "bg": "Магазин Люлин — София", "en": "Lyulin store — Sofia" },
+      "pay": { "bg": "1300–1600 € бруто + ваучери за храна", "en": "€1300–1600 gross + meal vouchers" },
+      "schedule": { "bg": "Две смени, почивни дни през седмицата", "en": "Two shifts, days off during the week" },
+      "description": { "bg": "Обслужване на клиенти, каса, поддържане на витрина и хигиена.", "en": "Customer service, till, display maintenance and hygiene." },
+      "storeId": "point1",
+      "active": true,
+      "sortOrder": 0
+    },
+    {
+      "title": { "bg": "Майстор-месар", "en": "Master butcher" },
+      "location": { "bg": "Централен цех — София", "en": "Central workshop — Sofia" },
+      "pay": { "bg": "1900–2500 € бруто", "en": "€1900–2500 gross" },
+      "schedule": { "bg": "Смени 06:00–14:00 / 14:00–22:00", "en": "Shifts 06:00–14:00 / 14:00–22:00" },
+      "description": { "bg": "Транжиране и разфасовка на свинско и телешко. Опит при месопреработка — предимство.", "en": "Pork and beef butchery and cutting. Meat-processing experience preferred." },
+      "active": true,
+      "sortOrder": 1
+    }
   ]
 }

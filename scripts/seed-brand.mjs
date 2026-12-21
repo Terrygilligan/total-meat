@@ -95,7 +95,7 @@ const emailTemplates = [
   },
 ].map((t) => ({ ...t, updatedAt: now() }));
 
-for (const coll of ['categories', 'products', 'deliveryZones', 'deliverySlots', 'pickupPoints', 'promos']) {
+for (const coll of ['categories', 'products', 'deliveryZones', 'deliverySlots', 'pickupPoints', 'promos', 'jobs']) {
   const docs = await db.collection(coll).listDocuments();
   for (let i = 0; i < docs.length; i += 400) {
     const del = db.batch();
@@ -120,6 +120,10 @@ batch.set(db.doc('loyaltyRules/main'), seed.loyaltyRules ?? { enabled: false });
 for (const t of emailTemplates) batch.set(db.doc(`emailTemplates/${t.id}`), t);
 for (const promo of seed.promos ?? []) {
   batch.set(db.collection('promos').doc(), { usedCount: 0, active: true, ...promo, createdAt: now() });
+}
+for (const j of seed.jobs ?? []) {
+  // `storeId` refers to the seeded pickupPoints ids (point1, point2, ...).
+  batch.set(db.collection('jobs').doc(), { active: true, sortOrder: 0, ...j, createdAt: now() });
 }
 
 const windows = [

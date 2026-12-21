@@ -267,7 +267,30 @@
     "all_stores": "all",
     "stores_scoped": "Stores — empty = all stores",
     "fulfilling_store": "Fulfilling store",
-    "postalcodes_ph": "Postal codes (csv)"
+    "postalcodes_ph": "Postal codes (csv)",
+    "jobs": "Jobs",
+    "job_apps": "Applications",
+    "jtitle_th": "Position",
+    "jdate": "Date",
+    "jstatus": "Status",
+    "jst_new": "New",
+    "jst_reviewed": "Reviewed",
+    "jst_rejected": "Rejected",
+    "jst_hired": "Hired",
+    "japps_empty": "No applications yet.",
+    "jpostings_empty": "No postings yet.",
+    "jcontact": "Applicants email",
+    "jsort": "Order",
+    "jtitle_bg": "Title (bg)",
+    "jtitle_en": "Title (en)",
+    "jlocation_bg": "Location (bg)",
+    "jlocation_en": "Location (en)",
+    "jpay_bg": "Pay (bg)",
+    "jpay_en": "Pay (en)",
+    "jschedule_bg": "Schedule (bg)",
+    "jschedule_en": "Schedule (en)",
+    "jdescription_bg": "Description (bg)",
+    "jdescription_en": "Description (en)"
   },
   "common": {
     "save": "Save",
@@ -285,7 +308,8 @@
   },
   "footer": {
     "privacy": "Privacy",
-    "cookie_settings": "Cookie settings"
+    "cookie_settings": "Cookie settings",
+    "jobs": "Jobs"
   },
   "consent": {
     "title": "Cookies",
@@ -315,10 +339,28 @@
     "analytics_body": "If you accept, we load Cloudflare Web Analytics — a privacy-friendly tool collecting anonymous, aggregated visit statistics. It sets no cookies and doesn't track you across sites. Decline or withdraw any time via \"Cookie settings\" in the footer; withdrawal applies from the next page load.",
     "push_h": "Order notifications",
     "push_body": "After signing in you may enable push notifications for order-status updates — a service feature, not marketing. Your browser asks permission separately and you can revoke it in your browser or device settings at any time.",
+    "jobs_h": "Job applicants",
+    "jobs_body": "When you apply for a job we keep your name, phone and message solely for recruitment purposes. Unsuccessful applicants' data is stored for up to 6 months after selection ends and is then deleted (Bulgarian PDPA Art. 25k). You can request earlier deletion — call or email us.",
     "rights_h": "Your data & your rights (GDPR)",
     "rights_body": "Orders are cash-on-delivery — we only keep the data needed to fulfil them. You can request access, correction or deletion of your personal data. Account holders can delete their account any time under Profile — delivered-order billing records are retained only as long as tax law requires.",
     "rights_link": "Profile → Delete account",
     "contact_h": "Data controller & contact",
     "contact_body": "For privacy questions or requests email {{email}} or call {{phone}}."
+  },
+  "jobs": {
+    "title": "Work with us",
+    "subtitle": "Open roles in our stores and central workshop. Apply directly below or call us.",
+    "pay_label": "Pay",
+    "schedule_label": "Schedule",
+    "apply": "Apply",
+    "name": "Full name",
+    "phone": "Phone",
+    "message": "Message (optional)",
+    "consent_text": "I agree my data will be stored for up to 6 months for recruitment purposes, after which it will be deleted.",
+    "submit": "Submit application",
+    "success": "Application sent. We'll be in touch.",
+    "error": "Sending failed — try again or call us directly.",
+    "no_openings": "No open positions right now. Call us about future opportunities.",
+    "call_direct": "No CV? Call us: {{phone}}"
   }
 }

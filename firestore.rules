@@ -27,9 +27,10 @@ service cloud.firestore {
       return perm in staffPerms() || 'owner' in staffPerms();
     }
 
-    // Franchise scoping: staff with storeIds see only their stores' orders.
-    // Empty/absent storeIds = global staff (all orders). Unowned orders
-    // (no storeId) are invisible to store-scoped staff.
+    // Franchise scoping: staff with storeIds see only their stores' docs
+    // (orders, jobs, jobApplications — any doc carrying a storeId field).
+    // Empty/absent storeIds = global staff. Unowned docs (no storeId) are
+    // invisible to store-scoped staff.
     // NOTE: scoped staff's list queries MUST filter on storeId or Firestore
     // denies the whole query (rules must hold for every possible result).
     function staffStoreIds() {
@@ -38,7 +39,7 @@ service cloud.firestore {
         : [];
     }
 
-    function seesOrderStore() {
+    function seesStore() {
       return staffStoreIds().size() == 0
         || ('storeId' in resource.data && resource.data.storeId in staffStoreIds());
     }
@@ -71,7 +72,20 @@ service cloud.firestore {
     // No client writes.
     match /orders/{id} {
       allow read: if (signedIn() && resource.data.customer.uid == request.auth.uid)
-        || (hasPerm('orders.view') && seesOrderStore());
+        || (hasPerm('orders.view') && seesStore());
+      allow write: if false;
+    }
+
+    // Job postings: anyone reads active roles; staff manage scoped by store.
+    match /jobs/{id} {
+      allow read: if resource.data.active == true
+        || (hasPerm('jobs.manage') && seesStore());
+      allow write: if false;
+    }
+
+    // Job applications carry applicant PII — staff only, scoped by store.
+    match /jobApplications/{id} {
+      allow read: if hasPerm('jobs.manage') && seesStore();
       allow write: if false;
     }
 

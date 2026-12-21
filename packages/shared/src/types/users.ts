@@ -9,6 +9,7 @@ export const ALL_PERMISSIONS = [
   'customers.view',
   'customers.manage',
   'promos.manage',
+  'jobs.manage',
   'staff.manage',
   'templates.manage',
   'settings.manage',

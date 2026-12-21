@@ -14,6 +14,7 @@ const OrderDetailPage = lazy(() => import('./pages/OrderDetailPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
+const JobsPage = lazy(() => import('./pages/JobsPage'));
 
 // Admin suite is lazy-loaded — shoppers never download it.
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
@@ -26,6 +27,7 @@ const CustomersAdmin = lazy(() => import('./pages/admin/CustomersAdmin'));
 const PromosAdmin = lazy(() => import('./pages/admin/PromosAdmin'));
 const StaffAdmin = lazy(() => import('./pages/admin/StaffAdmin'));
 const SettingsAdmin = lazy(() => import('./pages/admin/SettingsAdmin'));
+const JobsAdmin = lazy(() => import('./pages/admin/JobsAdmin'));
 
 const admin = (el: ReactElement) => <Suspense fallback={null}>{el}</Suspense>;
 const page = admin;
@@ -44,6 +46,7 @@ const router = createBrowserRouter([
       { path: '/profile', element: page(<ProfilePage />) },
       { path: '/login', element: page(<LoginPage />) },
       { path: '/privacy', element: page(<PrivacyPage />) },
+      { path: '/jobs', element: page(<JobsPage />) },
       {
         path: '/admin',
         element: (
@@ -59,6 +62,7 @@ const router = createBrowserRouter([
           { path: 'delivery', element: <StaffRoute perm="slots.manage">{admin(<DeliveryAdmin />)}</StaffRoute> },
           { path: 'customers', element: <StaffRoute perm="customers.view">{admin(<CustomersAdmin />)}</StaffRoute> },
           { path: 'promos', element: <StaffRoute perm="promos.manage">{admin(<PromosAdmin />)}</StaffRoute> },
+          { path: 'jobs', element: <StaffRoute perm="jobs.manage">{admin(<JobsAdmin />)}</StaffRoute> },
           { path: 'staff', element: <StaffRoute perm="staff.manage">{admin(<StaffAdmin />)}</StaffRoute> },
           { path: 'settings', element: <StaffRoute perm="settings.manage">{admin(<SettingsAdmin />)}</StaffRoute> },
         ],

@@ -95,19 +95,36 @@ export const onOrderWritten = onDocumentWritten(
   },
 );
 
-/** Deactivate past slots nightly so pickers stay clean. */
+/** Nightly housekeeping: stale slots + applicant-data retention purges. */
 export const dailySlotRollover = onSchedule(
   { region: REGION, schedule: 'every day 00:30', timeZone: 'Europe/Sofia' },
   async () => {
     const today = new Date().toISOString().slice(0, 10);
+    const now = new Date().toISOString();
+
+    // Deactivate past slots so pickers stay clean.
     const stale = await db
       .collection('deliverySlots')
       .where('active', '==', true)
       .where('date', '<', today)
       .get();
-    if (stale.empty) return;
+
+    // Bulgaria PDPA Art. 25k: applicants' data kept max 6 months.
+    const expiredApps = await db
+      .collection('jobApplications')
+      .where('deleteAfter', '<', now)
+      .get();
+    // Job-notification mail carries applicant PII — same retention.
+    const expiredMail = await db
+      .collection('mail')
+      .where('expiresAt', '<', now)
+      .get();
+
+    if (stale.empty && expiredApps.empty && expiredMail.empty) return;
     const batch = db.batch();
     stale.docs.forEach((d) => batch.update(d.ref, { active: false }));
+    expiredApps.docs.forEach((d) => batch.delete(d.ref));
+    expiredMail.docs.forEach((d) => batch.delete(d.ref));
     await batch.commit();
   },
 );

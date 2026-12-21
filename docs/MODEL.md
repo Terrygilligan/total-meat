@@ -11,14 +11,16 @@ Canonical source of truth = `packages/shared/src/types/`. Change here = update t
 - `pickupPoints/{id}` — name LocalizedText, address LocalizedText, locality, lat/lng (map pin), workingHours?, phone?, active, sortOrder
 - `orders/{id}` — orderNumber (int, from `settings/counters`), customer{uid?, displayName, phone, phoneVerified}, items[{productId, productName, unit, requestedQty, actualQty?, pricePerUnit (snapshot), lineEstimate, lineActual?, note? (per-line cut instructions)}], status, paymentMethod `cod`, delivery{type `delivery|pickup`, zoneId?/zoneName? (delivery only), pickupPoint? (snapshot for pickup), slotId, slotLabel, slotDate, address? (required for delivery, omitted for pickup)}, totals{subtotalEstimate, subtotalActual?, deliveryFee, discount, loyaltyRedeemed, totalEstimate, totalActual?}, promoCode?, storeId? (fulfilling store, stamped at placeOrder: pickup → chosen pickupPoint, delivery → zone.pickupPointId; absent = unowned), locale `bg|en` (captured at checkout, drives notification language), placedBy `customer|staff`, placedAt, updatedAt, timeline[{status, at, by, note?}]
 - `users/{uid}` — displayName, phone, phoneVerified, email?, addresses[], loyaltyPoints, fcmTokens[]? (push registration), createdAt
-- `staff/{uid}` — displayName, email, permissions (`(Permission|'owner')[]`), storeIds? (pickupPoint doc ids the member manages; empty/absent = global staff — scoped members see/act on only their stores' orders AND may only hold `orders.*` permissions — enforced in `requirePerm`), active, createdAt, createdBy
+- `staff/{uid}` — displayName, email, permissions (`(Permission|'owner')[]`), storeIds? (pickupPoint doc ids the member manages; empty/absent = global staff — scoped members see/act on only their stores' orders AND may only hold `orders.*` / `jobs.*` permissions — enforced in `requirePerm`), active, createdAt, createdBy
 - `promos/{id}` — code (uppercase), kind `percent|fixed|free_delivery`, value, minOrderValue, maxUses?, usedCount, validFrom/Until?, active, createdAt
 - `loyaltyRules/main` — earnPerEuro, pointValueEur, minRedeemPoints, enabled
 - `settings/shop` — shopName, phone, email, minOrderValue, orderCutoffHour, currency `EUR`, showBgnDual, phoneVerificationRequired, estimatedToleranceNote, updatedAt
 - `settings/counters` — orderNumber (int)
 - `emailTemplates/{statusKey}` — `order_<status>`: subject, bodyHtml?, bodyText? — each flat string (legacy) or `{bg, en}` (picked by `order.locale` in `onOrderWritten`), updatedAt
 - `auditLog/{id}` — actorUid, action, target, detail{}, at (serverTimestamp)
-- `mail/{id}` — queued emails (Trigger Email extension shape: `to`, `message{subject,text,html?}`)
+- `mail/{id}` — queued emails (Trigger Email extension shape: `to`, `message{subject,text,html?}`); `expiresAt?` ISO — purged by `dailySlotRollover` past that date (job-notification mail carries applicant PII → same 6-month retention as applications)
+- `jobs/{id}` — title/location/pay LocalizedText (`pay` required — EU Pay Transparency Directive), schedule?/description? LocalizedText, storeId? (absent = company-wide; scoped staff may only post to their own stores), contactEmail? (notification override, defaults to `settings/shop.email`), active (public reads = active only), sortOrder, createdAt/createdBy/updatedAt
+- `jobApplications/{id}` — jobId, jobTitle (snapshot — posting may be deleted), storeId? (copied from the job — drives scoped reads), name, phone, message?, status `new|reviewed|rejected|hired`, createdAt, deleteAfter (createdAt + ~6 months — Bulgaria PDPA Art. 25k; purged by `dailySlotRollover`). Submitted via the public `applyForJob` callable; applicants aren't auth accounts — manual erasure = `updateJobApplication {delete: true}`. `job.application` audit entries carry ids only, never applicant PII (the log must not outlive the purge).
 
 ## Account erasure (GDPR Art. 17)
 
@@ -54,4 +56,4 @@ Firestore writes → `admin.auth().deleteUser` last.
 
 ## Permissions (staff docs)
 
-`orders.view`, `orders.weigh`, `orders.advance`, `orders.cancel`, `products.manage`, `zones.manage`, `slots.manage`, `customers.view`, `customers.manage`, `promos.manage`, `staff.manage`, `templates.manage`, `settings.manage`, `audit.view`, plus implicit `owner` = all. Enforced in `functions/src/lib/guard.ts` + rules `hasPerm()`.
+`orders.view`, `orders.weigh`, `orders.advance`, `orders.cancel`, `products.manage`, `zones.manage`, `slots.manage`, `customers.view`, `customers.manage`, `promos.manage`, `jobs.manage`, `staff.manage`, `templates.manage`, `settings.manage`, `audit.view`, plus implicit `owner` = all. Enforced in `functions/src/lib/guard.ts` + rules `hasPerm()`.

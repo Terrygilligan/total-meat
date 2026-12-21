@@ -217,12 +217,20 @@ vendor-react/router/i18n manualChunks, hero preload, brand `fonts` <link>s).
   custom domain optional.
 - Franchise scoping LIVE 2026-12-20 (`deliveryZones.pickupPointId`,
   `order.storeId`, staff `storeIds`; rules + callable enforcement) —
-  deployed incl. rules + 2 composite indexes; scoped staff are `orders.*`-only
-  (enforced in `requirePerm`). Pre-existing orders lack storeId
-  (global-staff only). Runbook: `docs/FRANCHISE-ONBOARDING.md`.
+  deployed incl. rules + 2 composite indexes; scoped staff are
+  `orders.*` / `jobs.*`-only (enforced in `requirePerm`). Pre-existing
+  orders lack storeId (global-staff only). Runbook:
+  `docs/FRANCHISE-ONBOARDING.md`.
 - Known gaps: prod auth contains the `terrythemeat@duck.com` test account with a
   random password.
 - GDPR Art. 17 erasure landed 2026-12-21: `deleteAccount` callable
   (self-service + `customers.manage`), Profile danger zone with re-auth,
   CustomersAdmin Erase. Split-by-status orders; `account.erasure` audit
   entries; guest erasure = manual runbook (DEPLOY.md).
+- Jobs feature landed 2026-12-22: public `/jobs` page + `jobs`/
+  `jobApplications` collections, `jobs.manage` perm (global staff = all
+  postings; scoped staff = own store only via the same `storeIds` scoping as
+  orders — `requirePerm` relaxed to `orders.*` + `jobs.*`). Public
+  `applyForJob` callable (no auth). Applicant retention = `deleteAfter` +
+  `mail.expiresAt` purged inside `dailySlotRollover` (Bulgaria PDPA 6-month
+  limit); `pay` field required (EU Pay Transparency Directive).

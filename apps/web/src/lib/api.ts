@@ -64,4 +64,15 @@ export const api = {
 
   updateSettings: call<Record<string, unknown>, { ok: true }>('updateSettings'),
   upsertEmailTemplate: call<Record<string, unknown>, { ok: true }>('upsertEmailTemplate'),
+
+  upsertJob: call<Record<string, unknown>, { id: string }>('upsertJob'),
+  deleteJob: call<{ id: string }, { ok: true }>('deleteJob'),
+  applyForJob: call<
+    { jobId: string; name: string; phone: string; message?: string; locale?: string },
+    { ok: true }
+  >('applyForJob'),
+  updateJobApplication: call<
+    { id: string; status?: string; delete?: boolean },
+    { ok: true }
+  >('updateJobApplication'),
 };

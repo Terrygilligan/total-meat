@@ -109,6 +109,28 @@ const settings = {
 
 const loyaltyRules = { earnPerEuro: 1, pointValueEur: 0.05, minRedeemPoints: 100, enabled: true };
 
+// Job postings — pay is required (EU Pay Transparency Directive).
+const jobs = [
+  {
+    title: { bg: 'Майстор-месар', en: 'Master butcher' },
+    location: { bg: 'Централен цех — Павликени', en: 'Central workshop — Pavlikeni' },
+    pay: { bg: '1800–2400 € бруто + ваучери за храна', en: '€1800–2400 gross + meal vouchers' },
+    schedule: { bg: 'Смени 06:00–14:00 / 14:00–22:00, 2 почивни дни', en: 'Shifts 06:00–14:00 / 14:00–22:00, 2 days off' },
+    description: { bg: 'Транжиране на свинско и телешко, работа с пила и ножове. Опит при месопреработка — предимство.', en: 'Pork and beef butchery, band saw and knife work. Meat-processing experience preferred.' },
+    active: true,
+    sortOrder: 0,
+  },
+  {
+    title: { bg: 'Продавач-касиер', en: 'Sales assistant' },
+    location: { bg: 'Магазин — Павликени', en: 'Store — Pavlikeni' },
+    pay: { bg: '1200–1500 € бруто', en: '€1200–1500 gross' },
+    schedule: { bg: 'Две смени, почивен ден в седмицата', en: 'Two shifts, weekly day off' },
+    description: { bg: 'Обслужване на клиенти, каса, поддържане на витрина.', en: 'Customer service, till, display maintenance.' },
+    active: true,
+    sortOrder: 1,
+  },
+];
+
 const emailTemplates = [
   {
     id: 'order_placed',
@@ -161,6 +183,9 @@ async function seed() {
     code: 'WELCOME10', kind: 'percent', value: 10, minOrderValue: 20,
     usedCount: 0, active: true, createdAt: now(),
   });
+  for (const [i, j] of jobs.entries()) {
+    batch.set(db.doc(`jobs/job${i + 1}`), { ...j, createdAt: now() });
+  }
 
   // Delivery slots for the next 7 days, two windows.
   const windows = [
@@ -186,7 +211,7 @@ async function seed() {
   }
 
   await batch.commit();
-  console.log('Seeded: 6 categories, 10 products, 2 zones, 14 slots, settings, loyalty, promo, templates.');
+  console.log('Seeded: 6 categories, 10 products, 2 zones, 14 slots, settings, loyalty, promo, 2 jobs, templates.');
 }
 
 seed().then(() => process.exit(0)).catch((e) => { console.error(e); process.exit(1); });

@@ -427,6 +427,107 @@ try {
     pass('unauth erasure denied', true);
   }
 
+  // 11. Jobs — postings, public applications, store scoping, retention purge.
+  const j1 = await callable('upsertJob', {
+    title: { bg: 'Тест месар', en: 'Test butcher' },
+    location: { bg: 'Тест магазин', en: 'Test store' },
+    pay: { bg: '1500 €', en: '€1500' },
+    storeId: 'point-test',
+    active: true,
+    sortOrder: 0,
+  }, idToken);
+  pass('owner upsertJob', !!j1.id);
+
+  // Public application (no auth token) — lands with a 6-month retention deadline.
+  await callable('applyForJob', { jobId: j1.id, name: 'Кандидат Тестов', phone: '+359888000444' });
+  const appQ = await db.collection('jobApplications').where('jobId', '==', j1.id).get();
+  const appDoc = appQ.docs[0]?.data();
+  pass(
+    'public applyForJob lands with deleteAfter',
+    !!appDoc &&
+      appDoc.storeId === 'point-test' &&
+      appDoc.status === 'new' &&
+      typeof appDoc.deleteAfter === 'string' &&
+      appDoc.deleteAfter > new Date().toISOString(),
+  );
+  const jobMail = await db.collection('mail').get();
+  pass(
+    'job notification mail queued with expiresAt',
+    jobMail.docs.some((d) => typeof d.data().expiresAt === 'string'),
+  );
+
+  // Inactive postings refuse applications.
+  await callable('upsertJob', { id: j1.id, active: false, title: { bg: 'x' }, location: { bg: 'x' }, pay: { bg: 'x' }, storeId: 'point-test' }, idToken);
+  try {
+    await callable('applyForJob', { jobId: j1.id, name: 'Late Applicant', phone: '123456' });
+    pass('apply to inactive job denied', false);
+  } catch (e) {
+    pass('apply to inactive job denied', /no longer open/i.test(e.message), e.message.slice(0, 60));
+  }
+  await callable('upsertJob', { id: j1.id, active: true, title: { bg: 'x' }, location: { bg: 'x' }, pay: { bg: 'x' }, storeId: 'point-test' }, idToken);
+
+  // Scoped staff: jobs.* is allowed for their own store only.
+  await db.doc(`staff/${mgr.localId}`).update({
+    permissions: ['orders.view', 'orders.advance', 'jobs.manage'],
+  });
+  const j2 = await callable('upsertJob', {
+    title: { bg: 'Помощник', en: 'Assistant' },
+    location: { bg: 'x', en: 'x' },
+    pay: { bg: '1200 €', en: '€1200' },
+    storeId: 'point-test',
+  }, mgrToken);
+  pass('scoped upsertJob own store', !!j2.id);
+  try {
+    await callable('upsertJob', { title: { bg: 'x' }, location: { bg: 'x' }, pay: { bg: 'x' }, storeId: 'other-store' }, mgrToken);
+    pass('scoped upsertJob other store denied', false);
+  } catch (e) {
+    pass('scoped upsertJob other store denied', /store/i.test(e.message), e.message.slice(0, 60));
+  }
+  try {
+    await callable('upsertJob', { title: { bg: 'x' }, location: { bg: 'x' }, pay: { bg: 'x' }, storeId: null }, mgrToken);
+    pass('scoped upsertJob company-wide denied', false);
+  } catch (e) {
+    pass('scoped upsertJob company-wide denied', /store/i.test(e.message), e.message.slice(0, 60));
+  }
+
+  await callable('updateJobApplication', { id: appQ.docs[0].id, status: 'reviewed' }, idToken);
+  const reviewedApp = (await db.doc(`jobApplications/${appQ.docs[0].id}`).get()).data();
+  pass('updateJobApplication status', reviewedApp.status === 'reviewed');
+
+  // Bulgaria PDPA Art. 25k — expired applications + notification mail purge.
+  await db.doc('jobApplications/expired-app').set({
+    jobId: j1.id,
+    jobTitle: 'Old',
+    name: 'Old Applicant',
+    phone: '1',
+    status: 'rejected',
+    createdAt: new Date(Date.now() - 200 * 86400000).toISOString(),
+    deleteAfter: new Date(Date.now() - 86400000).toISOString(),
+  });
+  await db.collection('mail').add({
+    to: 'old@x',
+    message: { subject: 'x', text: 'x' },
+    expiresAt: new Date(Date.now() - 86400000).toISOString(),
+  });
+  // Scheduled functions can't be invoked in the emulator suite (no Pub/Sub
+  // emulator configured) — verify the purge queries select the right docs
+  // instead (ISO-string `deleteAfter`/`expiresAt` comparisons are the part
+  // that could silently no-op if the field type were wrong).
+  const purgeQ = await db
+    .collection('jobApplications')
+    .where('deleteAfter', '<', new Date().toISOString())
+    .get();
+  pass(
+    'retention query selects expired app only',
+    purgeQ.docs.some((d) => d.id === 'expired-app') && purgeQ.size === 1,
+  );
+  const mailPurgeQ = await db
+    .collection('mail')
+    .where('expiresAt', '<', new Date().toISOString())
+    .get();
+  pass('retention query selects expired mail only', mailPurgeQ.size === 1);
+  await db.doc('jobApplications/expired-app').delete();
+
   console.log('\nE2E complete.');
 } catch (e) {
   pass('FATAL', false, e.message);

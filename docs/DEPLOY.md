@@ -117,15 +117,12 @@ gcloud ADC + admin SDK), then manually scrub non-delivered orders
 `delivery.address` removed) and record the action in `auditLog`. Delivered
 orders keep their billing snapshot — statutory tax retention.
 
-## GDPR erasure — manual guest path
+## Job applications — erasure & retention
 
-Registered customers self-delete in Profile → Delete account (
-callable); staff erase a customer for off-app requests via Admin → Customers →
-Erase (). Both paths write an  audit entry.
-
-Guest orders have no uid, so the callable can't key on them. For a guest
-Art. 17 request: find the orders by phone/order number (Firestore console or
- ADC + admin SDK), then manually scrub non-delivered orders
-( → 'Erased customer',  → '',
- removed) and record the action in . Delivered
-orders keep their billing snapshot — statutory tax retention.
+Job applicants are not auth accounts, so `deleteAccount` can't key on them.
+Early-erasure requests are handled by staff in Admin → Jobs → Applications → ✕
+(`jobs.manage`). Retention is automatic: every application carries
+`deleteAfter` (submission + ~6 months, Bulgaria PDPA Art. 25k) and
+`dailySlotRollover` purges expired `jobApplications` plus `mail/` docs whose
+`expiresAt` has passed — that field is only set on applicant-notification
+mail today.

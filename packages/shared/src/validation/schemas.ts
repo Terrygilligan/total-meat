@@ -196,3 +196,32 @@ export const profileSchema = z.object({
 export const deleteAccountSchema = z.object({
   uid: z.string().min(1).optional(),
 });
+
+export const jobSchema = z.object({
+  title: localized,
+  location: localized,
+  /** Required — EU Pay Transparency Directive 2023/970. */
+  pay: localized,
+  schedule: localized.optional(),
+  description: localized.optional(),
+  /** Owning store; null clears. Absent = company-wide (global staff only). */
+  storeId: z.string().min(1).max(64).nullish(),
+  contactEmail: z.string().email().optional(),
+  active: z.boolean().default(true),
+  sortOrder: z.number().int().min(0).max(10000).default(0),
+});
+
+/** Public (unauthenticated) endpoint — strict trim/length guards. */
+export const jobApplicationSchema = z.object({
+  jobId: z.string().min(1).max(64),
+  name: z.string().trim().min(2).max(80),
+  phone: z.string().trim().min(6).max(20),
+  message: z.string().trim().max(1000).optional(),
+  locale: z.string().max(10).optional(),
+});
+
+export const updateJobApplicationSchema = z.object({
+  id: z.string().min(1).max(64),
+  status: z.enum(['new', 'reviewed', 'rejected', 'hired']).optional(),
+  delete: z.boolean().optional(),
+});

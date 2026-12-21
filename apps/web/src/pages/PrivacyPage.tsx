@@ -25,6 +25,9 @@ export default function PrivacyPage() {
       <h3>{t('privacy.push_h')}</h3>
       <p>{t('privacy.push_body')}</p>
 
+      <h3>{t('privacy.jobs_h')}</h3>
+      <p>{t('privacy.jobs_body')}</p>
+
       <h3>{t('privacy.rights_h')}</h3>
       <p>{t('privacy.rights_body')}</p>
       <p>
