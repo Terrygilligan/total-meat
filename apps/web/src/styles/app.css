@@ -7,8 +7,8 @@
   --surface-paper: #f8f1e2;
   --surface-paper-ink: #241c15;
   --ink: #1c1917;
-  --ink-muted: #6f675d;
-  --ink-faint: #757064;
+  --ink-muted: #645d50;
+  --ink-faint: #6c6658;
   --accent-primary: #a32433;
   --accent-primary-hover: #8a1e2b;
   --accent-primary-ink: #ffffff;
@@ -234,12 +234,12 @@ label { display: block; font-size: 0.85rem; color: var(--ink-muted); margin-bott
   color: var(--ink);
 }
 .product-price .unit {
-  font-weight: 500;
-  font-size: 0.78rem;
+  font-weight: 600;
+  font-size: 0.82rem;
   color: var(--ink-muted);
   margin-left: 0.25rem;
 }
-.meta { color: var(--ink-muted); font-size: 0.8rem; }
+.meta { color: var(--ink-muted); font-size: 0.82rem; font-weight: 500; }
 
 /* Stamp badges */
 .stamp {

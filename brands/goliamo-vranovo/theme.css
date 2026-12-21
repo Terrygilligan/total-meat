@@ -13,8 +13,8 @@
   --surface-paper-ink: #241c15;
 
   --ink: #1e1e1e;
-  --ink-muted: #666666;
-  --ink-faint: #6b6b6b;
+  --ink-muted: #555555;
+  --ink-faint: #5f5f5f;
 
   --accent-primary: #be180b;
   --accent-primary-hover: #9a1004;
@@ -126,6 +126,6 @@
 /* Dark footer — mirrors their site's dark band */
 .footer {
   background: #0a0a0a;
-  color: #b9b1a2;
+  color: #e2dac8;
   border-top: 0;
 }
