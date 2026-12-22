@@ -109,6 +109,42 @@ Artifacts live in `presets/<slug>/` (`mockup.html` + `mockup.png` — see
 trades-service, retail-bee, collectibles (Stitch project
 `15946607357404941192`).
 
+### Signup UX — the cafeteria wall, plus a live-generation path
+
+The gallery (`presets/` rendered as cards) IS the signup template picker —
+"this style", never "this exact page". Pick → signup form (business name +
+contact, which populate `brand.json` + `settings/shop.legal` directly) →
+options (mode, locale, slug) → provisioned silo → client lands in their own
+`/admin` (the shop admin IS the client panel; the ops dashboard only adds
+billing/status).
+
+**Live-generation path** (the differentiator, alongside presets): "describe
+your business → we design your site's look." Stitch generation (~4 min,
+measured) is *shorter* than silo provisioning (~10-15 min) — run both in
+parallel so the custom theme costs zero extra wall-clock:
+
+```
+describe business → stitch create message ─┐ parallel
+signup form + options                      ├ ~15 min total
+silo provisioning (project→deploy→seed) ───┘
+→ approve step: mockup preview → ship / regenerate / pick preset
+```
+
+Enablers + edges:
+
+- **Auto-distiller** (~a day): project API returns `designTheme` —
+  `namedColors{primary,surface,on_surface,…}` + named fonts → mechanical
+  map to `theme.css` tokens + `brand.json fonts`. No eyeballing needed.
+- **Approve step is mandatory** — unreviewed generative output never ships
+  to a live brand; "regenerate" is one more message.
+- **Retry + fallback**: 503s observed on parallel calls → backoff retry,
+  else "pick a preset instead" — Stitch must never block provisioning.
+- **Look only, not content**: seed catalog still comes from the preset —
+  Stitch can't write their menu.
+- **Premium tier, not dependency**: presets always work without Stitch; the
+  marketplace pitch "describe your shop, designed site in 15 min" is the
+  upsell.
+
 ## Data export — a dashboard button, not a feature request
 
 - **Client's own export** (whole silo: catalog, orders, customers): control-plane
