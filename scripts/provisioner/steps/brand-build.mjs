@@ -1,0 +1,115 @@
+// Brand scaffold (template clone + preset overlay + generated firebase.ts),
+// vite build, and the silo deploy via a generated per-client firebase.json.
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+
+const FIREBASE_TS = (cfg) => `/**
+ * Firebase web SDK config — provisioned ${new Date().toISOString().slice(0, 10)}.
+ * Public by design, not a secret.
+ */
+export const firebaseConfig = {
+  projectId: '${cfg.projectId}',
+  appId: '${cfg.appId || ''}',
+  storageBucket: '${cfg.storageBucket || cfg.projectId + '.firebasestorage.app'}',
+  apiKey: '${cfg.apiKey}',
+  authDomain: '${cfg.authDomain || cfg.projectId + '.firebaseapp.com'}',
+  messagingSenderId: '${cfg.messagingSenderId || ''}',
+  vapidKey: '${cfg.vapidKey || ''}',
+};
+`;
+
+export async function scaffoldBrand(ctx) {
+  const { slug, preset = {} } = ctx;
+  const dest = join(root, 'brands', slug);
+  if (!existsSync(dest)) {
+    cpSync(join(root, 'brands', '_template'), dest, { recursive: true });
+    ctx.log(`brands/${slug} scaffolded`);
+  }
+  // brand.json: template defaults overlaid with the preset spec
+  const bjPath = join(dest, 'brand.json');
+  const base = JSON.parse(readFileSync(join(root, 'brands', '_template', 'brand.json'), 'utf8'));
+  const bj = {
+    ...base,
+    ...preset.brandJson,
+    brandId: slug,
+    features: { ...base.features, ...(preset.brandJson?.features || {}) },
+    firebaseProjectId: ctx.projectId,
+  };
+  writeFileSync(bjPath, JSON.stringify(bj, null, 2) + '\n');
+  // firebase.ts from the silo's web config
+  writeFileSync(join(dest, 'firebase.ts'), FIREBASE_TS(ctx.webConfig));
+  // preset theme + i18n overlays when present
+  const presetDir = join(root, 'presets', ctx.presetId || '');
+  if (ctx.presetId && existsSync(join(presetDir, 'theme-draft.css'))) {
+    cpSync(join(presetDir, 'theme-draft.css'), join(dest, 'theme.css'));
+    ctx.log('preset theme applied');
+  }
+  if (ctx.presetId && existsSync(join(presetDir, 'i18n'))) {
+    cpSync(join(presetDir, 'i18n'), join(dest, 'i18n'), { recursive: true });
+  }
+  ctx.brandDir = dest;
+}
+
+export async function buildWeb(ctx) {
+  const { slug } = ctx;
+  const r = spawnSync(process.execPath, [join(root, 'scripts', 'build-brand.mjs'), slug], {
+    cwd: root,
+    stdio: 'inherit',
+  });
+  if (r.status !== 0) throw new Error(`build-brand ${slug} failed (${r.status})`);
+  ctx.distDir = join(root, 'apps', 'web', slug === 'total-meat' ? 'dist' : `dist-${slug}`);
+  ctx.log(`built ${ctx.distDir}`);
+}
+
+// Per-silo firebase.json in a deploy workspace — never touches the repo's.
+export async function writeDeployConfig(ctx) {
+  const { slug, projectId, siteId, distDir } = ctx;
+  const ws = join(root, '.deploy-workspace', slug);
+  mkdirSync(ws, { recursive: true });
+  const conf = {
+    firestore: {
+      rules: join(root, 'firestore.rules'),
+      indexes: join(root, 'firestore.indexes.json'),
+    },
+    storage: { rules: join(root, 'storage.rules') },
+    functions: [
+      {
+        source: join(root, 'functions'),
+        codebase: 'default',
+        ignore: ['node_modules', '*.log'],
+        predeploy: ['npm --prefix "$RESOURCE_DIR" run build'],
+      },
+    ],
+    hosting: [
+      {
+        site: siteId,
+        public: distDir,
+        ignore: ['firebase.json', '**/.*', '**/node_modules/**'],
+        rewrites: [{ source: '**', destination: '/index.html' }],
+        headers: JSON.parse(readFileSync(join(root, 'firebase.json'), 'utf8')).hosting.find((h) => h.target === 'app').headers,
+      },
+    ],
+  };
+  writeFileSync(join(ws, 'firebase.json'), JSON.stringify(conf, null, 2));
+  writeFileSync(join(ws, '.firebaserc'), JSON.stringify({ projects: { default: projectId } }));
+  ctx.deployDir = ws;
+  ctx.log(`deploy config → ${ws}`);
+}
+
+export async function deploySilo(ctx) {
+  const { projectId, deployDir } = ctx;
+  const fb = join(root, 'node_modules', 'firebase-tools', 'lib', 'bin', 'firebase.js');
+  const local = 'C:\\\\Users\\\\terry\\\\AppData\\\\Roaming\\\\npm\\\\node_modules\\\\firebase-tools\\\\lib\\\\bin\\\\firebase.js';
+  const bin = existsSync(local) ? local : fb;
+  const r = spawnSync(process.execPath, [bin, 'deploy', '--project', projectId, '--non-interactive'], {
+    cwd: deployDir,
+    stdio: 'inherit',
+    env: { ...process.env },
+  });
+  if (r.status !== 0) throw new Error(`firebase deploy ${projectId} failed (${r.status})`);
+  ctx.log(`deployed to ${projectId}`);
+}
