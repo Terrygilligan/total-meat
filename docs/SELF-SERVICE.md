@@ -20,6 +20,55 @@ signup → pick template → name it
 `backup-firestore.mjs` dumps the DB to JSON → project deleted → the JSON *is*
 the stored shop. Re-onboard = new silo + restore.
 
+The honest product framing: **"a business site the owner edits themselves."**
+The catalog + admin editor is ~70% of the app — ordering is one mode of it,
+not the product itself. That framing is what makes the template axis below
+possible.
+
+## Templates — the signup picker
+
+The brand system IS the template system: a template = a `brands/` folder
+(theme + flags + i18n + seed catalog). Per-template effort is content work,
+not code. The picker is **two axes**:
+
+**Axis 1 — mode** (what the site does):
+
+| Mode | Machinery | Notes |
+|---|---|---|
+| `shop` | Full ordering pipeline | default — `features.ordering: true` |
+| `catalog` | Catalog + admin editor only | `features.ordering: false` — hides cart/checkout/orders/slots/zones/promos from nav + routes; owner edits the list themselves (the real value vs a static PDF) |
+| `brochure` | Fixed sections only (hero/about/services/gallery/contact) | later — needs a small `sections[]` machinery reusing LocalizedText + admin-editor patterns. **Out of scope:** freeform page-builder — that's Wix's product, and forks the codebase |
+
+**Axis 2 — vertical preset** (flags + theme + seed + i18n only):
+
+| Preset | Flags | Seed |
+|---|---|---|
+| Weighed goods (meat/fish/cheese/produce) | `variableWeight: true`, `perishableGoods: true` | starter catalog + zones + slots |
+| Fixed-price retail (shoes/hives/buckets) | `variableWeight: false`, `perishableGoods: false`, variants | variant'd products, withdrawal terms on |
+| Collectibles (stamps/coins) | retail + `stockQty: 1` culture | grade/condition as variant names |
+| Restaurant / café / takeaway | `ordering: false` (menu-only) or `ordering: true` + `variableWeight: false` (takeaway) | menu categories as categories, `allergens[]` chips |
+| Services (plumber/salon) | `ordering: false` + jobs page as quote-request intake | bookings instead of delivery |
+
+**Restaurant wedge:** EU FIC 1169/2011 requires allergen disclosure on menus —
+an `allergens[]` field on products (enum → localized chips, same machinery as
+`bestFor`) turns the menu template into a *legally compliant* menu, which most
+BG restaurants don't have today.
+
+New flag needed: `features.ordering` (default `true`) — catalog-only mode is
+one flag + nav/route gating + the allergen field; ~a day of work, same
+additive pattern as everything else.
+
+## Data export — a dashboard button, not a feature request
+
+- **Client's own export** (whole silo: catalog, orders, customers): control-plane
+  callable runs the `backup-firestore` dump against the client project →
+  download. Also the `archived` lifecycle artifact. Doubles as the anti-lock-in
+  sales line: *your data leaves whenever you want.*
+- **Spreadsheet export** (orders/customers as CSV for accountants): small
+  formatter on the same dump — listed as an addon.
+- **End-customer GDPR export/erasure**: already built (`deleteAccount`) for
+  the client's users.
+
 ## Architecture — control plane, new Firebase project
 
 A dedicated project (suggest `platform-ops`) owns the machinery — marketing
@@ -47,6 +96,7 @@ site, signup, dashboard, registry, provisioner. Never inside a client silo.
 | Trial expiry sweep (warn → suspend → export → delete) | Automatable — scheduled function on the control plane |
 | Payments (setup + annual) | Automatable — Stripe/myPOS checkout (prototype had the mock) |
 | Trial sender email | Automatable — shared platform sender domain via Brevo |
+| Client data export | Automatable — `backup-firestore` dump → download (the `archived` artifact); CSV formatter = addon |
 | Custom domain | **Guided at conversion, not trial** — registration is manual (client's name), Cloudflare DNS records are API-automatable once the zone exists |
 | Project ownership transfer | Semi-manual — add client IAM owner + billing transfer, or export-and-hand-over |
 
@@ -88,7 +138,10 @@ client-demand-driven.
 3. **Trial lifecycle** — registry states, sweeper, notification mails.
 4. **Billing** — Stripe checkout for setup + annual.
 5. **Conversion flows** — domain wizard, ownership transfer, data export.
+6. **`features.ordering` flag + `allergens[]`** — unlocks the catalog mode and
+   the restaurant preset (small, additive — same pattern as Phases 1–3).
 
-Open questions: template list (weighed-goods + fixed-price to start), trial
-length (14 days?), quota headroom to request, whether the control plane itself
-lives in the same repo (likely yes — `apps/ops/` sibling to `apps/web/`).
+Open questions: which templates launch (weighed-goods + fixed-price first —
+the two flag combos that already exist), trial length (14 days?), quota
+headroom to request, whether the control plane itself lives in the same repo
+(likely yes — `apps/ops/` sibling to `apps/web/`).
