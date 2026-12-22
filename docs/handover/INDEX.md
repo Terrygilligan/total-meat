@@ -15,6 +15,8 @@ Reading order for any new agent or reviewer:
    annual care), silo topology, vertical flags/variants roadmap. **Phases 1–3
    shipped 2026-12-22** (product variants, `variableWeight` + `perishableGoods`
    flags, `/terms` + `settings.legal`, DPA template); Phases 4–5 pending.
+9. `docs/SELF-SERVICE.md` — self-service trial spec (control plane, NOT built):
+   signup → auto-provisioned silo → pay-or-expire; absorbs Phase 4 fleet tooling.
 
 Supporting docs:
 

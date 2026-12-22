@@ -140,14 +140,14 @@ Meat-only machinery to switch off: `avgPackKg`/`stepKg`/`minOrderKg`,
 - Onboarding notes: order emails are **not** НАП fiscal receipts (client fiscalizes);
   EU ODR platform retired 2025-07 — no ODR link required.
 
-### Phase 4 — Fleet ops tooling (build when client #2 is real)
+### Phase 4 — Fleet ops tooling (absorbed by self-service — see `SELF-SERVICE.md`)
 
-- `scripts/deploy-all.mjs` — build once, deploy functions/hosting to every
-  `brands/*/firebaseProjectId`.
-- `scripts/fleet-check.mjs` — cost-check + invoker-IAM audit across all projects.
-- `platformVersion` stamped into `settings/shop` at deploy — fleet-check reports skew.
-- `scripts/import-catalog.mjs` — CSV → `seed.catalog.json`; client content (photos,
-  descriptions) is the real onboarding bottleneck, not code.
+Originally specced as manual operator scripts (`deploy-all.mjs`, `fleet-check.mjs`,
+`platformVersion` stamp, `import-catalog.mjs`). With the self-service model
+(2026-12-22), these re-home as control-plane features over a `clients` registry —
+the provisioner IS the fleet tooling. If a high-touch client lands before the
+control plane exists, build the provisioning script first and grow it into the
+provisioner rather than writing throwaway scripts.
 
 ### Phase 5 — Enforced stock (deferred, optional)
 
