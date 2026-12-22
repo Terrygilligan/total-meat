@@ -1,0 +1,83 @@
+name: stitch-preset
+
+# Manual preset generation: prompt → Stitch screen → presets/<slug>/ → PR.
+# Deliberately workflow_dispatch, not schedule: output is generative, so
+# re-running replaces a curated mockup with a new (not better) roll.
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: 'Folder name under presets/ (e.g. florist)'
+        required: true
+      title:
+        description: 'Human title for the PR (e.g. "Флора — florist shop")'
+        required: true
+      prompt:
+        description: 'Stitch prompt (describe hero, sections, palette, language)'
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Generate screen via Stitch
+        id: gen
+        env:
+          STITCH_API_KEY: ${{ secrets.STITCH_API_KEY }}
+          STITCH_PROJECT: '15946607357404941192'
+          PROMPT: ${{ github.event.inputs.prompt }}
+        run: |
+          mkdir -p "presets/${{ github.event.inputs.slug }}"
+          RESP=$(npx --yes @google/stitch create message \
+            --project "$STITCH_PROJECT" --wait --wait-timeout 280 \
+            --content "$PROMPT" --json)
+          echo "$RESP" | tail -c 400
+          SCREEN=$(echo "$RESP" | jq -r '.data.screens[0].id')
+          test -n "$SCREEN" && test "$SCREEN" != "null"
+          echo "screen=$SCREEN" >> "$GITHUB_OUTPUT"
+
+      - name: Download HTML + screenshot
+        env:
+          STITCH_API_KEY: ${{ secrets.STITCH_API_KEY }}
+          STITCH_PROJECT: '15946607357404941192'
+          SCREEN: ${{ steps.gen.outputs.screen }}
+        run: |
+          npx --yes @google/stitch download screen "$SCREEN" \
+            --project "$STITCH_PROJECT" --json
+          mv node_*.html "presets/${{ github.event.inputs.slug }}/mockup.html"
+          google-chrome --headless --disable-gpu \
+            --screenshot="presets/${{ github.event.inputs.slug }}/mockup.png" \
+            --window-size=1400,2400 --virtual-time-budget=15000 \
+            "file://$PWD/presets/${{ github.event.inputs.slug }}/mockup.html"
+
+      - name: Open PR with the preset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STITCH_PROJECT: '15946607357404941192'
+          SCREEN: ${{ steps.gen.outputs.screen }}
+        run: |
+          BRANCH="preset/${{ github.event.inputs.slug }}-$(date +%s)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add "presets/${{ github.event.inputs.slug }}/"
+          git commit -m "preset(${{ github.event.inputs.slug }}): Stitch mockup — ${{ github.event.inputs.title }}"
+          git push origin "$BRANCH"
+          gh pr create --title "preset: ${{ github.event.inputs.title }}" \
+            --body "Stitch-generated mockup for \`presets/${{ github.event.inputs.slug }}/\` (screen \`$SCREEN\` in project \`$STITCH_PROJECT\`).
+
+Review the mockup, then either merge or iterate in Stitch and regenerate.
+
+- [ ] Palette/type worth distilling to \`theme-draft.css\`?
+- [ ] Keep, iterate, or reject?"
