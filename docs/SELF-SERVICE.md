@@ -79,7 +79,8 @@ site, signup, dashboard, registry, provisioner. Never inside a client silo.
   idle — rejected). Its plans+addons pricing structure is reusable.
 - **Registry**: `clients/{id}` — projectId, slug, status
   (`provisioning|trial|active|suspended|archived|deleted`), template,
-  platformVersion, domain, billing refs, trialEndsAt.
+  platformVersion, domain, billing refs, trialEndsAt, plus the provisioning
+  checkpoint fields below.
 - **Provisioner**: control-plane callables + runner that drive the GCP/Firebase
   APIs (same REST path used to provision total-meat by hand):
   GCP project create → `projects.addFirebase` → Firestore `europe-west3`
@@ -87,6 +88,14 @@ site, signup, dashboard, registry, provisioner. Never inside a client silo.
   hosting site → functions+hosting deploy → seed template catalog +
   `settings/shop` (incl. the `variableWeight` twin) → owner staff account →
   `authorizedDomains` → IAM `allUsers` fix → `functions:artifacts:setpolicy`.
+
+**Provisioning is a checkpointed state machine, not a script.** Each step
+writes `provisioningStep` + clears `lastError` in `clients/{id}` under a lease
+(`leaseExpiresAt`); a retry resumes at the last successful step. GCP/IAM
+propagation races are guaranteed over a ~10 min run — steps poll-until-ready
+rather than assume (Firestore ready before deploy, service active before IAM
+patch, hosting site visible before release). Without this, retrying a failed
+provision produces half-baked silos.
 
 ## Automatable vs guided
 
@@ -103,23 +112,38 @@ site, signup, dashboard, registry, provisioner. Never inside a client silo.
 ## Constraints (the hard truths)
 
 1. **Trial silos are ours, not theirs.** Self-service means projects live under
-   our GCP account + our Blaze billing. The "client owns the project" promise
-   activates at conversion. Contract copy: *we host it during trial, you own it
-   once you pay.*
+   our GCP account + our Blaze billing. At conversion the honest default is
+   **"your data + IAM access, our infra bill"** — the care fee includes running
+   on our card under fair-use, client gets owner IAM + guaranteed export.
+   Billing-link transfer to the client's own card is a guided option only if
+   they insist; export + clean handover is always the fallback (cross-org
+   billing transfers are notorious for IAM snags — don't promise it untested).
 2. **Project quota + 30-day soft-delete.** Accounts start ~5–30 projects;
    trials churn them and dead projects count against quota for 30 days. File
    quota increases *before* launch; the sweeper must actually delete.
-3. **Billing risk.** Every trial silo sits on our Blaze card. Guards: low
-   `maxInstances` + strict quotas on trial projects (the "fair use" enforcement
-   mechanism), per-project budget alerts via the billing API.
+3. **Billing risk — bounded by a real circuit breaker, not just alerts.**
+   Budget alerts are notifications; the breaker is a billing-budget → Pub/Sub →
+   control-plane hook calling `projects.disableBillingInfo` on the offending
+   silo (Blaze dies instantly; hosting keeps serving). Plus: low
+   `maxInstances` on trial projects (the fair-use mechanism), and a
+   registry-enforced **cap on concurrent live trials** sized to quota headroom
+   — no cap, no launch. Shared-pool multi-tenant trials were considered and
+   rejected: they need true brand-scoping in the platform (the exact debt GV
+   carries) and demo something that isn't the delivered product.
 4. **Deploy is async.** ~31 functions ≈ 5–10 min per silo — the UX is a
    progress page + "your shop is ready" email, not instant.
 
 ## Trial lifecycle
 
 `provisioning → trial → active` — or `trial → suspended` (hosting off at T-0)
-→ `archived` (JSON export kept, project deleted at T+7) → `deleted` (gone at
-T+37). Sweeper runs on the control plane — warn at T-3 by email.
+→ `archived` (project deleted at T+7) → `deleted` (gone at T+37).
+
+Ordering matters: **the export runs before suspension** (T-1, alongside the
+final warning email carrying a download link) and writes to **control-plane
+storage**, never a bucket in the dying silo — the control-plane service
+account already holds cross-project rights from provisioning. Retention-lock
+the archive bucket or version it (optional hardening; the export must outlive
+the project either way). Sweeper: warn at T-3 and T-1, export+suspend at T-0.
 
 ## What Phase 4 became
 
@@ -131,17 +155,26 @@ client-demand-driven.
 
 ## Build order
 
-1. **Provisioner core** — per-client `firebase.json` generation, brand
-   scaffold-from-template, project/resource provisioning, deploy runner,
-   IAM/AR hygiene, seeds. (Delivers Phase 4's value inside the real shape.)
-2. **Control-plane frontend** — marketing + signup + dashboard.
-3. **Trial lifecycle** — registry states, sweeper, notification mails.
-4. **Billing** — Stripe checkout for setup + annual.
-5. **Conversion flows** — domain wizard, ownership transfer, data export.
-6. **`features.ordering` flag + `allergens[]`** — unlocks the catalog mode and
-   the restaurant preset (small, additive — same pattern as Phases 1–3).
+0. **Prerequisites (before anything customer-facing):** file the GCP project-
+   quota increase; prove billing-account linking + `disableBillingInfo` in a
+   throwaway staging silo; verify the budget→Pub/Sub→breaker chain end-to-end.
+1. **`features.ordering` + `allergens[]`** — small additive platform work
+   (same pattern as Phases 1–3); unlocks catalog mode + the restaurant wedge
+   and de-risks the "not just a shop" pitch. Parallel-safe with 2.
+2. **Provisioner core** — per-client `firebase.json` generation, brand
+   scaffold-from-template, checkpointed state machine, project/resource
+   provisioning, deploy runner, IAM/AR hygiene, seeds. (Delivers Phase 4's
+   value inside the real shape.)
+3. **Control-plane frontend** (`apps/ops/` sibling to `apps/web/` — shares
+   `packages/shared` types, `LocalizedText`, presets; deploy IAM/triggers stay
+   strictly separate) — marketing + signup + dashboard.
+4. **Trial lifecycle** — registry states, sweeper, notification mails, export
+   pipeline to control-plane storage.
+5. **Billing** — Stripe checkout for setup + annual.
+6. **Conversion flows** — domain wizard, IAM handover (billing transfer only
+   after it's proven), data export.
 
-Open questions: which templates launch (weighed-goods + fixed-price first —
-the two flag combos that already exist), trial length (14 days?), quota
-headroom to request, whether the control plane itself lives in the same repo
-(likely yes — `apps/ops/` sibling to `apps/web/`).
+**Decided:** 14-day trial; launch templates = weighed-goods + fixed-price
+(the flag combos that already exist), restaurant next via `allergens[]`;
+brochure skipped until a prospect asks; repo layout = `apps/ops/` sibling;
+ownership = export+handover default, billing transfer optional-guided.
