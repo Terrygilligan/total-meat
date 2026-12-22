@@ -259,6 +259,18 @@ client-demand-driven.
 
 ## Build order
 
+**v0 target — working self-service in ~2 weeks** (decided 2026-12-22): a real
+visitor lands → preset or describe-business → signup → live custom-styled
+silo on a 14-day trial in ~15 min. Deliberately excluded from v0: Stripe
+(free-beta/manual invoicing), custom domains (`<slug>.web.app` only), the
+billing-breaker chain (v0 substitutes low `maxInstances` + concurrent-trial
+cap ~5 + manual cost-watch — it's a scale safeguard, not a launch gate),
+ownership transfer. **Critical external dependency: file the GCP
+project-quota increase immediately** — days-to-weeks of Google latency,
+needed before marketing widely, not before the flow works. Week 1 =
+provisioner core (end-to-end throwaway silo proof) + auto-distiller; week 2
+= ops frontend + parallel Stitch path + first real signup.
+
 0. **Prerequisites (before anything customer-facing):** file the GCP project-
    quota increase; prove billing-account linking + `disableBillingInfo` +
    relink (`updateBillingInfo`) in a throwaway staging silo, with the exact IAM
