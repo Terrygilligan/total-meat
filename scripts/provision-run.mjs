@@ -58,7 +58,7 @@ function decodeFields(fields) {
   for (const [k, v] of Object.entries(fields || {})) {
     out[k] = v.stringValue ?? v.booleanValue ?? (v.integerValue ? Number(v.integerValue) : undefined) ??
       (v.mapValue ? decodeFields(v.mapValue.fields) : undefined) ??
-      (v.arrayValue ? (v.arrayValue.values || []).map((x) => x.stringValue ?? x.mapValue && decodeFields(x.mapValue.fields)) : undefined);
+      (v.arrayValue ? (v.arrayValue.values || []).map((x) => x.stringValue ?? (x.mapValue ? decodeFields(x.mapValue.fields) : undefined)) : undefined);
   }
   return out;
 }

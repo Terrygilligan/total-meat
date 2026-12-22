@@ -4,6 +4,7 @@
 import { createProject, addFirebase, createFirestore, linkBilling, enableApis, enableCoreApis, createAppEngine } from './steps/gcp-core.mjs';
 import { writeSecrets } from './steps/secrets.mjs';
 import { createHostingSite, createWebApp, configureAuth } from './steps/firebase-app.mjs';
+import { createStorage } from './steps/storage.mjs';
 import { scaffoldBrand, buildWeb, writeDeployConfig, deploySilo } from './steps/brand-build.mjs';
 import { seedBrand, fixIam, capInstances, setArPolicy, verifyLive } from './steps/post-deploy.mjs';
 
@@ -19,6 +20,7 @@ export const STEPS = {
   createHostingSite,
   createWebApp,      // web config → brand firebase.ts
   configureAuth,
+  createStorage,     // default bucket — the console "Get Started" click
   scaffoldBrand,
   buildWeb,
   writeDeployConfig,

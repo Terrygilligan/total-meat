@@ -65,10 +65,13 @@ export async function buildWeb(ctx) {
   ctx.log(`built ${ctx.distDir}`);
 }
 
-// Per-silo firebase.json in a deploy workspace — never touches the repo's.
+// Per-silo firebase.json in a deploy workspace OUTSIDE the repo — an
+// in-repo workspace lets firebase-tools walk upward and merge the repo's
+// .firebaserc (its hosting targets poison the silo deploy).
+const WS_ROOT = join(root, '..', 'tm-deploy-workspace');
 export async function writeDeployConfig(ctx) {
   const { slug, projectId, siteId, distDir } = ctx;
-  const ws = join(root, '.deploy-workspace', slug);
+  const ws = join(WS_ROOT, slug);
   mkdirSync(ws, { recursive: true });
   const conf = {
     firestore: {
@@ -95,7 +98,7 @@ export async function writeDeployConfig(ctx) {
     ],
   };
   writeFileSync(join(ws, 'firebase.json'), JSON.stringify(conf, null, 2));
-  writeFileSync(join(ws, '.firebaserc'), JSON.stringify({ projects: { default: projectId } }));
+  writeFileSync(join(ws, '.firebaserc'), JSON.stringify({ projects: { default: projectId }, targets: {} }));
   ctx.deployDir = ws;
   ctx.log(`deploy config → ${ws}`);
 }
@@ -105,11 +108,24 @@ export async function deploySilo(ctx) {
   const fb = join(root, 'node_modules', 'firebase-tools', 'lib', 'bin', 'firebase.js');
   const local = 'C:\\\\Users\\\\terry\\\\AppData\\\\Roaming\\\\npm\\\\node_modules\\\\firebase-tools\\\\lib\\\\bin\\\\firebase.js';
   const bin = existsSync(local) ? local : fb;
-  const r = spawnSync(process.execPath, [bin, 'deploy', '--project', projectId, '--non-interactive'], {
-    cwd: deployDir,
-    stdio: 'inherit',
-    env: { ...process.env },
-  });
-  if (r.status !== 0) throw new Error(`firebase deploy ${projectId} failed (${r.status})`);
-  ctx.log(`deployed to ${projectId}`);
+  // Fresh projects fail the first functions deploy: the Eventarc Service Agent
+  // needs minutes to gain its role (trigger functions like sendMail/
+  // onOrderWritten 400) and the AR cleanup policy is unset (needs --force).
+  // Retrying is safe — deployed functions skip, failed ones get created.
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const r = spawnSync(
+      process.execPath,
+      [bin, 'deploy', '--project', projectId, '--non-interactive', '--force'],
+      { cwd: deployDir, stdio: 'inherit', env: { ...process.env } },
+    );
+    if (r.status === 0) {
+      ctx.log(`deployed to ${projectId}`);
+      return;
+    }
+    if (attempt < 3) {
+      ctx.log(`deploy attempt ${attempt} failed — waiting for Eventarc/AR propagation`);
+      await new Promise((r) => setTimeout(r, 90_000));
+    }
+  }
+  throw new Error(`firebase deploy ${projectId} failed after 3 attempts`);
 }
