@@ -69,6 +69,13 @@ an `allergens[]` field on products (enum → localized chips, same machinery as
 `bestFor`) turns the menu template into a *legally compliant* menu, which most
 BG restaurants don't have today.
 
+**Seasonal menus** = seasonal categories: `Category.active` already exists in
+the schema but is latent — the storefront never queries categories and the
+admin can't toggle it. A small patch (honor `active` when listing products +
+a toggle in ProductsAdmin) gives "Лятно меню / Зимно меню" as one switch;
+category filter pills on the catalog page (per the Stitch mockup) are the
+natural menu-mode companion. Date-windowed auto-flip stays deferred.
+
 `features.ordering` + `allergens[]` — **shipped 2026-12-22** (build step 1):
 catalog-only mode removes ordering routes/nav and rejects `placeOrder`
 server-side via the `orderingEnabled` settings twin; the 14-allergen enum
