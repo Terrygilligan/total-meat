@@ -18,7 +18,7 @@ import {
   round2,
 } from '../../../packages/shared/src/index.js';
 import type { Order, OrderItem, OrderStatus } from '../../../packages/shared/src/types/orders.js';
-import type { Product } from '../../../packages/shared/src/types/catalog.js';
+import type { Product, ProductVariant } from '../../../packages/shared/src/types/catalog.js';
 import type {
   DeliveryZone,
   DeliverySlot,
@@ -103,12 +103,25 @@ async function placeOrderCore(
     if (!product.available) {
       throw new HttpsError('failed-precondition', `Product unavailable: ${product.id}`);
     }
+    const itemIn = input.items[idx];
+    let variant: ProductVariant | undefined;
+    if (product.variants?.length) {
+      if (!itemIn.variantId) {
+        throw new HttpsError('failed-precondition', `Variant required: ${product.id}`);
+      }
+      variant = product.variants.find((v) => v.id === itemIn.variantId);
+      if (!variant || !variant.available) {
+        throw new HttpsError('failed-precondition', `Variant unavailable: ${product.id}`);
+      }
+    } else if (itemIn.variantId) {
+      throw new HttpsError('invalid-argument', `Product has no variants: ${product.id}`);
+    }
     const qty =
       product.unit === 'kg'
-        ? normalizeRequestedQty(product, input.items[idx].requestedQty)
-        : Math.max(1, Math.round(input.items[idx].requestedQty));
-    const line = estimateLine(product, qty);
-    const note = input.items[idx].note?.trim();
+        ? normalizeRequestedQty(product, itemIn.requestedQty)
+        : Math.max(1, Math.round(itemIn.requestedQty));
+    const line = estimateLine(product, qty, variant);
+    const note = itemIn.note?.trim();
     return note ? { ...line, note } : line;
   });
 
@@ -280,22 +293,35 @@ export const advanceStatus = onCall({ region: REGION }, async (request) => {
   const uid = await requireStaffPerm(request, 'orders.advance');
   const { orderId, to, note } = advanceStatusSchema.parse(request.data);
   const ref = db.doc(`orders/${orderId}`);
+  // Fixed-price shops skip the weighing stage entirely.
+  const settings = await loadSettings();
+  const variableWeight = settings?.variableWeight !== false;
 
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists) throw new HttpsError('not-found', 'Order not found.');
     const order = snap.data() as Order;
     await requireOrderStoreAccess(uid, order);
-    const allowed = ORDER_STATUS_FLOW[order.status] ?? [];
+    const flow = variableWeight
+      ? ORDER_STATUS_FLOW
+      : { ...ORDER_STATUS_FLOW, confirmed: ['packed', 'cancelled'] as OrderStatus[] };
+    const allowed = flow[order.status] ?? [];
     if (!allowed.includes(to as OrderStatus)) {
       throw new HttpsError('failed-precondition', `Cannot go ${order.status} → ${to}.`);
     }
+    let items: Order['items'] | undefined;
+    let totals = order.totals;
     if (to === 'delivered' && order.totals.totalActual == null) {
-      throw new HttpsError('failed-precondition', 'Weigh items before delivery.');
+      if (variableWeight) {
+        throw new HttpsError('failed-precondition', 'Weigh items before delivery.');
+      }
+      items = order.items.map((i) => weighLine(i, i.requestedQty));
+      totals = actualizeTotals(order.totals, items);
     }
     tx.update(ref, {
       status: to,
       updatedAt: nowIso(),
+      ...(items ? { items, totals } : {}),
       timeline: FieldValue.arrayUnion({
         status: to,
         at: nowIso(),
@@ -321,10 +347,12 @@ export const recordWeights = onCall({ region: REGION }, async (request) => {
     if (!['confirmed', 'weighing', 'packed'].includes(order.status)) {
       throw new HttpsError('failed-precondition', `Cannot weigh a ${order.status} order.`);
     }
-    const weightMap = new Map(weights.map((w) => [w.productId, w.actualQty]));
+    // Lines sharing a productId across variants are disambiguated by variantId.
+    const lineKey = (p: string, v?: string) => `${p}:${v ?? ''}`;
+    const weightMap = new Map(weights.map((w) => [lineKey(w.productId, w.variantId), w.actualQty]));
     const items = order.items.map((item) =>
-      weightMap.has(item.productId)
-        ? weighLine(item, weightMap.get(item.productId) as number)
+      weightMap.has(lineKey(item.productId, item.variantId))
+        ? weighLine(item, weightMap.get(lineKey(item.productId, item.variantId)) as number)
         : item,
     );
     tx.update(ref, {

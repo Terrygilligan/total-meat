@@ -103,6 +103,13 @@ const settings = {
   currency: 'EUR',
   showBgnDual: true,
   phoneVerificationRequired: true,
+  variableWeight: true,
+  legal: {
+    companyName: 'Тотал Мийт ЕООД',
+    eik: '200000000',
+    vatNo: 'BG200000000',
+    address: 'гр. Павликени, обл. Велико Търново',
+  },
   estimatedToleranceNote: 'Крайната сума се изчислява по реално претегленото количество.',
   updatedAt: now(),
 };

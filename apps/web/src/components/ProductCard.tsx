@@ -6,6 +6,15 @@ export default function ProductCard({ product }: { product: Product }) {
   const { t, i18n } = useTranslation();
   const name = product.name[i18n.language] ?? product.name.bg;
   const out = product.stockStatus === 'out' || !product.available;
+  const hasVariants = (product.variants?.length ?? 0) > 0;
+  const fromPrice = hasVariants
+    ? Math.min(
+        ...(product.variants ?? [])
+          .filter((v) => v.available)
+          .map((v) => v.pricePerUnit ?? product.pricePerUnit),
+        product.pricePerUnit,
+      )
+    : product.pricePerUnit;
 
   return (
     <Link to={`/product/${product.id}`} className="card product-card" style={{ textDecoration: 'none', color: 'inherit' }}>
@@ -17,10 +26,11 @@ export default function ProductCard({ product }: { product: Product }) {
       <div className="body">
         <span className="product-name">{name}</span>
         <span className="product-price">
-          {product.pricePerUnit.toFixed(2)}
+          {hasVariants && <span className="unit">{t('catalog.from')} </span>}
+          {fromPrice.toFixed(2)}
           <span className="unit">{t(product.unit === 'kg' ? 'catalog.per_kg' : 'catalog.per_piece')}</span>
         </span>
-        {product.unit === 'kg' && (
+        {product.unit === 'kg' && product.avgPackKg != null && (
           <span className="meta">{t('catalog.avg_pack', { kg: product.avgPackKg })}</span>
         )}
         {(out || product.stockStatus === 'low') && (

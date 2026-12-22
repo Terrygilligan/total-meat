@@ -20,7 +20,9 @@
     "phoneVerification": true,
     "guestCheckout": true,
     "adminSessionMinutes": 10,
-    "cutsDiagram": true
+    "cutsDiagram": true,
+    "variableWeight": true,
+    "perishableGoods": true
   },
   "pwa": {
     "themeColor": "#FFFFFF",

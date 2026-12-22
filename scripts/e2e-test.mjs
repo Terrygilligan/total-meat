@@ -532,6 +532,126 @@ try {
   await db.doc('jobApplications/expired-app').delete();
   await expiredMailRef.delete();
 
+  // 12. Variants + fixed-price (variableWeight:false) flow.
+  const variantProduct = await callable(
+    'upsertProduct',
+    {
+      categoryId: str(doc0.fields.categoryId),
+      name: { bg: 'Вариант Тест', en: 'Variant Test' },
+      pricePerUnit: 10,
+      unit: 'piece',
+      imageUrls: [],
+      available: true,
+      stockStatus: 'in_stock',
+      tags: [],
+      sortOrder: 99,
+      bestFor: [],
+      variants: [
+        { id: 'v-small', name: { bg: 'Малък', en: 'Small' }, pricePerUnit: 8, available: true },
+        { id: 'v-large', name: { bg: 'Голям', en: 'Large' }, pricePerUnit: 12, available: true },
+        { id: 'v-gone', name: { bg: 'Няма', en: 'Gone' }, available: false },
+      ],
+    },
+    idToken,
+  );
+  pass('upsert variant product', !!variantProduct.id);
+
+  const orderAddr = {
+    recipientName: 'Вариант Тестов',
+    phone: '+359888000555',
+    street: 'ул. Тест 2',
+    locality: 'Павликени',
+  };
+  const baseOrder = {
+    zoneId,
+    slotId: slot.id,
+    address: orderAddr,
+    customerName: 'Вариант Тестов',
+    phone: '+359888000555',
+  };
+
+  // variantId required for a variants'd product
+  try {
+    await callable('placeOrder', {
+      items: [{ productId: variantProduct.id, requestedQty: 2 }],
+      ...baseOrder,
+    });
+    pass('variant required', false);
+  } catch (e) {
+    pass('variant required', /variant/i.test(e.message), e.message.slice(0, 60));
+  }
+
+  // unavailable variant rejected
+  try {
+    await callable('placeOrder', {
+      items: [{ productId: variantProduct.id, variantId: 'v-gone', requestedQty: 2 }],
+      ...baseOrder,
+    });
+    pass('unavailable variant rejected', false);
+  } catch (e) {
+    pass('unavailable variant rejected', /variant/i.test(e.message), e.message.slice(0, 60));
+  }
+
+  // variantId on a variant-less product rejected
+  try {
+    await callable('placeOrder', {
+      items: [{ productId, variantId: 'v-small', requestedQty: 0.5 }],
+      ...baseOrder,
+    });
+    pass('variantId on variant-less product rejected', false);
+  } catch (e) {
+    pass('variantId on variant-less product rejected', /variant/i.test(e.message), e.message.slice(0, 60));
+  }
+
+  // good variant order — snapshot name + variant price on the line
+  const vOrd = await callable('placeOrder', {
+    items: [{ productId: variantProduct.id, variantId: 'v-large', requestedQty: 3 }],
+    ...baseOrder,
+  });
+  const vOrderDoc = (await db.doc(`orders/${vOrd.orderId}`).get()).data();
+  const vLine = vOrderDoc.items[0];
+  pass(
+    'variant line snapshot',
+    vLine.variantId === 'v-large' &&
+      vLine.variantName === 'Голям' &&
+      vLine.pricePerUnit === 12 &&
+      Math.abs(vLine.lineEstimate - 36) < 0.01,
+    `€${vLine.lineEstimate} @ ${vLine.variantName}`,
+  );
+
+  // variableWeight:false — confirmed→packed skips weighing; delivered auto-fills totals.
+  await callable('updateSettings', { variableWeight: false }, idToken);
+  try {
+    await callable('advanceStatus', { orderId: vOrd.orderId, to: 'confirmed' }, idToken);
+    try {
+      await callable('advanceStatus', { orderId: vOrd.orderId, to: 'weighing' }, idToken);
+      pass('weighing step denied when flag off', false);
+    } catch {
+      pass('weighing step denied when flag off', true);
+    }
+    await callable('advanceStatus', { orderId: vOrd.orderId, to: 'packed' }, idToken);
+    await callable('advanceStatus', { orderId: vOrd.orderId, to: 'out_for_delivery' }, idToken);
+    await callable('advanceStatus', { orderId: vOrd.orderId, to: 'delivered' }, idToken);
+    const fixedDoc = (await db.doc(`orders/${vOrd.orderId}`).get()).data();
+    pass(
+      'fixed-price delivered auto-fills totals',
+      fixedDoc.status === 'delivered' &&
+        Math.abs(fixedDoc.totals.totalActual - fixedDoc.totals.totalEstimate) < 0.01 &&
+        fixedDoc.items[0].actualQty === fixedDoc.items[0].requestedQty &&
+        Math.abs(fixedDoc.items[0].lineActual - fixedDoc.items[0].lineEstimate) < 0.01,
+      `total €${fixedDoc.totals.totalActual}`,
+    );
+    // delivered → returned (14-day withdrawal support)
+    await callable('advanceStatus', { orderId: vOrd.orderId, to: 'returned' }, idToken);
+    pass(
+      'delivered → returned',
+      (await db.doc(`orders/${vOrd.orderId}`).get()).data().status === 'returned',
+    );
+  } finally {
+    await callable('updateSettings', { variableWeight: true }, idToken);
+  }
+  await callable('deleteProduct', { id: variantProduct.id }, idToken);
+
   console.log('\nE2E complete.');
 } catch (e) {
   pass('FATAL', false, e.message);

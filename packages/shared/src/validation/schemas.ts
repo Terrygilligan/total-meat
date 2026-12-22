@@ -21,6 +21,8 @@ const placeOrderBase = z.object({
     .array(
       z.object({
         productId: z.string().min(1),
+        /** Required when the product defines variants. */
+        variantId: z.string().min(1).max(64).optional(),
         requestedQty: z.number().positive().max(500),
         /** Customer prep/cut instructions per line. */
         note: z.string().max(300).optional(),
@@ -64,6 +66,8 @@ export const recordWeightsSchema = z.object({
     .array(
       z.object({
         productId: z.string().min(1),
+        /** Disambiguates lines sharing a productId across variants. */
+        variantId: z.string().min(1).max(64).optional(),
         actualQty: z.number().positive().max(500),
       }),
     )
@@ -80,8 +84,20 @@ export const advanceStatusSchema = z.object({
     'delivered',
     'cancelled',
     'failed_delivery',
+    'returned',
   ]),
   note: z.string().max(300).optional(),
+});
+
+export const variantSchema = z.object({
+  id: z.string().min(1).max(64),
+  name: localized,
+  sku: z.string().max(60).optional(),
+  /** Overrides product pricePerUnit when set. */
+  pricePerUnit: z.number().positive().max(10000).optional(),
+  /** Absent = untracked. */
+  stockQty: z.number().int().min(0).max(100000).optional(),
+  available: z.boolean().default(true),
 });
 
 export const productSchema = z.object({
@@ -90,10 +106,12 @@ export const productSchema = z.object({
   description: localized.optional(),
   pricePerUnit: z.number().positive().max(10000),
   unit: z.enum(['kg', 'piece']),
-  avgPackKg: z.number().positive().max(500),
-  stepKg: z.number().positive().max(50),
-  minOrderKg: z.number().positive().max(500),
+  /** Weight fields are estimation-only — optional for fixed-price brands. */
+  avgPackKg: z.number().positive().max(500).optional(),
+  stepKg: z.number().positive().max(50).optional(),
+  minOrderKg: z.number().positive().max(500).optional(),
   maxOrderKg: z.number().positive().max(1000).optional(),
+  variants: z.array(variantSchema).max(100).optional(),
   imageUrls: z.array(z.string().url()).max(10).default([]),
   available: z.boolean(),
   stockStatus: z.enum(['in_stock', 'low', 'cut_to_order', 'out']),

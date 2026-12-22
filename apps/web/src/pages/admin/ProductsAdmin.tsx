@@ -3,9 +3,12 @@ import { collection, getDocs, orderBy, query } from 'firebase/firestore';
 import { useTranslation } from 'react-i18next';
 import { db } from '../../lib/firebase';
 import { api } from '../../lib/api';
-import type { Category, Product } from '@shared/index';
+import type { Category, Product, ProductVariant } from '@shared/index';
 import { BEST_FOR_TAGS } from '@shared/index';
 import { eur } from '../../lib/format';
+import brand from '@brand/brand.config';
+
+const variableWeight = brand.features.variableWeight !== false;
 
 type ProductForm = Omit<Product, 'id' | 'createdAt' | 'updatedAt'>;
 const EMPTY_PRODUCT: ProductForm = {
@@ -36,11 +39,23 @@ export default function ProductsAdmin() {
     if (!editing) return;
     setError('');
     try {
-      await api.upsertProduct({ ...EMPTY_PRODUCT, ...editing });
+      const payload = { ...EMPTY_PRODUCT, ...editing };
+      if (!variableWeight) {
+        delete payload.avgPackKg;
+        delete payload.stepKg;
+        delete payload.minOrderKg;
+      }
+      await api.upsertProduct(payload);
       setEditing(null);
       load();
     } catch (e) { setError((e as Error).message); }
   };
+
+  const setVariant = (i: number, patch: Partial<ProductVariant>) =>
+    setEditing((e) => e && {
+      ...e,
+      variants: (e.variants ?? []).map((v, j) => (j === i ? { ...v, ...patch } : v)),
+    });
 
   const addCategory = async () => {
     if (!newCat.trim()) return;
@@ -97,17 +112,52 @@ export default function ProductsAdmin() {
               </select></div>
           </div>
           <div className="row">
-            <div className="field"><label>{t('admin.avg_pack')}</label>
-              <input type="number" step="0.1" value={editing.avgPackKg ?? 0.5} onChange={(e) => setEditing({ ...editing, avgPackKg: +e.target.value })} /></div>
-            <div className="field"><label>{t('admin.step')}</label>
-              <input type="number" step="0.1" value={editing.stepKg ?? 0.5} onChange={(e) => setEditing({ ...editing, stepKg: +e.target.value })} /></div>
-            <div className="field"><label>{t('admin.min_order_kg')}</label>
-              <input type="number" step="0.1" value={editing.minOrderKg ?? 0.5} onChange={(e) => setEditing({ ...editing, minOrderKg: +e.target.value })} /></div>
+            {variableWeight && (
+              <>
+                <div className="field"><label>{t('admin.avg_pack')}</label>
+                  <input type="number" step="0.1" value={editing.avgPackKg ?? 0.5} onChange={(e) => setEditing({ ...editing, avgPackKg: +e.target.value })} /></div>
+                <div className="field"><label>{t('admin.step')}</label>
+                  <input type="number" step="0.1" value={editing.stepKg ?? 0.5} onChange={(e) => setEditing({ ...editing, stepKg: +e.target.value })} /></div>
+                <div className="field"><label>{t('admin.min_order_kg')}</label>
+                  <input type="number" step="0.1" value={editing.minOrderKg ?? 0.5} onChange={(e) => setEditing({ ...editing, minOrderKg: +e.target.value })} /></div>
+              </>
+            )}
             <div className="field"><label>{t('admin.slots')}</label>
               <select value={editing.stockStatus} onChange={(e) => setEditing({ ...editing, stockStatus: e.target.value as typeof EMPTY_PRODUCT.stockStatus })}>
                 <option value="in_stock">in_stock</option><option value="low">low</option>
                 <option value="cut_to_order">cut_to_order</option><option value="out">out</option>
               </select></div>
+          </div>
+          <div className="field">
+            <label>{t('admin.variants')}</label>
+            {(editing.variants ?? []).map((v, i) => (
+              <div className="row" key={v.id} style={{ alignItems: 'center' }}>
+                <input placeholder={t('admin.variant_name') + ' (bg)'} value={v.name.bg ?? ''}
+                  onChange={(e) => setVariant(i, { name: { ...v.name, bg: e.target.value } })} />
+                <input placeholder={t('admin.variant_name') + ' (en)'} value={v.name.en ?? ''}
+                  onChange={(e) => setVariant(i, { name: { ...v.name, en: e.target.value } })} />
+                <input type="number" step="0.01" placeholder={t('admin.variant_price')} style={{ maxWidth: 100 }}
+                  value={v.pricePerUnit ?? ''}
+                  onChange={(e) => setVariant(i, { pricePerUnit: e.target.value === '' ? undefined : +e.target.value })} />
+                <input type="number" step="1" placeholder={t('admin.variant_stock')} style={{ maxWidth: 80 }}
+                  value={v.stockQty ?? ''}
+                  onChange={(e) => setVariant(i, { stockQty: e.target.value === '' ? undefined : Math.max(0, Math.round(+e.target.value)) })} />
+                <label className="row" style={{ gap: '0.3rem' }}>
+                  <input type="checkbox" style={{ width: 'auto' }} checked={v.available}
+                    onChange={(e) => setVariant(i, { available: e.target.checked })} />
+                  {t('admin.available')}
+                </label>
+                <button type="button" className="btn-ghost"
+                  onClick={() => setEditing({ ...editing, variants: (editing.variants ?? []).filter((_, j) => j !== i) })}>✕</button>
+              </div>
+            ))}
+            <button type="button" className="btn-secondary" style={{ alignSelf: 'flex-start' }}
+              onClick={() => setEditing({
+                ...editing,
+                variants: [...(editing.variants ?? []), { id: crypto.randomUUID(), name: { bg: '', en: '' }, available: true }],
+              })}>
+              + {t('admin.add_variant')}
+            </button>
           </div>
           <div className="field"><label>{t('admin.image_url')}</label>
             <input value={editing.imageUrls?.[0] ?? ''} onChange={(e) => setEditing({ ...editing, imageUrls: e.target.value ? [e.target.value] : [] })} placeholder="https://firebasestorage..." /></div>

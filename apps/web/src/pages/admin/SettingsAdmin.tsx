@@ -81,6 +81,23 @@ export default function SettingsAdmin() {
             onChange={(e) => setSettings({ ...settings, phoneVerificationRequired: e.target.checked })} />
           {t('admin.require_phone')}
         </label>
+        <label className="row" style={{ gap: '0.4rem' }}>
+          <input type="checkbox" style={{ width: 'auto' }} checked={settings.variableWeight ?? true}
+            onChange={(e) => setSettings({ ...settings, variableWeight: e.target.checked })} />
+          {t('admin.variable_weight')}
+        </label>
+        <h4 style={{ margin: '0.5rem 0 0' }}>{t('admin.legal_h')}</h4>
+        {(['companyName', 'eik', 'vatNo', 'address'] as const).map((k) => (
+          <div className="field" key={k}>
+            <label>{t(`admin.legal_${k}`)}</label>
+            <input
+              value={settings.legal?.[k] ?? ''}
+              onChange={(e) =>
+                setSettings({ ...settings, legal: { ...settings.legal, [k]: e.target.value } })
+              }
+            />
+          </div>
+        ))}
         <button className="btn-primary" onClick={saveSettings}>{t('common.save')}</button>
         {saved === 'settings' && <div className="notice notice-ok">✓</div>}
       </div>

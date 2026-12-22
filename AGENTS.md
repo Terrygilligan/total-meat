@@ -176,7 +176,11 @@ Condensed list — full symptom→cause→workaround detail lives in
 - `brand.json` `features` flags drive behavior: `guestCheckout`, `phoneVerification`,
   `adminSessionMinutes` (admin idle-timeout), `showBgnDual`, `cutsDiagram`
   (pork-cuts hero vs `hero.image` photo hero on Home), `pickup` + `storeLocator`
-  (click & collect — both default off). Top-level `cfBeaconToken` injects a
+  (click & collect — both default off), `variableWeight` (default true — false
+  puts the brand on the fixed-price pipeline: WeighIn nav/weight fields hidden,
+  `weighing` status rejected, `delivered` auto-fills totals; needs the
+  `settings/shop.variableWeight` twin for `advanceStatus`), `perishableGoods`
+  (default true — false shows 14-day-withdrawal wording on `/terms` + checkout). Top-level `cfBeaconToken` injects a
   Cloudflare RUM beacon at build; top-level `fonts: [<url>]` injects font
   `<link>`s + preconnects (preferred over CSS `@import` — render-blocking), and
   `hero.image` gets a `<link rel="preload">` for LCP discovery.
@@ -221,6 +225,12 @@ vendor-react/router/i18n manualChunks, hero preload, brand `fonts` <link>s).
   `orders.*` / `jobs.*`-only (enforced in `requirePerm`). Pre-existing
   orders lack storeId (global-staff only). Runbook:
   `docs/FRANCHISE-ONBOARDING.md`.
+- White-label Phases 1–3 shipped 2026-12-22 (`docs/WHITELABEL.md`): flat
+  `products[].variants[]` + `variantId`/`variantName` order-line snapshot,
+  `variableWeight` + `perishableGoods` brand flags (both default true = unchanged
+  meat behavior), `/terms` page fed by `settings/shop.legal`, `returned` order
+  status, `docs/legal/dpa-template.md`. All additive — variant-less products
+  and meat flow untouched (e2e section 12 covers the new paths).
 - Known gaps: prod auth contains the `terrythemeat@duck.com` test account with a
   random password.
 - GDPR Art. 17 erasure landed 2026-12-21: `deleteAccount` callable

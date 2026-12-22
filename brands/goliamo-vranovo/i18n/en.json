@@ -26,7 +26,8 @@
     "out_of_stock": "Out of stock",
     "low_stock": "Low stock",
     "cut_to_order": "Cut to order",
-    "add": "Add"
+    "add": "Add",
+    "from": "from"
   },
   "product": {
     "weight_notice": "The final price is calculated on actual weight when packed.",
@@ -50,7 +51,9 @@
       "frying": "frying",
       "curing": "curing & smoking",
       "mince": "for mincing"
-    }
+    },
+    "choose_variant": "Choose an option",
+    "total": "Total"
   },
   "cuts": {
     "head": "Head",
@@ -70,7 +73,8 @@
     "est_subtotal": "Estimated subtotal",
     "checkout": "Checkout",
     "note": "You pay the actual weighed amount on delivery.",
-    "line_note_ph": "Prep note (e.g. chopped, whole)"
+    "line_note_ph": "Prep note (e.g. chopped, whole)",
+    "subtotal": "Subtotal"
   },
   "checkout": {
     "title": "Complete your order",
@@ -103,7 +107,8 @@
     "method_delivery": "Delivery",
     "method_pickup": "Click & collect",
     "pickup_point": "Pickup store",
-    "pickup_free": "No delivery fee"
+    "pickup_free": "No delivery fee",
+    "total": "Total"
   },
   "order": {
     "success_title": "Order received!",
@@ -118,14 +123,16 @@
       "out_for_delivery": "Out for delivery",
       "delivered": "Delivered",
       "cancelled": "Cancelled",
-      "failed_delivery": "Delivery failed"
+      "failed_delivery": "Delivery failed",
+      "returned": "Returned"
     },
     "est_total": "Estimated",
     "final_total": "Final total",
     "cancel": "Cancel order",
     "reorder": "Reorder",
     "method_pickup": "Store pickup",
-    "method_delivery": "Delivery"
+    "method_delivery": "Delivery",
+    "returned": "Mark returned"
   },
   "profile": {
     "title": "My profile",
@@ -291,7 +298,18 @@
     "jschedule_bg": "Schedule (bg)",
     "jschedule_en": "Schedule (en)",
     "jdescription_bg": "Description (bg)",
-    "jdescription_en": "Description (en)"
+    "jdescription_en": "Description (en)",
+    "variants": "Variants",
+    "add_variant": "Add variant",
+    "variant_name": "Variant name",
+    "variant_price": "Price €",
+    "variant_stock": "Qty",
+    "variable_weight": "Products are weighed at fulfilment (variable weight)",
+    "legal_h": "Trader details (shown on Terms)",
+    "legal_companyName": "Company name",
+    "legal_eik": "UIC (ЕИК)",
+    "legal_vatNo": "VAT No.",
+    "legal_address": "Address"
   },
   "common": {
     "save": "Save",
@@ -310,7 +328,8 @@
   "footer": {
     "privacy": "Privacy",
     "cookie_settings": "Cookie settings",
-    "jobs": "Jobs"
+    "jobs": "Jobs",
+    "terms": "Terms"
   },
   "consent": {
     "title": "Cookies",
@@ -363,5 +382,21 @@
     "error": "Sending failed — try again or call us directly.",
     "no_openings": "No open positions right now. Call us about future opportunities.",
     "call_direct": "No CV? Call us: {{phone}}"
+  },
+  "terms": {
+    "title": "Terms & Conditions",
+    "trader_h": "Trader",
+    "eik": "UIC",
+    "vat": "VAT No.",
+    "address": "Address",
+    "orders_h": "Orders & pricing",
+    "orders_body": "All prices are final and include VAT. Orders are paid cash on delivery or at store pickup. An order confirmation is a notification; the fiscal receipt is issued by the trader when goods are handed over.",
+    "delivery_h": "Delivery & pickup",
+    "delivery_body": "We deliver to selected areas within the shown time windows. Goods can also be collected from our stores where pickup is available.",
+    "withdrawal_h": "Right of withdrawal",
+    "withdrawal_perishable": "Under Art. 16(1)(c) of the Consumer Rights Directive, the right of withdrawal does not apply to perishable goods and goods with a short shelf life. If your order has not been processed yet, you can cancel it from your profile or by calling us.",
+    "withdrawal_standard": "You may withdraw from your purchase within 14 days of receipt without giving a reason — except personalised items or items returned in an unsuitable condition. Return shipping is at your expense. Contact us to arrange the return and refund.",
+    "complaints_h": "Complaints & returns",
+    "complaints_body": "For questions, complaints and returns: {{email}} · {{phone}}."
   }
 }

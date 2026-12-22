@@ -8,7 +8,8 @@ export type OrderStatus =
   | 'out_for_delivery'
   | 'delivered'
   | 'cancelled'
-  | 'failed_delivery';
+  | 'failed_delivery'
+  | 'returned';
 
 /** Forward-only progression; cancelled/failed are terminal branches. */
 export const ORDER_STATUS_FLOW: Record<OrderStatus, OrderStatus[]> = {
@@ -17,9 +18,10 @@ export const ORDER_STATUS_FLOW: Record<OrderStatus, OrderStatus[]> = {
   weighing: ['packed', 'cancelled'],
   packed: ['out_for_delivery', 'cancelled'],
   out_for_delivery: ['delivered', 'failed_delivery'],
-  delivered: [],
+  delivered: ['returned'],
   cancelled: [],
   failed_delivery: ['out_for_delivery', 'cancelled'],
+  returned: [],
 };
 
 export type PaymentMethod = 'cod';
@@ -27,6 +29,9 @@ export type PaymentMethod = 'cod';
 export interface OrderItem {
   productId: string;
   productName: string;
+  /** Chosen variant + resolved-name snapshot (rename-safe), when the product has variants. */
+  variantId?: string;
+  variantName?: string;
   unit: 'kg' | 'piece';
   /** kg ordered (or piece count when unit === 'piece'). */
   requestedQty: number;

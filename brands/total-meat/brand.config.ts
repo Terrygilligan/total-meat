@@ -24,6 +24,17 @@ export interface BrandConfig {
     pickup?: boolean;
     /** Show the store locator map on the home page (default false). */
     storeLocator?: boolean;
+    /**
+     * Weighed-goods pipeline: weigh-in admin, 'weighing' status, weight
+     * fields on products, estimate/actual totals (default true). Fixed-price
+     * brands set false — orders skip weighing and totals auto-fill.
+     */
+    variableWeight?: boolean;
+    /**
+     * Perishables are exempt from the 14-day withdrawal right (default true).
+     * Non-food brands set false → /terms + checkout show returns/withdrawal.
+     */
+    perishableGoods?: boolean;
   };
   /** Optional rich hero: photo card + stats strip instead of the diagram. */
   hero?: {

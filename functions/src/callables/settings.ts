@@ -15,6 +15,8 @@ export const updateSettings = onCall({ region: REGION }, async (request) => {
     'showBgnDual',
     'phoneVerificationRequired',
     'estimatedToleranceNote',
+    'variableWeight',
+    'legal',
   ];
   const patch: Record<string, unknown> = { updatedAt: nowIso() };
   for (const key of allowed) {

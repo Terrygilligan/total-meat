@@ -37,5 +37,18 @@ export interface ShopSettings {
   showBgnDual: boolean;
   phoneVerificationRequired: boolean;
   estimatedToleranceNote: string;
+  /**
+   * false = fixed-price catalog: no weigh-in pipeline — `delivered` auto-fills
+   * totals from estimates. Server-side twin of brand.features.variableWeight
+   * (functions can't read brand.json). Absent = true.
+   */
+  variableWeight?: boolean;
+  /** Trader identification shown on /terms and in the footer (EU e-commerce). */
+  legal?: {
+    companyName?: string;
+    eik?: string;
+    vatNo?: string;
+    address?: string;
+  };
   updatedAt: string;
 }

@@ -48,6 +48,7 @@ export default function Layout() {
           <span className="row">
             <Link to="/jobs">{t('footer.jobs')}</Link>
             <Link to="/privacy">{t('footer.privacy')}</Link>
+            <Link to="/terms">{t('footer.terms')}</Link>
             <button
               type="button"
               className="btn-ghost small"

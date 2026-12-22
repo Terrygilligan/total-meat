@@ -11,8 +11,10 @@ Reading order for any new agent or reviewer:
 6. `docs/DEPLOY.md` — provisioning + deploy runbook.
 7. `docs/FRANCHISE-ONBOARDING.md` — how to bring a new store/franchise online:
    access tiers, permission sets, scoped-staff limits.
-8. `docs/WHITELABEL.md` — white-label service spec (NOT built yet): commercial
-   model (setup + annual care), silo topology, vertical flags/variants roadmap.
+8. `docs/WHITELABEL.md` — white-label service spec: commercial model (setup +
+   annual care), silo topology, vertical flags/variants roadmap. **Phases 1–3
+   shipped 2026-12-22** (product variants, `variableWeight` + `perishableGoods`
+   flags, `/terms` + `settings.legal`, DPA template); Phases 4–5 pending.
 
 Supporting docs:
 

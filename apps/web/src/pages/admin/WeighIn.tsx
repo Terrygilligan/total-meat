@@ -9,6 +9,9 @@ import { eur } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
 
 const WEIGH_STATUSES = ['confirmed', 'weighing', 'packed'];
+// Lines sharing a productId across variants are disambiguated by variantId.
+const lineKey = (i: { productId: string; variantId?: string }) =>
+  `${i.productId}:${i.variantId ?? ''}`;
 
 export default function WeighIn() {
   const { t } = useTranslation();
@@ -49,14 +52,14 @@ export default function WeighIn() {
     setSelected(o);
     setDone(false);
     setWeights(
-      Object.fromEntries(o.items.map((i) => [i.productId, String(i.actualQty ?? i.requestedQty)])),
+      Object.fromEntries(o.items.map((i) => [lineKey(i), String(i.actualQty ?? i.requestedQty)])),
     );
   };
 
   const liveTotal = useMemo(() => {
     if (!selected) return 0;
     const sub = selected.items.reduce((s, i) => {
-      const w = parseFloat(weights[i.productId] ?? '0');
+      const w = parseFloat(weights[lineKey(i)] ?? '0');
       return s + (Number.isFinite(w) ? w : i.requestedQty) * i.pricePerUnit;
     }, 0);
     return Math.max(0, sub + selected.totals.deliveryFee - selected.totals.discount - selected.totals.loyaltyRedeemed);
@@ -71,7 +74,8 @@ export default function WeighIn() {
         orderId: selected.id,
         weights: selected.items.map((i) => ({
           productId: i.productId,
-          actualQty: parseFloat(weights[i.productId] ?? '0') || i.requestedQty,
+          ...(i.variantId ? { variantId: i.variantId } : {}),
+          actualQty: parseFloat(weights[lineKey(i)] ?? '0') || i.requestedQty,
         })),
       });
       setDone(true);
@@ -111,9 +115,9 @@ export default function WeighIn() {
               <thead><tr><th>{t('admin.products')}</th><th>{t('product.quantity')}</th><th>{t('admin.actual_kg')}</th><th>€</th></tr></thead>
               <tbody>
                 {selected.items.map((i) => (
-                  <tr key={i.productId}>
+                  <tr key={lineKey(i)}>
                     <td>
-                      {i.productName}
+                      {i.productName}{i.variantName && ` · ${i.variantName}`}
                       {i.note && <div className="muted small">↳ {i.note}</div>}
                     </td>
                     <td>{i.requestedQty}{i.unit === 'kg' ? 'kg' : 'pc'}</td>
@@ -123,11 +127,11 @@ export default function WeighIn() {
                         step={i.unit === 'kg' ? '0.01' : '1'}
                         min="0"
                         style={{ maxWidth: 110 }}
-                        value={weights[i.productId] ?? ''}
-                        onChange={(e) => setWeights({ ...weights, [i.productId]: e.target.value })}
+                        value={weights[lineKey(i)] ?? ''}
+                        onChange={(e) => setWeights({ ...weights, [lineKey(i)]: e.target.value })}
                       />
                     </td>
-                    <td>{eur((parseFloat(weights[i.productId] ?? '0') || 0) * i.pricePerUnit)}</td>
+                    <td>{eur((parseFloat(weights[lineKey(i)] ?? '0') || 0) * i.pricePerUnit)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -152,9 +156,9 @@ export default function WeighIn() {
             <div className="small">{selected.delivery.slotDate} {selected.delivery.slotLabel} — {selected.customer.displayName}, {selected.customer.phone}</div>
             <hr style={{ border: 'none', borderTop: '1px dashed #999' }} />
             {selected.items.map((i) => (
-              <div className="row-between small" key={i.productId}>
-                <span>{i.productName} × {weights[i.productId] ?? i.requestedQty}{i.unit === 'kg' ? 'kg' : 'pc'}</span>
-                <span>{eur((parseFloat(weights[i.productId] ?? '0') || 0) * i.pricePerUnit)}</span>
+              <div className="row-between small" key={lineKey(i)}>
+                <span>{i.productName}{i.variantName && ` · ${i.variantName}`} × {weights[lineKey(i)] ?? i.requestedQty}{i.unit === 'kg' ? 'kg' : 'pc'}</span>
+                <span>{eur((parseFloat(weights[lineKey(i)] ?? '0') || 0) * i.pricePerUnit)}</span>
               </div>
             ))}
             <div className="row-between small"><span>{t('checkout.delivery_fee')}</span><span>{eur(selected.totals.deliveryFee)}</span></div>

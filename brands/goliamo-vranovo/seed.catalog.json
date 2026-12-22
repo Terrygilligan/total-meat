@@ -469,7 +469,14 @@
     "phone": "+359 897 814 832",
     "email": "office@svk-invest.com",
     "minOrderValue": 30,
-    "orderCutoffHour": 18
+    "orderCutoffHour": 18,
+    "variableWeight": true,
+    "legal": {
+      "companyName": "СВК Инвест АД",
+      "eik": "124000000",
+      "vatNo": "BG124000000",
+      "address": "с. Голямо Враново, обл. Русе"
+    }
   },
   "loyaltyRules": {
     "earnPerEuro": 1,

@@ -129,6 +129,7 @@ export default function CheckoutPage() {
       const res = await api.placeOrder({
         items: lines.map((l) => ({
           productId: l.productId,
+          ...(l.variantId ? { variantId: l.variantId } : {}),
           requestedQty: l.qty,
           ...(l.note ? { note: l.note } : {}),
         })),
@@ -322,8 +323,10 @@ export default function CheckoutPage() {
       <div className="card stack">
         <h3 style={{ margin: 0 }}>{t('checkout.summary')}</h3>
         {lines.map((l) => (
-          <div className="row-between small" key={l.productId}>
-            <span>{l.name} × {l.qty}{l.unit === 'kg' ? 'kg' : 'pc'}</span>
+          <div className="row-between small" key={l.key}>
+            <span>
+              {l.name}{l.variantName && ` · ${l.variantName}`} × {l.qty}{l.unit === 'kg' ? 'kg' : 'pc'}
+            </span>
             <span>{eur(l.qty * l.pricePerUnit)}</span>
           </div>
         ))}
@@ -342,7 +345,7 @@ export default function CheckoutPage() {
           </div>
         )}
         <div className="row-between" style={{ fontSize: '1.15rem', fontWeight: 800, borderTop: '1px solid var(--line-strong)', paddingTop: '0.6rem' }}>
-          <span>{t('checkout.est_total')}</span>
+          <span>{t(brand.features.variableWeight === false ? 'checkout.total' : 'checkout.est_total')}</span>
           <span>{eur(total)}</span>
         </div>
         <p className="muted small">{t('checkout.cod_note')}</p>

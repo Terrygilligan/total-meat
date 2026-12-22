@@ -19,7 +19,7 @@ export const api = {
     'advanceStatus',
   ),
   recordWeights: call<
-    { orderId: string; weights: { productId: string; actualQty: number }[] },
+    { orderId: string; weights: { productId: string; variantId?: string; actualQty: number }[] },
     { ok: true }
   >('recordWeights'),
   cancelOrder: call<{ orderId: string; note?: string }, { ok: true }>('cancelOrder'),

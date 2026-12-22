@@ -22,7 +22,9 @@
     "adminSessionMinutes": 10,
     "cutsDiagram": false,
     "pickup": true,
-    "storeLocator": true
+    "storeLocator": true,
+    "variableWeight": true,
+    "perishableGoods": true
   },
   "hero": {
     "kicker": {

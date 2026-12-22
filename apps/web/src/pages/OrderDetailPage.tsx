@@ -40,9 +40,9 @@ export default function OrderDetailPage() {
         </div>
         <div className="card stack">
           {order.items.map((i) => (
-            <div className="row-between" key={i.productId}>
+            <div className="row-between" key={`${i.productId}:${i.variantId ?? ''}`}>
               <span>
-                {i.productName} × {i.actualQty ?? i.requestedQty}
+                {i.productName}{i.variantName && ` · ${i.variantName}`} × {i.actualQty ?? i.requestedQty}
                 {i.unit === 'kg' ? 'kg' : 'pc'}
                 {i.actualQty && i.actualQty !== i.requestedQty && (
                   <span className="muted small"> (est. {i.requestedQty})</span>

@@ -8,10 +8,14 @@ import { ORDER_STATUS_FLOW, type Order, type OrderStatus } from '@shared/index';
 import StatusChip from '../../components/StatusChip';
 import { eur } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
+import brand from '@brand/brand.config';
 
+const variableWeight = brand.features.variableWeight !== false;
+
+// Fixed-price brands skip the weighing stage entirely.
 const NEXT_LABEL: Partial<Record<OrderStatus, OrderStatus>> = {
   placed: 'confirmed',
-  confirmed: 'weighing',
+  confirmed: variableWeight ? 'weighing' : 'packed',
   packed: 'out_for_delivery',
   out_for_delivery: 'delivered',
 };
@@ -42,7 +46,7 @@ export default function OrdersAdmin() {
 
   const shown = orders.filter((o) =>
     filter === 'all' ? true : filter === 'active'
-      ? !['delivered', 'cancelled', 'failed_delivery'].includes(o.status)
+      ? !['delivered', 'cancelled', 'failed_delivery', 'returned'].includes(o.status)
       : o.status === filter,
   );
 
@@ -76,7 +80,9 @@ export default function OrdersAdmin() {
         <tbody>
           {shown.map((o) => {
             const next = NEXT_LABEL[o.status];
-            const canAdvance = next && (o.status !== 'packed' ? true : o.totals.totalActual != null);
+            const canAdvance =
+              next &&
+              (o.status !== 'packed' ? true : !variableWeight || o.totals.totalActual != null);
             return (
               <>
                 <tr key={o.id} onClick={() => setExpanded(expanded === o.id ? null : o.id)} style={{ cursor: 'pointer' }}>
@@ -100,9 +106,9 @@ export default function OrdersAdmin() {
                     <td colSpan={7}>
                       <div className="stack small">
                         {o.items.map((i) => (
-                          <div className="row-between" key={i.productId}>
+                          <div className="row-between" key={`${i.productId}:${i.variantId ?? ''}`}>
                             <span>
-                              {i.productName} × {i.actualQty ?? i.requestedQty}{i.unit === 'kg' ? 'kg' : 'pc'}
+                              {i.productName}{i.variantName && ` · ${i.variantName}`} × {i.actualQty ?? i.requestedQty}{i.unit === 'kg' ? 'kg' : 'pc'}
                               {i.note && <div className="muted">↳ {i.note}</div>}
                             </span>
                             <span>{eur(i.lineActual ?? i.lineEstimate)}</span>
@@ -115,12 +121,20 @@ export default function OrdersAdmin() {
                           {o.delivery.address?.notes && ` · ${o.delivery.address.notes}`}
                           {o.promoCode && ` · promo: ${o.promoCode}`}
                         </div>
-                        {hasPerm('orders.cancel') && ORDER_STATUS_FLOW[o.status].includes('cancelled') && (
-                          <button className="btn-danger" style={{ alignSelf: 'flex-start' }}
-                            onClick={() => advance(o, 'cancelled')}>
-                            {t('order.cancel')}
-                          </button>
-                        )}
+                        <div className="row">
+                          {hasPerm('orders.cancel') && ORDER_STATUS_FLOW[o.status].includes('cancelled') && (
+                            <button className="btn-danger" style={{ alignSelf: 'flex-start' }}
+                              onClick={() => advance(o, 'cancelled')}>
+                              {t('order.cancel')}
+                            </button>
+                          )}
+                          {hasPerm('orders.advance') && ORDER_STATUS_FLOW[o.status].includes('returned') && (
+                            <button className="btn-secondary" style={{ alignSelf: 'flex-start' }}
+                              onClick={() => advance(o, 'returned')}>
+                              {t('order.returned')}
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </td>
                   </tr>

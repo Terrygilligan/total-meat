@@ -5,10 +5,10 @@ import { useAuth } from '../../context/AuthContext';
 import type { Permission } from '@shared/index';
 import brand from '@brand/brand.config';
 
-const SECTIONS: { to: string; label: string; perm?: Permission }[] = [
+const SECTIONS: { to: string; label: string; perm?: Permission; visible?: boolean }[] = [
   { to: '/admin', label: 'admin.dashboard', perm: 'orders.view' },
   { to: '/admin/orders', label: 'admin.orders', perm: 'orders.view' },
-  { to: '/admin/weigh', label: 'admin.weigh', perm: 'orders.weigh' },
+  { to: '/admin/weigh', label: 'admin.weigh', perm: 'orders.weigh', visible: brand.features.variableWeight !== false },
   { to: '/admin/catalog', label: 'admin.products', perm: 'products.manage' },
   { to: '/admin/delivery', label: 'admin.slots', perm: 'slots.manage' },
   { to: '/admin/customers', label: 'admin.customers', perm: 'customers.view' },
@@ -47,7 +47,7 @@ export default function AdminLayout() {
   return (
     <div className="admin-shell">
       <aside className="admin-side">
-        {SECTIONS.filter((s) => !s.perm || hasPerm(s.perm)).map((s) => (
+        {SECTIONS.filter((s) => (s.visible !== false) && (!s.perm || hasPerm(s.perm))).map((s) => (
           <NavLink key={s.to} to={s.to} end={s.to === '/admin'}>
             {t(s.label)}
           </NavLink>

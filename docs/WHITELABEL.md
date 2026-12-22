@@ -1,9 +1,11 @@
 # White-label service spec — selling the platform to other businesses
 
-Status: **spec + roadmap** (2026-12-22). Nothing here is built yet — the implementation
-phases below define what ships and in what order. Read together with `MODEL.md` (data),
-`DECISIONS.md` (locked choices), `DEPLOY.md` (provisioning runbook), and
-`FRANCHISE-ONBOARDING.md` (multi-store analogue).
+Status: **Phases 1–3 shipped 2026-12-22** — product variants, `variableWeight`
++ `perishableGoods` flags, `/terms` + `settings.legal` trader fields,
+`docs/legal/dpa-template.md`. Phases 4 (fleet tooling) and 5 (enforced stock)
+remain roadmap. Read together with `MODEL.md` (data), `DECISIONS.md` (locked
+choices), `DEPLOY.md` (provisioning runbook), and `FRANCHISE-ONBOARDING.md`
+(multi-store analogue).
 
 The platform's cost axiom — everything scales to zero — is the product. That makes a
 commercial model possible that SaaS competitors can't honestly offer:
