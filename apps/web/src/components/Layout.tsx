@@ -21,11 +21,15 @@ export default function Layout() {
           </Link>
           <nav className="site-nav">
             <NavLink to="/" end>{t('nav.shop')}</NavLink>
-            <NavLink to="/cart">
-              {t('nav.cart')}
-              {count > 0 && <span className="cart-badge">{count}</span>}
-            </NavLink>
-            {user && <NavLink to="/orders">{t('nav.orders')}</NavLink>}
+            {brand.features.ordering !== false && (
+              <NavLink to="/cart">
+                {t('nav.cart')}
+                {count > 0 && <span className="cart-badge">{count}</span>}
+              </NavLink>
+            )}
+            {user && brand.features.ordering !== false && (
+              <NavLink to="/orders">{t('nav.orders')}</NavLink>
+            )}
             {user && <NavLink to="/profile">{t('nav.profile')}</NavLink>}
             {user && staff && <NavLink to="/admin">{t('nav.admin')}</NavLink>}
             {user ? (

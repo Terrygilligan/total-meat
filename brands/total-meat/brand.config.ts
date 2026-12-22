@@ -35,6 +35,12 @@ export interface BrandConfig {
      * Non-food brands set false → /terms + checkout show returns/withdrawal.
      */
     perishableGoods?: boolean;
+    /**
+     * Ordering pipeline on (default true). false = catalog-only brand (menus,
+     * brochures): cart/checkout/orders hidden, admin ordering nav hidden;
+     * pair with settings/shop.orderingEnabled=false for server-side rejection.
+     */
+    ordering?: boolean;
   };
   /** Optional rich hero: photo card + stats strip instead of the diagram. */
   hero?: {

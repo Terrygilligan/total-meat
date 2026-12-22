@@ -160,6 +160,9 @@ async function placeOrderCore(
   }
 
   const settings = await loadSettings();
+  if (settings?.orderingEnabled === false) {
+    throw new HttpsError('failed-precondition', 'Ordering is disabled for this shop.');
+  }
   const subtotal = items.reduce((s, i) => s + i.lineEstimate, 0);
   const minOrder = Math.max(settings?.minOrderValue ?? 0, zone?.minOrderValue ?? 0);
   if (subtotal < minOrder) {

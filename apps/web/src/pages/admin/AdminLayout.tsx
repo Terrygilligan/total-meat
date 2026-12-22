@@ -5,14 +5,16 @@ import { useAuth } from '../../context/AuthContext';
 import type { Permission } from '@shared/index';
 import brand from '@brand/brand.config';
 
+const ordering = brand.features.ordering !== false;
+
 const SECTIONS: { to: string; label: string; perm?: Permission; visible?: boolean }[] = [
   { to: '/admin', label: 'admin.dashboard', perm: 'orders.view' },
-  { to: '/admin/orders', label: 'admin.orders', perm: 'orders.view' },
-  { to: '/admin/weigh', label: 'admin.weigh', perm: 'orders.weigh', visible: brand.features.variableWeight !== false },
+  { to: '/admin/orders', label: 'admin.orders', perm: 'orders.view', visible: ordering },
+  { to: '/admin/weigh', label: 'admin.weigh', perm: 'orders.weigh', visible: ordering && brand.features.variableWeight !== false },
   { to: '/admin/catalog', label: 'admin.products', perm: 'products.manage' },
-  { to: '/admin/delivery', label: 'admin.slots', perm: 'slots.manage' },
+  { to: '/admin/delivery', label: 'admin.slots', perm: 'slots.manage', visible: ordering },
   { to: '/admin/customers', label: 'admin.customers', perm: 'customers.view' },
-  { to: '/admin/promos', label: 'admin.promos', perm: 'promos.manage' },
+  { to: '/admin/promos', label: 'admin.promos', perm: 'promos.manage', visible: ordering },
   { to: '/admin/jobs', label: 'admin.jobs', perm: 'jobs.manage' },
   { to: '/admin/staff', label: 'admin.staff', perm: 'staff.manage' },
   { to: '/admin/settings', label: 'admin.settings', perm: 'settings.manage' },

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ALL_PERMISSIONS } from '../types/users.js';
-import { BEST_FOR_TAGS } from '../types/catalog.js';
+import { ALLERGENS, BEST_FOR_TAGS } from '../types/catalog.js';
 
 const localized = z.record(z.string(), z.string()).refine((v) => !!v.bg, {
   message: 'bg name is required',
@@ -121,6 +121,7 @@ export const productSchema = z.object({
   storageLife: localized.optional(),
   cookingTips: localized.optional(),
   bestFor: z.array(z.enum(BEST_FOR_TAGS)).max(12).default([]),
+  allergens: z.array(z.enum(ALLERGENS)).max(14).default([]),
 });
 
 export const categorySchema = z.object({

@@ -86,6 +86,11 @@ export default function SettingsAdmin() {
             onChange={(e) => setSettings({ ...settings, variableWeight: e.target.checked })} />
           {t('admin.variable_weight')}
         </label>
+        <label className="row" style={{ gap: '0.4rem' }}>
+          <input type="checkbox" style={{ width: 'auto' }} checked={settings.orderingEnabled ?? true}
+            onChange={(e) => setSettings({ ...settings, orderingEnabled: e.target.checked })} />
+          {t('admin.ordering_enabled')}
+        </label>
         <h4 style={{ margin: '0.5rem 0 0' }}>{t('admin.legal_h')}</h4>
         {(['companyName', 'eik', 'vatNo', 'address'] as const).map((k) => (
           <div className="field" key={k}>

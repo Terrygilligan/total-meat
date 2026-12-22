@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { db } from '../../lib/firebase';
 import { api } from '../../lib/api';
 import type { Category, Product, ProductVariant } from '@shared/index';
-import { BEST_FOR_TAGS } from '@shared/index';
+import { ALLERGENS, BEST_FOR_TAGS } from '@shared/index';
 import { eur } from '../../lib/format';
 import brand from '@brand/brand.config';
 
@@ -194,6 +194,25 @@ export default function ProductsAdmin() {
                     })}
                   />
                   {t(`product.uses.${k}`)}
+                </label>
+              ))}
+            </div>
+          </div>
+          <div className="field"><label>{t('product.allergens')}</label>
+            <div className="row" style={{ flexWrap: 'wrap' }}>
+              {ALLERGENS.map((k) => (
+                <label key={k} className="row" style={{ gap: '0.3rem' }}>
+                  <input
+                    type="checkbox" style={{ width: 'auto' }}
+                    checked={editing.allergens?.includes(k) ?? false}
+                    onChange={(e) => setEditing({
+                      ...editing,
+                      allergens: e.target.checked
+                        ? [...(editing.allergens ?? []), k]
+                        : (editing.allergens ?? []).filter((v) => v !== k),
+                    })}
+                  />
+                  {t(`allergen.${k}`)}
                 </label>
               ))}
             </div>

@@ -21,6 +21,7 @@ export default function ProductPage() {
   const [loading, setLoading] = useState(true);
 
   const variableWeight = brand.features.variableWeight !== false;
+  const ordering = brand.features.ordering !== false;
 
   useEffect(() => {
     if (!id) return;
@@ -55,7 +56,7 @@ export default function ProductPage() {
             style={{ width: '100%', borderRadius: 'var(--radius-md)' }}
           />
         )}
-        {(desc || product.origin || product.storageLife || product.cookingTips || product.bestFor?.length) && (
+        {(desc || product.origin || product.storageLife || product.cookingTips || product.bestFor?.length || product.allergens?.length) && (
           <div className="card stack">
             <h3 style={{ margin: 0 }}>{t('product.details')}</h3>
             {desc && <p className="muted" style={{ margin: 0 }}>{desc}</p>}
@@ -82,6 +83,14 @@ export default function ProductPage() {
                 <span className="muted">{t('product.best_for')}:</span>
                 {product.bestFor.map((k) => (
                   <span key={k} className="chip">{t(`product.uses.${k}`)}</span>
+                ))}
+              </div>
+            )}
+            {product.allergens && product.allergens.length > 0 && (
+              <div className="row" style={{ flexWrap: 'wrap' }}>
+                <span className="muted">{t('product.allergens')}:</span>
+                {product.allergens.map((k) => (
+                  <span key={k} className="chip chip-warn">{t(`allergen.${k}`)}</span>
                 ))}
               </div>
             )}
@@ -113,33 +122,37 @@ export default function ProductPage() {
             {variants.length === 0 && <div className="notice notice-err">{t('catalog.out_of_stock')}</div>}
           </div>
         )}
-        <div className="field">
-          <label>{t('product.quantity')}</label>
-          <WeightStepper
-            qty={qty}
-            onChange={setQty}
-            unit={product.unit}
-            stepKg={product.stepKg ?? 0.5}
-            min={product.unit === 'kg' ? (product.minOrderKg ?? 0.5) : 1}
-            max={product.maxOrderKg}
-          />
-        </div>
-        <div className="row-between">
-          <span className="muted">{variableWeight ? t('product.est_total') : t('product.total')}</span>
-          <strong>{eur(est)}</strong>
-        </div>
-        <button
-          className="btn-primary"
-          disabled={product.stockStatus === 'out' || (needsVariant && !variant)}
-          onClick={() => {
-            add(product, qty, variant, variant ? (variant.name[lang] ?? variant.name.bg) : undefined);
-            nav('/cart');
-          }}
-        >
-          {t('product.add_to_cart')}
-        </button>
+        {ordering && (
+          <>
+            <div className="field">
+              <label>{t('product.quantity')}</label>
+              <WeightStepper
+                qty={qty}
+                onChange={setQty}
+                unit={product.unit}
+                stepKg={product.stepKg ?? 0.5}
+                min={product.unit === 'kg' ? (product.minOrderKg ?? 0.5) : 1}
+                max={product.maxOrderKg}
+              />
+            </div>
+            <div className="row-between">
+              <span className="muted">{variableWeight ? t('product.est_total') : t('product.total')}</span>
+              <strong>{eur(est)}</strong>
+            </div>
+            <button
+              className="btn-primary"
+              disabled={product.stockStatus === 'out' || (needsVariant && !variant)}
+              onClick={() => {
+                add(product, qty, variant, variant ? (variant.name[lang] ?? variant.name.bg) : undefined);
+                nav('/cart');
+              }}
+            >
+              {t('product.add_to_cart')}
+            </button>
+          </>
+        )}
         <button className="btn-ghost" onClick={() => nav('/')}>
-          ← {t('product.continue_shopping')}
+          ← {ordering ? t('product.continue_shopping') : t('product.back')}
         </button>
       </div>
     </div>

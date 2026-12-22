@@ -13,6 +13,29 @@ export const BEST_FOR_TAGS = [
 ] as const;
 export type BestForTag = (typeof BEST_FOR_TAGS)[number];
 
+/**
+ * The 14 allergens EU FIC 1169/2011 requires menus/food sellers to disclose.
+ * Shown as localized chips on the product page; on a menu template this field
+ * is the legal-compliance wedge.
+ */
+export const ALLERGENS = [
+  'gluten',
+  'crustaceans',
+  'eggs',
+  'fish',
+  'peanuts',
+  'soy',
+  'milk',
+  'nuts',
+  'celery',
+  'mustard',
+  'sesame',
+  'sulphites',
+  'lupin',
+  'molluscs',
+] as const;
+export type Allergen = (typeof ALLERGENS)[number];
+
 export interface LocalizedText {
   bg: string;
   en?: string;
@@ -70,6 +93,8 @@ export interface Product {
   storageLife?: LocalizedText;
   cookingTips?: LocalizedText;
   bestFor?: BestForTag[];
+  /** EU FIC 1169/2011 allergen disclosure — menu/food templates. */
+  allergens?: Allergen[];
   createdAt: string;
   updatedAt: string;
 }

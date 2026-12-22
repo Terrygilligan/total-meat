@@ -54,9 +54,10 @@ an `allergens[]` field on products (enum → localized chips, same machinery as
 `bestFor`) turns the menu template into a *legally compliant* menu, which most
 BG restaurants don't have today.
 
-New flag needed: `features.ordering` (default `true`) — catalog-only mode is
-one flag + nav/route gating + the allergen field; ~a day of work, same
-additive pattern as everything else.
+`features.ordering` + `allergens[]` — **shipped 2026-12-22** (build step 1):
+catalog-only mode removes ordering routes/nav and rejects `placeOrder`
+server-side via the `orderingEnabled` settings twin; the 14-allergen enum
+lands chips on ProductPage + checkboxes in ProductsAdmin.
 
 ## Data export — a dashboard button, not a feature request
 
@@ -177,9 +178,8 @@ client-demand-driven.
    relink (`updateBillingInfo`) in a throwaway staging silo, with the exact IAM
    the SA needs (`billing.resourceAssociations.*` or Billing Admin); verify
    the budget→Pub/Sub→breaker chain end-to-end, including a deliberate trip.
-1. **`features.ordering` + `allergens[]`** — small additive platform work
-   (same pattern as Phases 1–3); unlocks catalog mode + the restaurant wedge
-   and de-risks the "not just a shop" pitch. Parallel-safe with 2.
+1. **`features.ordering` + `allergens[]`** — ✅ shipped 2026-12-22; unlocks
+   catalog mode + the restaurant wedge.
 2. **Provisioner core** — per-client `firebase.json` generation, brand
    scaffold-from-template, checkpointed state machine, project/resource
    provisioning, deploy runner, IAM/AR hygiene, seeds. (Delivers Phase 4's

@@ -24,7 +24,8 @@
     "pickup": true,
     "storeLocator": true,
     "variableWeight": true,
-    "perishableGoods": true
+    "perishableGoods": true,
+    "ordering": true
   },
   "hero": {
     "kicker": {

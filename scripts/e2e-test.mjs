@@ -546,6 +546,7 @@ try {
       tags: [],
       sortOrder: 99,
       bestFor: [],
+      allergens: ['gluten', 'milk', 'nuts'],
       variants: [
         { id: 'v-small', name: { bg: 'Малък', en: 'Small' }, pricePerUnit: 8, available: true },
         { id: 'v-large', name: { bg: 'Голям', en: 'Large' }, pricePerUnit: 12, available: true },
@@ -555,6 +556,12 @@ try {
     idToken,
   );
   pass('upsert variant product', !!variantProduct.id);
+  const vProdDoc = (await db.doc(`products/${variantProduct.id}`).get()).data();
+  pass(
+    'allergens persisted on product',
+    Array.isArray(vProdDoc.allergens) && vProdDoc.allergens.length === 3,
+    (vProdDoc.allergens ?? []).join(','),
+  );
 
   const orderAddr = {
     recipientName: 'Вариант Тестов',
@@ -649,6 +656,22 @@ try {
     );
   } finally {
     await callable('updateSettings', { variableWeight: true }, idToken);
+  }
+
+  // orderingEnabled:false — catalog-only mode rejects orders server-side.
+  await callable('updateSettings', { orderingEnabled: false }, idToken);
+  try {
+    try {
+      await callable('placeOrder', {
+        items: [{ productId, requestedQty: 0.5 }],
+        ...baseOrder,
+      });
+      pass('ordering disabled rejects placeOrder', false);
+    } catch (e) {
+      pass('ordering disabled rejects placeOrder', /ordering|disabled/i.test(e.message), e.message.slice(0, 60));
+    }
+  } finally {
+    await callable('updateSettings', { orderingEnabled: true }, idToken);
   }
   await callable('deleteProduct', { id: variantProduct.id }, idToken);
 

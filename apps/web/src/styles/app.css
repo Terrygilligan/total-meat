@@ -272,6 +272,7 @@ label { display: block; font-size: 0.85rem; color: var(--ink-muted); margin-bott
 .chip-confirmed, .chip-weighing { color: var(--accent-ember); border-color: var(--accent-ember); }
 .chip-packed, .chip-out_for_delivery { color: var(--status-warn); border-color: var(--status-warn); }
 .chip-delivered { color: var(--status-success); border-color: var(--status-success); }
+.chip-warn { color: var(--status-warn); border-color: var(--status-warn); }
 .chip-cancelled, .chip-failed_delivery { color: var(--status-error); border-color: var(--status-error); }
 
 /* Product spec table */

@@ -53,7 +53,9 @@
       "mince": "for mincing"
     },
     "choose_variant": "Choose an option",
-    "total": "Total"
+    "total": "Total",
+    "allergens": "Allergens",
+    "back": "Back"
   },
   "cuts": {
     "head": "Head",
@@ -309,7 +311,8 @@
     "legal_companyName": "Company name",
     "legal_eik": "UIC (ЕИК)",
     "legal_vatNo": "VAT No.",
-    "legal_address": "Address"
+    "legal_address": "Address",
+    "ordering_enabled": "Accept orders (off = catalog-only site)"
   },
   "common": {
     "save": "Save",
@@ -398,5 +401,21 @@
     "withdrawal_standard": "You may withdraw from your purchase within 14 days of receipt without giving a reason — except personalised items or items returned in an unsuitable condition. Return shipping is at your expense. Contact us to arrange the return and refund.",
     "complaints_h": "Complaints & returns",
     "complaints_body": "For questions, complaints and returns: {{email}} · {{phone}}."
+  },
+  "allergen": {
+    "gluten": "gluten",
+    "crustaceans": "crustaceans",
+    "eggs": "eggs",
+    "fish": "fish",
+    "peanuts": "peanuts",
+    "soy": "soy",
+    "milk": "milk",
+    "nuts": "tree nuts",
+    "celery": "celery",
+    "mustard": "mustard",
+    "sesame": "sesame",
+    "sulphites": "sulphites",
+    "lupin": "lupin",
+    "molluscs": "molluscs"
   }
 }

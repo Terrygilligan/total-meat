@@ -180,7 +180,10 @@ Condensed list — full symptom→cause→workaround detail lives in
   puts the brand on the fixed-price pipeline: WeighIn nav/weight fields hidden,
   `weighing` status rejected, `delivered` auto-fills totals; needs the
   `settings/shop.variableWeight` twin for `advanceStatus`), `perishableGoods`
-  (default true — false shows 14-day-withdrawal wording on `/terms` + checkout). Top-level `cfBeaconToken` injects a
+  (default true — false shows 14-day-withdrawal wording on `/terms` + checkout),
+  `ordering` (default true — false = catalog-only: no cart/checkout/orders
+  routes, ordering admin nav hidden; pair with `settings/shop.orderingEnabled`
+  for server-side rejection). Top-level `cfBeaconToken` injects a
   Cloudflare RUM beacon at build; top-level `fonts: [<url>]` injects font
   `<link>`s + preconnects (preferred over CSS `@import` — render-blocking), and
   `hero.image` gets a `<link rel="preload">` for LCP discovery.
@@ -231,6 +234,10 @@ vendor-react/router/i18n manualChunks, hero preload, brand `fonts` <link>s).
   meat behavior), `/terms` page fed by `settings/shop.legal`, `returned` order
   status, `docs/legal/dpa-template.md`. All additive — variant-less products
   and meat flow untouched (e2e section 12 covers the new paths).
+- Self-service spec (`docs/SELF-SERVICE.md`) + build step 1 shipped same day:
+  `features.ordering` flag + `settings/shop.orderingEnabled` twin (catalog-only
+  mode) and `products[].allergens[]` (EU FIC 14-allergen enum → menu
+  compliance). Self-service phases: provisioner/control-plane not built.
 - Known gaps: prod auth contains the `terrythemeat@duck.com` test account with a
   random password.
 - GDPR Art. 17 erasure landed 2026-12-21: `deleteAccount` callable

@@ -43,6 +43,14 @@ export interface ShopSettings {
    * (functions can't read brand.json). Absent = true.
    */
   variableWeight?: boolean;
+  /**
+   * false = catalog-only brand (menus/brochures): `placeOrder` rejects all
+   * orders server-side. Server-side twin of brand.features.ordering
+   * (functions can't read brand.json). Absent = true. NOTE: settings docs are
+   * global on a shared project — on a multi-brand project the twin applies to
+   * every brand; fine while all brands on the DB take orders.
+   */
+  orderingEnabled?: boolean;
   /** Trader identification shown on /terms and in the footer (EU e-commerce). */
   legal?: {
     companyName?: string;

@@ -4,6 +4,7 @@ import Layout from './components/Layout';
 import StaffRoute from './components/StaffRoute';
 import Home from './pages/Home';
 import ProductPage from './pages/ProductPage';
+import brand from '@brand/brand.config';
 
 // Landing pages stay eager; secondary flows lazy-load on navigation.
 const CartPage = lazy(() => import('./pages/CartPage'));
@@ -33,17 +34,25 @@ const JobsAdmin = lazy(() => import('./pages/admin/JobsAdmin'));
 const admin = (el: ReactElement) => <Suspense fallback={null}>{el}</Suspense>;
 const page = admin;
 
+// Catalog-only brands (menus/brochures) ship no ordering routes at all.
+const ordering = brand.features.ordering !== false;
+const orderingRoutes = ordering
+  ? [
+      { path: '/cart', element: page(<CartPage />) },
+      { path: '/checkout', element: page(<CheckoutPage />) },
+      { path: '/order-success/:orderId', element: page(<OrderSuccessPage />) },
+      { path: '/orders', element: page(<MyOrdersPage />) },
+      { path: '/orders/:orderId', element: page(<OrderDetailPage />) },
+    ]
+  : [];
+
 const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
       { path: '/', element: <Home /> },
       { path: '/product/:id', element: <ProductPage /> },
-      { path: '/cart', element: page(<CartPage />) },
-      { path: '/checkout', element: page(<CheckoutPage />) },
-      { path: '/order-success/:orderId', element: page(<OrderSuccessPage />) },
-      { path: '/orders', element: page(<MyOrdersPage />) },
-      { path: '/orders/:orderId', element: page(<OrderDetailPage />) },
+      ...orderingRoutes,
       { path: '/profile', element: page(<ProfilePage />) },
       { path: '/login', element: page(<LoginPage />) },
       { path: '/privacy', element: page(<PrivacyPage />) },

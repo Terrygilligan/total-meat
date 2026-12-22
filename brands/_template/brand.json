@@ -16,7 +16,8 @@
     "adminSessionMinutes": 10,
     "cutsDiagram": true,
     "variableWeight": true,
-    "perishableGoods": true
+    "perishableGoods": true,
+    "ordering": true
   },
   "pwa": {
     "themeColor": "#FFFFFF",
