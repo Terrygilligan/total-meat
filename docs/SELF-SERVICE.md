@@ -124,12 +124,19 @@ provision produces half-baked silos.
 3. **Billing risk — bounded by a real circuit breaker, not just alerts.**
    Budget alerts are notifications; the breaker is a billing-budget → Pub/Sub →
    control-plane hook calling `projects.disableBillingInfo` on the offending
-   silo (Blaze dies instantly; hosting keeps serving). Plus: low
-   `maxInstances` on trial projects (the fair-use mechanism), and a
-   registry-enforced **cap on concurrent live trials** sized to quota headroom
-   — no cap, no launch. Shared-pool multi-tenant trials were considered and
-   rejected: they need true brand-scoping in the platform (the exact debt GV
-   carries) and demo something that isn't the delivered product.
+   silo (Blaze dies instantly; static hosting keeps serving, the backend
+   doesn't). Two edges, both handled: (a) it's a **hammer, not a pause** — a
+   trip mid-provision is caught by the state machine (`lastError`, stays in
+   `provisioning`, no half-advance to `trial`); (b) **re-arm is manual-only** —
+   the breaker never auto-relinks billing (a runaway can't loop), every trip
+   appends a `billingTrip` event to `clients/{id}.events[]` and pages the
+   operator, who relinks via `updateBillingInfo` after review. The SA needs
+   `billing.resourceAssociations.*` (or Billing Admin on our account) — proven
+   in prerequisites. Plus: low `maxInstances` on trial projects (the fair-use
+   mechanism), and a registry-enforced **cap on concurrent live trials** sized
+   to quota headroom — no cap, no launch. Shared-pool multi-tenant trials were
+   considered and rejected: they need true brand-scoping in the platform (the
+   exact debt GV carries) and demo something that isn't the delivered product.
 4. **Deploy is async.** ~31 functions ≈ 5–10 min per silo — the UX is a
    progress page + "your shop is ready" email, not instant.
 
@@ -137,6 +144,16 @@ provision produces half-baked silos.
 
 `provisioning → trial → active` — or `trial → suspended` (hosting off at T-0)
 → `archived` (project deleted at T+7) → `deleted` (gone at T+37).
+
+**`suspended` carries a `suspendReason`, because the two ways in aren't the
+same way out:** `trial_expired` (terminal — the sweeper's archive path;
+re-entry only via payment, which is `active` on the same or a re-provisioned
+silo) vs `billing_trip` (breaker fired — re-entry is operator review → relink
+billing → back to `trial`/`active`; not the sweeper's business). A trip during
+`provisioning` never enters `suspended` at all — it stays put with
+`lastError: billing_trip`. Every transition + breaker event appends to
+`clients/{id}.events[]` — the audit trail a false positive needs for a clean
+un-stranding.
 
 Ordering matters: **the export runs before suspension** (T-1, alongside the
 final warning email carrying a download link) and writes to **control-plane
@@ -156,8 +173,10 @@ client-demand-driven.
 ## Build order
 
 0. **Prerequisites (before anything customer-facing):** file the GCP project-
-   quota increase; prove billing-account linking + `disableBillingInfo` in a
-   throwaway staging silo; verify the budget→Pub/Sub→breaker chain end-to-end.
+   quota increase; prove billing-account linking + `disableBillingInfo` +
+   relink (`updateBillingInfo`) in a throwaway staging silo, with the exact IAM
+   the SA needs (`billing.resourceAssociations.*` or Billing Admin); verify
+   the budget→Pub/Sub→breaker chain end-to-end, including a deliberate trip.
 1. **`features.ordering` + `allergens[]`** — small additive platform work
    (same pattern as Phases 1–3); unlocks catalog mode + the restaurant wedge
    and de-risks the "not just a shop" pitch. Parallel-safe with 2.
