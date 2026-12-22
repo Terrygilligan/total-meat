@@ -47,7 +47,22 @@ not code. The picker is **two axes**:
 | Fixed-price retail (shoes/hives/buckets) | `variableWeight: false`, `perishableGoods: false`, variants | variant'd products, withdrawal terms on |
 | Collectibles (stamps/coins) | retail + `stockQty: 1` culture | grade/condition as variant names |
 | Restaurant / café / takeaway | `ordering: false` (menu-only) or `ordering: true` + `variableWeight: false` (takeaway) | menu categories as categories, `allergens[]` chips |
-| Services (plumber/salon) | `ordering: false` + jobs page as quote-request intake | bookings instead of delivery |
+| Trades / services (plumber, electrician, AC tech, salon) | `ordering: true`, `variableWeight: true`, `perishableGoods: false` — or `ordering: false` + request intake for callback-only | services as catalog items (estimates), zones as coverage areas, slots as appointments |
+
+**Trades mapping — the ordering pipeline IS the tradesperson flow.** Slot
+booking = appointment windows, delivery zones = coverage areas, COD = pay on
+completion, and `variableWeight` is literally "estimate → job done → final
+invoice" (the same weigh-in screen becomes the job-completion invoice). i18n
+does the rest ("Поръчка" → "Резервация", "Доставка" → "Посещение"). Three
+intake variants, all inside existing machinery:
+
+- **Callback / quote request** (cheapest): `ordering: false`, catalog lists
+  services, intake is a public form → `serviceRequests` collection reusing the
+  `jobApplications` shape (unauthenticated callable → admin review → retention
+  purge). Small additive feature, not new architecture.
+- **Booking**: pick a service + slot → one order, COD semantics already fit.
+- **Booking-only mode** (later): checkout-lite — single service + slot in one
+  step, skipping the cart. UX variant inside the same pipeline.
 
 **Restaurant wedge:** EU FIC 1169/2011 requires allergen disclosure on menus —
 an `allergens[]` field on products (enum → localized chips, same machinery as
@@ -58,6 +73,30 @@ BG restaurants don't have today.
 catalog-only mode removes ordering routes/nav and rejects `placeOrder`
 server-side via the `orderingEnabled` settings twin; the 14-allergen enum
 lands chips on ProductPage + checkboxes in ProductsAdmin.
+
+## Preset authoring — Stitch (Google Labs) at authoring time, never runtime
+
+The `@google/stitch` CLI + SDK (auth: `STITCH_API_KEY`, `AQ…` format — not an
+OAuth code) generates UI screens from prompts → HTML + screenshots. It feeds
+two artifacts, both committed after a one-time generation:
+
+- **Preset mockups** — `preview/<vertical>/` stakeholder pages and template-
+  gallery images for the sales site. Verified 2026-12-22: a Bulgarian
+  restaurant-menu landing (Градска Къща) generated in ~4 min — hero, category
+  filter pills, dish grid with allergen chips.
+- **Theme direction** — `variants("explore color schemes")` → distilled into
+  `theme.css` tokens + `brand.json fonts`. We take the palette/type, not the
+  markup: Stitch makes designs, the platform renders sites from our React
+  components — its HTML never ships as a brand.
+
+Rule: Stitch is an **authoring-time tool** (Labs product — rate limits, could
+change/disappear). It is never called during provisioning; a preset's
+generated artifacts are committed, so a preset lives forever with zero Stitch
+dependency.
+
+CLI recipe (per preset): `stitch create project` (once) →
+`stitch create message --project <id> --wait --content "<prompt>"` →
+`stitch download screen <screen-id> --project <id>` → distill + commit.
 
 ## Data export — a dashboard button, not a feature request
 
@@ -194,6 +233,8 @@ client-demand-driven.
    after it's proven), data export.
 
 **Decided:** 14-day trial; launch templates = weighed-goods + fixed-price
-(the flag combos that already exist), restaurant next via `allergens[]`;
-brochure skipped until a prospect asks; repo layout = `apps/ops/` sibling;
-ownership = export+handover default, billing transfer optional-guided.
+(the flag combos that already exist), restaurant next via `allergens[]`,
+trades/services after that (booking mode needs only a `serviceRequests`
+intake; callback-only needs none); brochure skipped until a prospect asks;
+repo layout = `apps/ops/` sibling; ownership = export+handover default,
+billing transfer optional-guided.
