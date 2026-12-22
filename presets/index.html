@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<title>Template gallery — white-label presets</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f5f4f1; color: #1c1c1c; }
+  header { padding: 32px 40px 8px; }
+  header h1 { margin: 0 0 6px; font-size: 28px; }
+  header p { margin: 0; color: #666; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 28px; padding: 28px 40px 48px; }
+  a.card { display: block; background: #fff; border: 1px solid #e3e0da; border-radius: 12px; overflow: hidden; text-decoration: none; color: inherit; transition: box-shadow .15s; }
+  a.card:hover { box-shadow: 0 6px 24px rgba(0,0,0,.12); }
+  .thumb { height: 300px; overflow: hidden; border-bottom: 1px solid #eee; }
+  .thumb img { width: 100%; display: block; }
+  .meta { padding: 16px 20px 20px; }
+  .meta h2 { margin: 0 0 4px; font-size: 19px; }
+  .meta p { margin: 0; font-size: 14px; color: #666; }
+  .tag { display: inline-block; margin-top: 10px; font-size: 12px; background: #efe9e2; border-radius: 99px; padding: 3px 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Template gallery</h1>
+  <p>Stitch-generated preset mockups — authoring artifacts. The real site renders from the platform's components; these define palette, type and mood.</p>
+</header>
+<div class="grid">
+  <a class="card" href="restaurant-menu/mockup.html">
+    <div class="thumb"><img src="restaurant-menu/mockup.png" alt=""></div>
+    <div class="meta"><h2>Градска Къща — restaurant menu</h2><p>Catalog mode (ordering off), allergen chips, category pills</p><span class="tag">mode: catalog</span></div>
+  </a>
+  <a class="card" href="trades-service/mockup.html">
+    <div class="thumb"><img src="trades-service/mockup.png" alt=""></div>
+    <div class="meta"><h2>Майстор Плюс — trades / services</h2><p>Booking + callback intake, coverage areas, от XX € estimates</p><span class="tag">mode: booking</span></div>
+  </a>
+  <a class="card" href="retail-bee/mockup.html">
+    <div class="thumb"><img src="retail-bee/mockup.png" alt=""></div>
+    <div class="meta"><h2>Медена Ската — fixed-price retail</h2><p>Ordering on, jar-size variants, pickup point</p><span class="tag">mode: shop</span></div>
+  </a>
+  <a class="card" href="collectibles/mockup.html">
+    <div class="thumb"><img src="collectibles/mockup.png" alt=""></div>
+    <div class="meta"><h2>Фила-Колект — collectibles</h2><p>Ordering on, condition/grade badges as variants</p><span class="tag">mode: shop</span></div>
+  </a>
+</div>
+</body>
+</html>

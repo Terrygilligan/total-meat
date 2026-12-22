@@ -1,0 +1,38 @@
+# presets/ — template authoring artifacts
+
+Stitch-generated mockups per vertical preset. These are **design + sales
+assets**, not code: the storefront renders from the platform's React
+components — what transfers is palette (`theme.css`), type (`brand.json
+fonts`), hero direction, and the mockup itself as the `preview/` sales
+artifact or template-gallery image. `brands/<slug>/` remains the deployable
+preset (cloned from `brands/_template`).
+
+Each folder holds `mockup.html` (the Stitch screen, self-contained),
+`mockup.png` (thumbnail for galleries), and optionally `theme-draft.css`
+(palette/type distilled toward `theme.css`).
+
+| Folder | Vertical | Mode |
+|---|---|---|
+| `restaurant-menu/` | Restaurant / café (Градска Къща) | catalog (`ordering: false`) + `allergens[]` |
+| `trades-service/` | Plumber / electrician (Майстор Плюс) | booking + `serviceRequests` callback intake |
+| `retail-bee/` | Fixed-price retail (Медена Ската) | shop + variants + pickup |
+| `collectibles/` | Stamps / coins (Фила-Колект) | shop + `stockQty: 1` culture, grade as variant |
+
+## Regenerating / adding a preset
+
+Authoring-time only — never called during provisioning (Stitch is a Labs
+product; committed artifacts have zero runtime dependency).
+
+```bash
+export STITCH_API_KEY=AQ…            # API key (not an OAuth code)
+npx @google/stitch create message \
+  --project 15946607357404941192 --wait \
+  --content "<vertical prompt — Bulgarian text, palette, sections>"
+npx @google/stitch download screen <screen-id> --project 15946607357404941192
+# → presets/<slug>/mockup.html; screenshot via headless chrome → mockup.png
+```
+
+Notes: parallel `create message` calls hit 503s — run sequentially. Stitch
+project `15946607357404941192` ("White-Label Storefront Presets") also keeps
+the live canvases + design systems for iteration (`create message` can edit a
+screen or generate variants).

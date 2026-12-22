@@ -104,6 +104,10 @@ dependency.
 CLI recipe (per preset): `stitch create project` (once) →
 `stitch create message --project <id> --wait --content "<prompt>"` →
 `stitch download screen <screen-id> --project <id>` → distill + commit.
+Artifacts live in `presets/<slug>/` (`mockup.html` + `mockup.png` — see
+`presets/README.md`); four presets generated 2026-12-22: restaurant-menu,
+trades-service, retail-bee, collectibles (Stitch project
+`15946607357404941192`).
 
 ## Data export — a dashboard button, not a feature request
 
