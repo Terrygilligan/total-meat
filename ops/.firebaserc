@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "platform-ops-tm"
+  },
+  "targets": {}
+}

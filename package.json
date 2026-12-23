@@ -6,7 +6,8 @@
   "workspaces": [
     "apps/*",
     "packages/*",
-    "functions"
+    "functions",
+    "ops/functions"
   ],
   "scripts": {
     "dev": "npm run dev -w @totalmeat/web",
