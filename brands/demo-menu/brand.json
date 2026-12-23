@@ -1,0 +1,29 @@
+{
+  "brandId": "demo-menu",
+  "displayName": "Градска Къща",
+  "tagline": { "bg": "Домашна кухня в центъра", "en": "Home cooking in the centre" },
+  "defaultLocale": "bg",
+  "locales": ["bg", "en"],
+  "currency": "EUR",
+  "showBgnDual": false,
+  "serviceArea": "Павликени",
+  "contact": { "phone": "+359 610 5 55 55", "email": "info@gradska-kushta.example" },
+  "features": {
+    "loyalty": false,
+    "promos": false,
+    "phoneVerification": false,
+    "guestCheckout": false,
+    "adminSessionMinutes": 10,
+    "cutsDiagram": false,
+    "storeLocator": true,
+    "variableWeight": false,
+    "perishableGoods": true,
+    "ordering": false
+  },
+  "pwa": {
+    "themeColor": "#FFFFFF",
+    "backgroundColor": "#FFFFFF",
+    "shortName": "Градска Къща"
+  },
+  "firebaseProjectId": "total-meat"
+}

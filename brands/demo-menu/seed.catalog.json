@@ -1,0 +1,125 @@
+{
+  "categories": [
+    { "id": "starters", "name": { "bg": "Предястия", "en": "Starters" }, "slug": "predyastiya", "sortOrder": 0, "active": true },
+    { "id": "mains", "name": { "bg": "Основни", "en": "Mains" }, "slug": "osnovni", "sortOrder": 1, "active": true },
+    { "id": "pizza", "name": { "bg": "Пици", "en": "Pizzas" }, "slug": "pizi", "sortOrder": 2, "active": true },
+    { "id": "desserts", "name": { "bg": "Десерти", "en": "Desserts" }, "slug": "deserti", "sortOrder": 3, "active": true }
+  ],
+  "products": [
+    {
+      "categoryId": "starters",
+      "name": { "bg": "Шопска салата", "en": "Shopska salad" },
+      "description": { "bg": "Домати, краставици, печена чушка и сирене", "en": "Tomatoes, cucumbers, roasted pepper and white cheese" },
+      "pricePerUnit": 4.5, "unit": "piece",
+      "stockStatus": "in_stock", "tags": [], "sortOrder": 0,
+      "allergens": ["milk"]
+    },
+    {
+      "categoryId": "starters",
+      "name": { "bg": "Таратор", "en": "Tarator" },
+      "description": { "bg": "Студена супа от кисело мляко, краставица и орехи", "en": "Cold yoghurt soup with cucumber and walnuts" },
+      "pricePerUnit": 3.8, "unit": "piece",
+      "stockStatus": "in_stock", "tags": [], "sortOrder": 1,
+      "allergens": ["milk", "nuts"]
+    },
+    {
+      "categoryId": "starters",
+      "name": { "bg": "Пилешка супа", "en": "Chicken soup" },
+      "description": { "bg": "Домашна пилешка супа с фиде и магданоз", "en": "Homemade chicken soup with noodles and parsley" },
+      "pricePerUnit": 4.2, "unit": "piece",
+      "stockStatus": "in_stock", "tags": [], "sortOrder": 2,
+      "allergens": ["celery", "gluten"]
+    },
+    {
+      "categoryId": "mains",
+      "name": { "bg": "Свинска пържола на скара", "en": "Grilled pork chop" },
+      "description": { "bg": "Скара на жар, гарнитура по избор", "en": "Charcoal-grilled, side of your choice" },
+      "pricePerUnit": 12.9, "unit": "piece",
+      "stockStatus": "in_stock", "tags": [], "sortOrder": 0,
+      "allergens": []
+    },
+    {
+      "categoryId": "mains",
+      "name": { "bg": "Мусака", "en": "Moussaka" },
+      "description": { "bg": "Класическа мусака с кайма, картофи и заливка", "en": "Classic moussaka with mince, potatoes and topping" },
+      "pricePerUnit": 7.9, "unit": "piece",
+      "stockStatus": "in_stock", "tags": [], "sortOrder": 1,
+      "allergens": ["eggs", "milk", "celery"]
+    },
+    {
+      "categoryId": "mains",
+      "name": { "bg": "Сарми с лозови листа", "en": "Vine-leaf sarmi" },
+      "description": { "bg": "Постни сарми с ориз и подправки", "en": "Meat-free vine-leaf rolls with rice and spices" },
+      "pricePerUnit": 6.5, "unit": "piece",
+      "stockStatus": "low", "tags": [], "sortOrder": 2,
+      "allergens": []
+    },
+    {
+      "categoryId": "pizza",
+      "name": { "bg": "Пица Маргарита", "en": "Pizza Margherita" },
+      "description": { "bg": "Доматен сос, моцарела, босилек", "en": "Tomato sauce, mozzarella, basil" },
+      "pricePerUnit": 8.5, "unit": "piece",
+      "stockStatus": "in_stock", "tags": [], "sortOrder": 0,
+      "allergens": ["gluten", "milk"],
+      "variants": [
+        { "id": "v-30", "name": { "bg": "30 см", "en": "30 cm" }, "pricePerUnit": 8.5, "available": true },
+        { "id": "v-40", "name": { "bg": "40 см", "en": "40 cm" }, "pricePerUnit": 11.5, "available": true }
+      ]
+    },
+    {
+      "categoryId": "pizza",
+      "name": { "bg": "Пица Калцоне", "en": "Pizza Calzone" },
+      "description": { "bg": "Затворена пица с шунка и гъби", "en": "Folded pizza with ham and mushrooms" },
+      "pricePerUnit": 10.9, "unit": "piece",
+      "stockStatus": "in_stock", "tags": [], "sortOrder": 1,
+      "allergens": ["gluten", "milk"]
+    },
+    {
+      "categoryId": "desserts",
+      "name": { "bg": "Тирамису", "en": "Tiramisu" },
+      "description": { "bg": "Класически тирамису с маскарпоне", "en": "Classic tiramisu with mascarpone" },
+      "pricePerUnit": 5.5, "unit": "piece",
+      "stockStatus": "in_stock", "tags": [], "sortOrder": 0,
+      "allergens": ["gluten", "eggs", "milk"]
+    },
+    {
+      "categoryId": "desserts",
+      "name": { "bg": "Баклава", "en": "Baklava" },
+      "description": { "bg": "Домашна баклава с орехи и сироп", "en": "Homemade baklava with walnuts and syrup" },
+      "pricePerUnit": 4.2, "unit": "piece",
+      "stockStatus": "in_stock", "tags": [], "sortOrder": 1,
+      "allergens": ["gluten", "nuts"]
+    }
+  ],
+  "zones": [
+    { "name": "Павликени", "localities": ["Павликени", "Pavlikeni"], "postalCodes": [], "deliveryFee": 0, "minOrderValue": 0, "daysOfWeek": [], "active": true, "sortOrder": 0 }
+  ],
+  "pickupPoints": [
+    {
+      "name": { "bg": "Ресторант Градска Къща", "en": "Gradska Kashta Restaurant" },
+      "address": "ул. България 12",
+      "locality": "Павликени",
+      "lat": 43.2428,
+      "lng": 25.3147,
+      "hours": { "bg": "Всеки ден 11:00–23:00", "en": "Daily 11:00–23:00" },
+      "active": true,
+      "sortOrder": 0
+    }
+  ],
+  "settings": {
+    "shopName": "Градска Къща",
+    "phone": "+359 610 5 55 55",
+    "email": "info@gradska-kushta.example",
+    "minOrderValue": 0,
+    "variableWeight": false,
+    "orderingEnabled": false,
+    "legal": {
+      "companyName": "Градска Къща ЕООД",
+      "eik": "207000111",
+      "vatNo": "BG207000111",
+      "address": "гр. Павликени, ул. България 12"
+    }
+  },
+  "promos": [],
+  "jobs": []
+}
