@@ -1,0 +1,42 @@
+/**
+ * estate-premium — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: Wix Madefor Display, Inter.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #0F172A;
+  --bg-raised: #0F172A;
+  --bg-sunken: #131C31;
+  --bg-hover: #1E293B;
+  --surface-paper: #1E3A8A;
+  --surface-paper-ink: #DBEAFE;
+
+  --ink: #F8FAFC;
+  --ink-muted: #CBD5E1;
+  --ink-faint: #94A3B8;
+
+  --accent-primary: #2563EB;
+  --accent-primary-hover: #1e51c1;
+  --accent-primary-ink: #FFFFFF;
+
+  --accent-ember: #FBBF24;
+  --accent-ember-ink: #0F172A;
+
+  --accent-herb: #FBBF24;
+
+  --line: #334155;
+  --line-strong: #94A3B8;
+
+  --status-success: #FBBF24;
+  --status-warn: #b45309;
+  --status-error: #F87171;
+  --status-info: #2563EB;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+
+  --font-display: 'Wix Madefor Display', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}

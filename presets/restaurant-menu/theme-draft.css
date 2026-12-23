@@ -1,0 +1,42 @@
+/**
+ * restaurant-menu — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: Cormorant Garamond, Andika.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #FFF8F5;
+  --bg-raised: #FFF8F5;
+  --bg-sunken: #FFF1E9;
+  --bg-hover: #FFEADE;
+  --surface-paper: #A84126;
+  --surface-paper-ink: #FFD6CB;
+
+  --ink: #241912;
+  --ink-muted: #57423D;
+  --ink-faint: #8A726B;
+
+  --accent-primary: #882A11;
+  --accent-primary-hover: #70220e;
+  --accent-primary-ink: #FFFFFF;
+
+  --accent-ember: #5C614D;
+  --accent-ember-ink: #FFFFFF;
+
+  --accent-herb: #5C614D;
+
+  --line: #DEC0B9;
+  --line-strong: #8A726B;
+
+  --status-success: #5C614D;
+  --status-warn: #b45309;
+  --status-error: #BA1A1A;
+  --status-info: #882A11;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --font-display: 'Cormorant Garamond', sans-serif;
+  --font-body: 'Andika', 'Segoe UI', system-ui, sans-serif;
+}

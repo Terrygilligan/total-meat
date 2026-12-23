@@ -1,0 +1,42 @@
+/**
+ * florist — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: Playfair Display, Raleway.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #FFFFFF;
+  --bg-raised: #FFFFFF;
+  --bg-sunken: #F8FAFA;
+  --bg-hover: #F2F5F4;
+  --surface-paper: #FFECEF;
+  --surface-paper-ink: #650031;
+
+  --ink: #1A1C1C;
+  --ink-muted: #454747;
+  --ink-faint: #767777;
+
+  --accent-primary: #DB2777;
+  --accent-primary-hover: #b42062;
+  --accent-primary-ink: #FFFFFF;
+
+  --accent-ember: #39684A;
+  --accent-ember-ink: #FFFFFF;
+
+  --accent-herb: #39684A;
+
+  --line: #E2E2E2;
+  --line-strong: #767777;
+
+  --status-success: #39684A;
+  --status-warn: #b45309;
+  --status-error: #BA1A1A;
+  --status-info: #DB2777;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --font-display: 'Playfair Display', sans-serif;
+  --font-body: 'Raleway', 'Segoe UI', system-ui, sans-serif;
+}

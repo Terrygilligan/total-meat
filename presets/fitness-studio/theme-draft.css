@@ -1,0 +1,42 @@
+/**
+ * fitness-studio — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: Montserrat, Ubuntu.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #0F172A;
+  --bg-raised: #0F172A;
+  --bg-sunken: #141E30;
+  --bg-hover: #1E293B;
+  --surface-paper: #1F3700;
+  --surface-paper-ink: #D3FF99;
+
+  --ink: #F8FAFC;
+  --ink-muted: #CBD5E1;
+  --ink-faint: #94A3B8;
+
+  --accent-primary: #84CC16;
+  --accent-primary-hover: #6ca712;
+  --accent-primary-ink: #0F172A;
+
+  --accent-ember: #38BDF8;
+  --accent-ember-ink: #0F172A;
+
+  --accent-herb: #38BDF8;
+
+  --line: #334155;
+  --line-strong: #94A3B8;
+
+  --status-success: #38BDF8;
+  --status-warn: #b45309;
+  --status-error: #F87171;
+  --status-info: #84CC16;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+
+  --font-display: 'Montserrat', sans-serif;
+  --font-body: 'Ubuntu', 'Segoe UI', system-ui, sans-serif;
+}

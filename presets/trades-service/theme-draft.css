@@ -1,0 +1,42 @@
+/**
+ * trades-service — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: Mulish.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #F8F9FF;
+  --bg-raised: #F8F9FF;
+  --bg-sunken: #EFF4FF;
+  --bg-hover: #E5EEFF;
+  --surface-paper: #1D4ED8;
+  --surface-paper-ink: #CAD3FF;
+
+  --ink: #0B1C30;
+  --ink-muted: #434655;
+  --ink-faint: #747686;
+
+  --accent-primary: #0037B0;
+  --accent-primary-hover: #002d90;
+  --accent-primary-ink: #FFFFFF;
+
+  --accent-ember: #515F74;
+  --accent-ember-ink: #FFFFFF;
+
+  --accent-herb: #515F74;
+
+  --line: #C4C5D7;
+  --line-strong: #747686;
+
+  --status-success: #515F74;
+  --status-warn: #b45309;
+  --status-error: #BA1A1A;
+  --status-info: #0037B0;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --font-display: 'Mulish', sans-serif;
+  --font-body: 'Mulish', 'Segoe UI', system-ui, sans-serif;
+}

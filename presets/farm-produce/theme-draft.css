@@ -1,0 +1,42 @@
+/**
+ * farm-produce — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: PT Serif, PT Sans.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #F8FAF4;
+  --bg-raised: #F8FAF4;
+  --bg-sunken: #F2F4EF;
+  --bg-hover: #EDEEE9;
+  --surface-paper: #346945;
+  --surface-paper-ink: #ACE6B9;
+
+  --ink: #191C19;
+  --ink-muted: #414941;
+  --ink-faint: #717971;
+
+  --accent-primary: #1A512F;
+  --accent-primary-hover: #154227;
+  --accent-primary-ink: #FFFFFF;
+
+  --accent-ember: #81542B;
+  --accent-ember-ink: #FFFFFF;
+
+  --accent-herb: #81542B;
+
+  --line: #C0C9BF;
+  --line-strong: #717971;
+
+  --status-success: #81542B;
+  --status-warn: #b45309;
+  --status-error: #BA1A1A;
+  --status-info: #1A512F;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+
+  --font-display: 'PT Serif', sans-serif;
+  --font-body: 'PT Sans', 'Segoe UI', system-ui, sans-serif;
+}

@@ -1,0 +1,42 @@
+/**
+ * retail-bee — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: Cormorant Garamond, PT Sans.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #FFF8F5;
+  --bg-raised: #FFF8F5;
+  --bg-sunken: #FCF2EB;
+  --bg-hover: #F6ECE6;
+  --surface-paper: #B45309;
+  --surface-paper-ink: #FFF1EB;
+
+  --ink: #1F1B17;
+  --ink-muted: #564338;
+  --ink-faint: #897267;
+
+  --accent-primary: #903F00;
+  --accent-primary-hover: #763400;
+  --accent-primary-ink: #FFFFFF;
+
+  --accent-ember: #5A6240;
+  --accent-ember-ink: #FFFFFF;
+
+  --accent-herb: #5A6240;
+
+  --line: #DDC1B3;
+  --line-strong: #897267;
+
+  --status-success: #5A6240;
+  --status-warn: #b45309;
+  --status-error: #BA1A1A;
+  --status-info: #903F00;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --font-display: 'Cormorant Garamond', sans-serif;
+  --font-body: 'PT Sans', 'Segoe UI', system-ui, sans-serif;
+}

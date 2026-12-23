@@ -61,6 +61,10 @@ intake variants, all inside existing machinery:
   `jobApplications` shape (unauthenticated callable → admin review → retention
   purge). Small additive feature, not new architecture.
 - **Booking**: pick a service + slot → one order, COD semantics already fit.
+  Calendar UI exists — VetCarePro's `VetCalendar` (vetcarepros.com) is the
+  slot-grid pattern to port for dental/salon/fitness/trades presets. Treat
+  it as a shared module (per the write-once-deploy-many rule), not a
+  per-preset rebuild — the slots/`generateSlots` backend is already there.
 - **Booking-only mode** (later): checkout-lite — single service + slot in one
   step, skipping the cart. UX variant inside the same pipeline.
 

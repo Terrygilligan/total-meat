@@ -1,0 +1,42 @@
+/**
+ * bakery — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: PT Serif, PT Sans.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #FFF8F5;
+  --bg-raised: #FFF8F5;
+  --bg-sunken: #FFF1EA;
+  --bg-hover: #FAEBE4;
+  --surface-paper: #8C4A19;
+  --surface-paper-ink: #FFC9A8;
+
+  --ink: #211A16;
+  --ink-muted: #53433A;
+  --ink-faint: #867369;
+
+  --accent-primary: #6F3302;
+  --accent-primary-hover: #5b2a02;
+  --accent-primary-ink: #FFFFFF;
+
+  --accent-ember: #7B563F;
+  --accent-ember-ink: #FFFFFF;
+
+  --accent-herb: #7B563F;
+
+  --line: #D9C2B6;
+  --line-strong: #867369;
+
+  --status-success: #7B563F;
+  --status-warn: #b45309;
+  --status-error: #BA1A1A;
+  --status-info: #6F3302;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+
+  --font-display: 'PT Serif', sans-serif;
+  --font-body: 'PT Sans', 'Segoe UI', system-ui, sans-serif;
+}

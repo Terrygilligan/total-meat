@@ -1,0 +1,42 @@
+/**
+ * beauty-salon — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: Playfair Display, Raleway.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #FFF8F7;
+  --bg-raised: #FFF8F7;
+  --bg-sunken: #FEF1F1;
+  --bg-hover: #F8EBEB;
+  --surface-paper: #9E5B66;
+  --surface-paper-ink: #FFEFF0;
+
+  --ink: #201A1B;
+  --ink-muted: #524345;
+  --ink-faint: #857374;
+
+  --accent-primary: #81434E;
+  --accent-primary-hover: #6a3740;
+  --accent-primary-ink: #FFFFFF;
+
+  --accent-ember: #755A31;
+  --accent-ember-ink: #FFFFFF;
+
+  --accent-herb: #755A31;
+
+  --line: #D7C1C3;
+  --line-strong: #857374;
+
+  --status-success: #755A31;
+  --status-warn: #b45309;
+  --status-error: #BA1A1A;
+  --status-info: #81434E;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+
+  --font-display: 'Playfair Display', sans-serif;
+  --font-body: 'Raleway', 'Segoe UI', system-ui, sans-serif;
+}

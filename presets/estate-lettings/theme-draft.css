@@ -1,0 +1,42 @@
+/**
+ * estate-lettings — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: Wix Madefor Display, Inter.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #F8FAFC;
+  --bg-raised: #F8FAFC;
+  --bg-sunken: #F1F5F9;
+  --bg-hover: #E2E8F0;
+  --surface-paper: #CCFBF1;
+  --surface-paper-ink: #003732;
+
+  --ink: #0B1C30;
+  --ink-muted: #3D4947;
+  --ink-faint: #64748B;
+
+  --accent-primary: #0F766E;
+  --accent-primary-hover: #0c615a;
+  --accent-primary-ink: #FFFFFF;
+
+  --accent-ember: #3F6A00;
+  --accent-ember-ink: #FFFFFF;
+
+  --accent-herb: #3F6A00;
+
+  --line: #CBD5E1;
+  --line-strong: #64748B;
+
+  --status-success: #3F6A00;
+  --status-warn: #b45309;
+  --status-error: #BA1A1A;
+  --status-info: #0F766E;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+
+  --font-display: 'Wix Madefor Display', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}

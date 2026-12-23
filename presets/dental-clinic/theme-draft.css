@@ -1,0 +1,42 @@
+/**
+ * dental-clinic — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: Manrope, Inter.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #FFFFFF;
+  --bg-raised: #FFFFFF;
+  --bg-sunken: #F8FDFF;
+  --bg-hover: #EDF1F7;
+  --surface-paper: #E5F2FF;
+  --surface-paper-ink: #001E2F;
+
+  --ink: #171C20;
+  --ink-muted: #42474C;
+  --ink-faint: #73787D;
+
+  --accent-primary: #006591;
+  --accent-primary-hover: #005377;
+  --accent-primary-ink: #FFFFFF;
+
+  --accent-ember: #00687A;
+  --accent-ember-ink: #FFFFFF;
+
+  --accent-herb: #00687A;
+
+  --line: #DAE4EE;
+  --line-strong: #73787D;
+
+  --status-success: #00687A;
+  --status-warn: #b45309;
+  --status-error: #BA1A1A;
+  --status-info: #006591;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --font-display: 'Manrope', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
