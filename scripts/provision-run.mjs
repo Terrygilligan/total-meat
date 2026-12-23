@@ -15,8 +15,7 @@
  *
  * Retry/resume: re-running picks up at the last successful provisioningStep.
  */
-import { FileStore, FirestoreStore, provision } from './provisioner/machine.mjs';
-import { api } from './provisioner/lib/gcp.mjs';
+import { FileStore, FirestoreStore, provision, opsDb } from './provisioner/machine.mjs';
 
 const args = process.argv.slice(2);
 const OPS_PROJECT = args.includes('--ops') ? args[args.indexOf('--ops') + 1] : 'platform-ops-tm';
@@ -38,54 +37,34 @@ function specFromLocal(json) {
 }
 
 async function specFromRegistry(clientId) {
-  const doc = await api(`https://firestore.googleapis.com/v1/projects/${OPS_PROJECT}/databases/(default)/documents/clients/${clientId}`);
-  const f = doc.fields;
-  const str = (k) => f[k]?.stringValue || '';
+  const snap = await opsDb(OPS_PROJECT).collection('clients').doc(clientId).get();
+  const f = snap.data() || {};
   return {
-    slug: str('slug'),
-    projectId: str('projectId'),
-    siteId: str('siteId') || str('slug'),
-    displayName: str('displayName'),
-    ownerEmail: str('ownerEmail'),
-    presetId: str('presetId') || null,
-    preset: f.preset?.mapValue?.fields ? decodeFields(f.preset.mapValue.fields) : {},
-    maxInstances: f.maxInstances?.integerValue ? Number(f.maxInstances.integerValue) : 3,
+    slug: f.slug,
+    projectId: f.projectId,
+    siteId: f.siteId || f.slug,
+    displayName: f.displayName,
+    ownerEmail: f.ownerEmail,
+    presetId: f.presetId || null,
+    preset: f.spec || {},
+    maxInstances: f.maxInstances ?? 3,
   };
 }
 
-function decodeFields(fields) {
-  const out = {};
-  for (const [k, v] of Object.entries(fields || {})) {
-    out[k] = v.stringValue ?? v.booleanValue ?? (v.integerValue ? Number(v.integerValue) : undefined) ??
-      (v.mapValue ? decodeFields(v.mapValue.fields) : undefined) ??
-      (v.arrayValue ? (v.arrayValue.values || []).map((x) => x.stringValue ?? (x.mapValue ? decodeFields(x.mapValue.fields) : undefined)) : undefined);
-  }
-  return out;
-}
-
 async function claimLease(clientId) {
-  const base = `https://firestore.googleapis.com/v1/projects/${OPS_PROJECT}/databases/(default)/documents/clients/${clientId}`;
-  const exp = new Date(Date.now() + LEASE_MS).toISOString();
-  await api(base + '?updateMask.fieldPaths=leaseExpiresAt&updateMask.fieldPaths=status', {
-    method: 'PATCH',
-    body: { fields: { leaseExpiresAt: { timestampValue: exp }, status: { stringValue: 'provisioning' } } },
+  await opsDb(OPS_PROJECT).collection('clients').doc(clientId).update({
+    leaseExpiresAt: new Date(Date.now() + LEASE_MS),
+    status: 'provisioning',
   });
 }
 
 async function findWork() {
-  // registry query: clients where status == 'provisioning'
-  const q = await api(`https://firestore.googleapis.com/v1/projects/${OPS_PROJECT}/databases/(default)/documents:runQuery`, {
-    method: 'POST',
-    body: {
-      structuredQuery: {
-        from: [{ collectionId: 'clients' }],
-        where: { fieldFilter: { field: { fieldPath: 'status' }, op: 'EQUAL', value: { stringValue: 'provisioning' } } },
-        limit: 1,
-      },
-    },
-  });
-  const hit = (q || []).find((r) => r.document);
-  return hit ? hit.document.name.split('/').pop() : null;
+  const snap = await opsDb(OPS_PROJECT)
+    .collection('clients')
+    .where('status', '==', 'provisioning')
+    .limit(1)
+    .get();
+  return snap.empty ? null : snap.docs[0].id;
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

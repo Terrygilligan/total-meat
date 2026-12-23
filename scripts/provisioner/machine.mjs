@@ -34,37 +34,42 @@ export class FileStore {
   }
 }
 
-// clients/{id} on platform-ops via Firestore REST (same OAuth token).
-function fsValue(v) {
-  if (v == null) return { nullValue: null };
-  if (typeof v === 'string') return { stringValue: v };
-  if (typeof v === 'boolean') return { booleanValue: v };
-  if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
-  if (Array.isArray(v)) return { arrayValue: { values: v.map(fsValue) } };
-  return { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fsValue(x)])) } };
+// clients/{id} on platform-ops via firebase-admin (ADC). Registry rules deny
+// all client-side writes — the runner is a privileged actor, not a user.
+import { applicationDefault, getApps, initializeApp } from 'firebase-admin/app';
+import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+
+let _db;
+export function opsDb(opsProject = 'platform-ops-tm') {
+  if (!_db) {
+    if (!getApps().length) initializeApp({ credential: applicationDefault(), projectId: opsProject });
+    _db = getFirestore();
+  }
+  return _db;
 }
+
 export class FirestoreStore {
   constructor(clientId, opsProject = 'platform-ops-tm') {
     this.clientId = clientId;
-    this.base = `https://firestore.googleapis.com/v1/projects/${opsProject}/databases/(default)/documents/clients/${clientId}`;
+    this.ref = opsDb(opsProject).collection('clients').doc(clientId);
+  }
+  async load() {
+    const snap = await this.ref.get();
+    this.data = snap.exists ? snap.data() : {};
+    return this.data;
   }
   async checkpoint(step, extra = {}, ctx) {
-    const fields = { provisioningStep: { stringValue: step }, lastError: { nullValue: null }, updatedAt: { timestampValue: new Date().toISOString() } };
+    const patch = { provisioningStep: step, lastError: null, updatedAt: FieldValue.serverTimestamp(), ...extra };
     if (ctx) {
-      const snap = Object.fromEntries(Object.entries(ctx).filter(([k, v]) => k !== 'log' && typeof v !== 'function'));
-      fields.ctx = fsValue(snap);
+      patch.ctx = Object.fromEntries(Object.entries(ctx).filter(([k, v]) => k !== 'log' && typeof v !== 'function'));
     }
-    for (const [k, v] of Object.entries(extra)) fields[k] = { stringValue: String(v) };
-    await api(this.base + '?' + Object.keys(fields).map((f) => `updateMask.fieldPaths=${f}`).join('&'), {
-      method: 'PATCH',
-      body: { fields },
-    });
+    await this.ref.update(patch);
+    this.data = { ...this.data, ...patch };
   }
   async fail(step, err) {
-    await api(this.base + '?updateMask.fieldPaths=lastError&updateMask.fieldPaths=failedStep', {
-      method: 'PATCH',
-      body: { fields: { lastError: { stringValue: String(err?.message || err).slice(0, 500) }, failedStep: { stringValue: step } } },
-    }).catch(() => {});
+    await this.ref
+      .update({ lastError: String(err?.message || err).slice(0, 500), failedStep: step })
+      .catch(() => {});
   }
 }
 
@@ -73,6 +78,7 @@ const ORDER = Object.keys(STEPS); // index.mjs exports STEPS as ordered map
 export async function provision(ctx, store) {
   // hydrate ctx from the checkpointed snapshot so a resumed process has the
   // outputs of steps it skipped (webConfig, siteId, projectNumber, …)
+  if (store.load) await store.load();
   if (store.data?.ctx) Object.assign(ctx, store.data.ctx);
   const startIdx = store.data?.provisioningStep
     ? Math.min(ORDER.indexOf(store.data.provisioningStep) + 1, ORDER.length)
