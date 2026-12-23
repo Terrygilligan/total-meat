@@ -127,5 +127,11 @@ export async function deploySilo(ctx) {
       await new Promise((r) => setTimeout(r, 90_000));
     }
   }
-  throw new Error(`firebase deploy ${projectId} failed after 3 attempts`);
+  // The failing function names are in the deploy output above (stdio: inherit)
+  // — surface them in the error so a stuck IAM/Eventarc permission isn't opaque.
+  throw new Error(
+    `firebase deploy ${projectId} failed after 3 attempts — ` +
+      `check deploy output above for the exact trigger(s) still failing ` +
+      `(usually Eventarc Service Agent IAM on sendMail/onOrderWritten)`,
+  );
 }

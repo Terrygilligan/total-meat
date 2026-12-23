@@ -15,7 +15,7 @@
  *
  * Retry/resume: re-running picks up at the last successful provisioningStep.
  */
-import { FileStore, FirestoreStore, provision, opsDb } from './provisioner/machine.mjs';
+import { FileStore, FirestoreStore, provision, runLifecycle, opsDb } from './provisioner/machine.mjs';
 
 const args = process.argv.slice(2);
 const OPS_PROJECT = args.includes('--ops') ? args[args.indexOf('--ops') + 1] : 'platform-ops-tm';
@@ -82,8 +82,9 @@ if (args.includes('--local')) {
   const interval = Number(args[args.indexOf('--interval') + 1] || 20) * 1000;
   console.log(`watching ${OPS_PROJECT} for provisioning clients (every ${interval / 1000}s)…`);
   for (;;) {
+    let id = null;
     try {
-      const id = await findWork();
+      id = await findWork();
       if (id) {
         console.log(`claimed ${id}`);
         const ctx = await specFromRegistry(id);
@@ -94,10 +95,33 @@ if (args.includes('--local')) {
       }
     } catch (e) {
       console.error('run failed:', e.message);
+      // Fail closed: mark the client failed so the next poll doesn't
+      // re-claim and loop forever on a wedged provision. A human (or a
+      // retry callable) flips it back to 'provisioning' to retry.
+      if (id) {
+        await opsDb(OPS_PROJECT)
+          .collection('clients')
+          .doc(id)
+          .update({ status: 'failed', leaseExpiresAt: null })
+          .catch(() => {});
+      }
       await sleep(interval);
     }
   }
+} else if (args.includes('--teardown')) {
+  // Teardown a silo — export → suspend → archive, checkpointed.
+  //   --teardown <clientId>          registry-driven (statuses written back)
+  //   --teardown --local <json>      direct on a spec (slug + projectId)
+  if (args.includes('--local')) {
+    const ctx = specFromLocal(args[args.indexOf('--local') + 1]);
+    await runLifecycle(ctx, new FileStore(ctx.slug));
+  } else {
+    const id = args[args.indexOf('--teardown') + 1];
+    const ctx = await specFromRegistry(id);
+    ctx.slug = id;
+    await runLifecycle(ctx, new FirestoreStore(id, OPS_PROJECT));
+  }
 } else {
-  console.error('usage: provision-run.mjs --local <json> | --client <id> | --watch');
+  console.error('usage: provision-run.mjs --local <json> | --client <id> | --watch | --teardown <id|--local json>');
   process.exit(1);
 }

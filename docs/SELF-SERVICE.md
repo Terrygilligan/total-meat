@@ -125,10 +125,17 @@ parallel so the custom theme costs zero extra wall-clock:
 
 ```
 describe business ─┬→ Gemini draft (content+config)      ~3s
-                   ├→ Stitch theme generation            ~4min (parallel)
-                   ├→ silo provisioning (project→deploy) ~10-15min
-                   └→ review: config + mockup → approve → deploy
+                   ├→ Stitch theme generation            ~4min
+                   └→ review: draft config + mockup ─────┐
+                                                         ↓ on Approve ONLY
+                    silo provisioning (project→deploy→seed) ~10-15min
 ```
+
+**Provision AFTER approve** (2026-12-23): provisioning is *not* parallel
+to generation — kicking off a GCP project for every window-shopper would
+churn abandoned projects and burn project-creation quota. Gemini+Stitch
+produce the reviewable mockup; the silo is created only once the owner
+approves. Total wall-clock from signup ≈ 4min + 15min ≈ 20min.
 
 Two generation engines, two different jobs (decided 2026-12-23):
 

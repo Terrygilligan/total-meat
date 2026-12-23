@@ -98,10 +98,10 @@ function checkProject(PROJECT) {
         continue;
       }
       const ann = (((d.data.spec || {}).template || {}).metadata || {}).annotations || {};
-      const minScale = ann['autoscaling.knative.dev/minScale'];
+      const minScale = Number(ann['autoscaling.knative.dev/minScale'] || 0);
       const cpuAlways = ann['run.googleapis.com/cpu-throttling'] === 'false';
-      report(`  ${name}`, !minScale && !cpuAlways,
-        `${minScale ? `minScale=${minScale} (bills idle!) ` : ''}${cpuAlways ? 'cpu-always-allocated (bills idle!)' : ''}` || 'scale-to-zero');
+      report(`  ${name}`, minScale === 0 && !cpuAlways,
+        `${minScale > 0 ? `minScale=${minScale} (bills idle!) ` : ''}${cpuAlways ? 'cpu-always-allocated (bills idle!)' : ''}` || 'scale-to-zero');
     }
   }
 

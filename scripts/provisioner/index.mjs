@@ -7,6 +7,7 @@ import { createHostingSite, createWebApp, configureAuth } from './steps/firebase
 import { createStorage } from './steps/storage.mjs';
 import { scaffoldBrand, buildWeb, writeDeployConfig, deploySilo } from './steps/brand-build.mjs';
 import { seedBrand, fixIam, capInstances, setArPolicy, verifyLive } from './steps/post-deploy.mjs';
+import { exportSilo, suspendSilo, archiveSilo } from './steps/lifecycle.mjs';
 
 export const STEPS = {
   createProject,
@@ -30,4 +31,11 @@ export const STEPS = {
   capInstances,      // trial blast-radius cap
   setArPolicy,
   verifyLive,
+};
+
+// Teardown order — export is a hard gate before anything destructive.
+export const LIFECYCLE_STEPS = {
+  exportSilo,   // dump → control-plane archive bucket + manifest, verified
+  suspendSilo,  // hosting off (idempotent — gone site = success)
+  archiveSilo,  // delete project (fail-closed: requires verified export)
 };

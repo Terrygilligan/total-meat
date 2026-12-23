@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { api } from './lib/gcp.mjs';
-import { STEPS } from './index.mjs';
+import { STEPS, LIFECYCLE_STEPS } from './index.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const stateDir = join(root, '.provision-state');
@@ -61,7 +61,9 @@ export class FirestoreStore {
   async checkpoint(step, extra = {}, ctx) {
     const patch = { provisioningStep: step, lastError: null, updatedAt: FieldValue.serverTimestamp(), ...extra };
     if (ctx) {
-      patch.ctx = Object.fromEntries(Object.entries(ctx).filter(([k, v]) => k !== 'log' && typeof v !== 'function'));
+      // JSON round-trip drops undefined fields — Firestore rejects them
+      const snap = Object.fromEntries(Object.entries(ctx).filter(([k, v]) => k !== 'log' && typeof v !== 'function'));
+      patch.ctx = JSON.parse(JSON.stringify(snap));
     }
     await this.ref.update(patch);
     this.data = { ...this.data, ...patch };
@@ -80,9 +82,11 @@ export async function provision(ctx, store) {
   // outputs of steps it skipped (webConfig, siteId, projectNumber, …)
   if (store.load) await store.load();
   if (store.data?.ctx) Object.assign(ctx, store.data.ctx);
-  const startIdx = store.data?.provisioningStep
-    ? Math.min(ORDER.indexOf(store.data.provisioningStep) + 1, ORDER.length)
-    : 0;
+  const startIdx = store.data?.provisioningStep === 'done'
+    ? ORDER.length
+    : store.data?.provisioningStep
+      ? Math.min(ORDER.indexOf(store.data.provisioningStep) + 1, ORDER.length)
+      : 0;
   const log = (m) => console.log(`[${ctx.projectId || ctx.slug}] ${m}`);
   ctx.log = ctx.log || log;
   // Stamp the repo SHA the silo is built from — fleet drift becomes a
@@ -107,6 +111,50 @@ export async function provision(ctx, store) {
       throw err;
     }
   }
-  await store.checkpoint('done', { siteUrl: ctx.siteUrl || '' }, ctx);
+  // Flip the registry out of 'provisioning' and release the lease — without
+  // this, the watcher's status='provisioning' query re-claims a live silo
+  // and re-runs the whole pipeline forever.
+  await store.checkpoint(
+    'done',
+    {
+      siteUrl: ctx.siteUrl || '',
+      status: 'live',
+      liveAt: new Date().toISOString(),
+      leaseExpiresAt: null,
+    },
+    ctx,
+  );
   ctx.log('provisioning complete');
+}
+
+// Teardown pipeline — export → suspend → archive. Same checkpoint/resume
+// contract as provision(): safe to re-run, refuses to skip the export gate.
+export async function runLifecycle(ctx, store) {
+  if (store.load) await store.load();
+  if (store.data?.ctx) Object.assign(ctx, store.data.ctx);
+  const ORDER = Object.keys(LIFECYCLE_STEPS);
+  const startIdx = store.data?.lifecycleStep
+    ? Math.min(ORDER.indexOf(store.data.lifecycleStep) + 1, ORDER.length)
+    : 0;
+  ctx.log = ctx.log || ((m) => console.log(`[${ctx.projectId || ctx.slug}] ${m}`));
+  ctx.log(`lifecycle from step ${startIdx}/${ORDER.length} (${ORDER[startIdx] || 'done'})`);
+  for (let i = startIdx; i < ORDER.length; i++) {
+    const name = ORDER[i];
+    try {
+      await LIFECYCLE_STEPS[name](ctx);
+      // lifecycleStep rides inside the checkpoint so FileStore persists it
+      // too — otherwise a local teardown can't resume past a restart.
+      const extra = {
+        lifecycleStep: name,
+        ...(name === 'suspendSilo' ? { status: 'suspended', suspendReason: 'trial_expired' } : {}),
+        ...(name === 'archiveSilo' ? { status: 'archived' } : {}),
+      };
+      await store.checkpoint(`lifecycle:${name}`, extra, ctx);
+    } catch (err) {
+      await store.fail(`lifecycle:${name}`, err);
+      ctx.log(`FAILED at ${name}: ${err.message}`);
+      throw err;
+    }
+  }
+  ctx.log('lifecycle complete — silo gone, export retained');
 }
