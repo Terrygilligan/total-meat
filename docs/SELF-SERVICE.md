@@ -1,6 +1,9 @@
 # Self-service onboarding spec — the control plane
 
-Status: **spec** (2026-12-22). Extends `WHITELABEL.md` — the commercial model is
+Status: **spec → partially built** (2026-12-22; ops console + callables
+shipped 2026-12-23 — `apps/ops` live at https://platform-ops.web.app,
+`generateSiteDraft` deployed but blocked on Vertex GenAI provisioning;
+see `docs/handover/OPS-FRONTEND.md` status banner). Extends `WHITELABEL.md` — the commercial model is
 unchanged (setup fee + annual care), but onboarding shifts from high-touch
 (2–3 day runbook) to **self-service trials**: sign up, get a live shop in
 ~10 minutes, pay to keep it or let it expire. The `C:\old apps\webhosting`

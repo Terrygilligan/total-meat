@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-*/
+hosting-public/
 functions/lib/
 *.log
 .env

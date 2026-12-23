@@ -48,6 +48,14 @@ export async function scaffoldBrand(ctx) {
     cpSync(join(presetDir, 'theme-draft.css'), join(dest, 'theme.css'));
     ctx.log('preset theme applied');
   }
+  // Generated-theme override (describe-my-business path): spec.themeCss is a
+  // :root{} var block appended AFTER the base theme — later equal-specificity
+  // rules win, so the generated palette overrides without rewriting the file.
+  if (preset.themeCss) {
+    const { appendFileSync } = await import('node:fs');
+    appendFileSync(join(dest, 'theme.css'), `\n/* generated theme */\n${preset.themeCss}\n`);
+    ctx.log('generated theme overlay applied');
+  }
   if (ctx.presetId && existsSync(join(presetDir, 'i18n'))) {
     cpSync(join(presetDir, 'i18n'), join(dest, 'i18n'), { recursive: true });
   }

@@ -7,6 +7,8 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { verifyTurnstile } from '../lib/turnstile.js';
 import { clientsCol, countActive, getClient, transition } from '../lib/registry.js';
 import { brevoKey } from '../lib/mail.js';
+import { requireVerified } from '../lib/auth.js';
+import { z } from 'zod';
 
 const REGION = 'europe-west3';
 const MAX_ACTIVE = 5; // concurrent provisioning/trial/active cap (v0)
@@ -22,13 +24,15 @@ const slugify = (s: string) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 30);
 
-function requireVerified(request: { auth?: { uid?: string; token?: Record<string, unknown> } }): string {
-  const auth = request.auth;
-  if (!auth?.uid) throw new HttpsError('unauthenticated', 'sign in first');
-  if (auth.token?.email_verified !== true)
-    throw new HttpsError('failed-precondition', 'verify your email first');
-  return auth.uid;
-}
+// Loose structural cap on client-supplied generated seeds — the full seed
+// schema lives in the seed pipeline; this just rejects pathological payloads
+// (it's the caller's own silo, but unbounded docs cost real write volume).
+const seedLite = z
+  .object({
+    categories: z.array(z.record(z.string(), z.unknown())).max(50).optional(),
+    products: z.array(z.record(z.string(), z.unknown())).max(200).optional(),
+  })
+  .passthrough();
 
 interface StartData {
   displayName?: string;
@@ -36,6 +40,8 @@ interface StartData {
   presetId?: string;
   brandJson?: Record<string, unknown>;
   settings?: Record<string, unknown>;
+  themeCss?: string;   // generated :root{} override block (describe path)
+  seed?: Record<string, unknown>; // generated seed.catalog.json content
   turnstileToken?: string;
   design?: { kind: 'preset' | 'generate'; prompt?: string };
 }
@@ -63,6 +69,9 @@ export const startProvisioning = onCall(
     if ((await countActive()) >= MAX_ACTIVE)
       throw new HttpsError('resource-exhausted', 'trial capacity reached — try again later');
 
+    if (data.seed && !seedLite.safeParse(data.seed).success)
+      throw new HttpsError('invalid-argument', 'seed payload rejected');
+
     // create() = atomic uniqueness on the slug doc id
     try {
       await clientsCol()
@@ -74,7 +83,12 @@ export const startProvisioning = onCall(
           ownerUid: uid,
           ownerEmail: email,
           presetId,
-          spec: { brandJson: data.brandJson || {}, settings: data.settings || {} },
+          spec: {
+            brandJson: data.brandJson || {},
+            settings: data.settings || {},
+            ...(data.themeCss ? { themeCss: data.themeCss.slice(0, 20_000) } : {}),
+            ...(data.seed ? { seed: data.seed } : {}),
+          },
           design: data.design || { kind: 'preset' },
           status: 'provisioning',
           provisioningStep: 'queued',

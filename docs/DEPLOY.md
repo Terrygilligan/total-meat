@@ -126,3 +126,41 @@ Early-erasure requests are handled by staff in Admin → Jobs → Applications �
 `dailySlotRollover` purges expired `jobApplications` plus `mail/` docs whose
 `expiresAt` has passed — that field is only set on applicant-notification
 mail today.
+
+## Ops control plane — `platform-ops-tm` project
+
+Self-service signup surface: `apps/ops` (vite+react) → Firebase Hosting site
+`platform-ops` (https://platform-ops.web.app) + `ops/functions` (5 callables +
+`dailyClientSweep` scheduler, europe-west3). Separate firebase workspace —
+deploy from `ops/`:
+
+    firebase deploy --project platform-ops-tm            # all targets
+    firebase deploy --only functions --project platform-ops-tm
+    firebase deploy --only hosting --project platform-ops-tm
+
+Hosting quirk: `public` must live inside `ops/`, so predeploy runs the
+`apps/ops` build then `scripts/sync-ops-dist.mjs` copies `apps/ops/dist` →
+`ops/hosting-public` (gitignored).
+
+Params/secrets on `ops/functions`:
+
+- `.env` — `MAIL_FROM`, `DRAFT_MODEL` (`gemini-2.5-flash-lite`),
+  `DRAFT_LOCATION` (`europe-west4`; ew3's publisher catalog lacks flash-lite).
+- `.env.local` — same params for emulator runs (unresolved defineStrings
+  block forever on a stdin prompt in non-TTY shells).
+- Secret Manager — `TURNSTILE_SECRET_KEY`, `BREVO_API_KEY` (placeholders
+  until public launch; `.secret.local` carries the CF always-pass test key —
+  never upload it as a real secret).
+
+`generateSiteDraft` prerequisites on platform-ops-tm:
+`aiplatform.googleapis.com` enabled, `roles/aiplatform.user` on
+`866614126936-compute@developer.gserviceaccount.com`,
+`roles/aiplatform.serviceAgent` on
+`service-866614126936@gcp-sa-aiplatform.iam.gserviceaccount.com`
+(`generateServiceIdentity` creates the agent but does NOT auto-bind the role
+— bind it via setIamPolicy). Even then, fresh projects get persistent
+`Publisher model ... does not have access` 404s until Google's GenAI
+provisioning completes — triggered by a first Vertex AI Studio console
+visit on the project, or by propagation over hours. Verify with
+`scripts/ops-e2e-test.mjs` (step 12 = the live draft call) or
+`scripts/check-ops-iam.mjs` (invoker + OPTIONS audit).

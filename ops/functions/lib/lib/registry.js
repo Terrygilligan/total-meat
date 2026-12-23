@@ -17,7 +17,7 @@ export async function transition(id, patch, event) {
 }
 export async function countActive() {
     const snap = await clientsCol()
-        .where('status', 'in', ['provisioning', 'trial', 'active'])
+        .where('status', 'in', ['provisioning', 'trial', 'live', 'active'])
         .get();
     return snap.size;
 }

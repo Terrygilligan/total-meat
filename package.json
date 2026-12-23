@@ -11,8 +11,9 @@
   ],
   "scripts": {
     "dev": "npm run dev -w @totalmeat/web",
-    "build": "npm run build -w @totalmeat/web && npm run build -w functions",
-    "typecheck": "npm run typecheck -w @totalmeat/web && npm run typecheck -w functions",
+    "dev:ops": "npm run dev -w @totalmeat/ops",
+    "build": "npm run build -w @totalmeat/web && npm run build -w functions && npm run build -w @totalmeat/ops",
+    "typecheck": "npm run typecheck -w @totalmeat/web && npm run typecheck -w functions && npm run typecheck -w @totalmeat/ops",
     "emulators": "firebase emulators:start",
     "deploy": "firebase deploy --project total-meat",
     "deploy:rules": "firebase deploy --project total-meat --only firestore:rules,storage:rules,firestore:indexes",

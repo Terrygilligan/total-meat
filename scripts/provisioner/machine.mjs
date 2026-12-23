@@ -113,13 +113,18 @@ export async function provision(ctx, store) {
   }
   // Flip the registry out of 'provisioning' and release the lease — without
   // this, the watcher's status='provisioning' query re-claims a live silo
-  // and re-runs the whole pipeline forever.
+  // and re-runs the whole pipeline forever. Status 'trial' (not 'live') —
+  // the sweeper only advances 'trial' docs and countActive caps
+  // provisioning/trial/active; 'live' would strand the lifecycle AND dodge
+  // the cap. trialEndsAt seeds the 14-day trial clock the sweeper warns on.
+  const liveAt = new Date();
   await store.checkpoint(
     'done',
     {
       siteUrl: ctx.siteUrl || '',
-      status: 'live',
-      liveAt: new Date().toISOString(),
+      status: 'trial',
+      liveAt: liveAt.toISOString(),
+      trialEndsAt: new Date(liveAt.getTime() + 14 * 24 * 3600 * 1000),
       leaseExpiresAt: null,
     },
     ctx,

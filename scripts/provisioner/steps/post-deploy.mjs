@@ -13,6 +13,13 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 export async function seedBrand(ctx) {
   const { slug, projectId } = ctx;
   const seedPath = join(root, 'brands', slug, 'seed.catalog.json');
+  // spec.seed (generated catalog from the describe-my-business path) wins
+  // over both the scaffolded file and the preset fallback.
+  if (ctx.preset?.seed) {
+    const { writeFileSync } = await import('node:fs');
+    writeFileSync(seedPath, JSON.stringify(ctx.preset.seed, null, 2) + '\n');
+    ctx.log('generated seed applied');
+  }
   if (!existsSync(seedPath)) {
     // fall back to the preset's seed if the brand folder lacks one
     const presetSeed = join(root, 'presets', ctx.presetId || '', 'seed.catalog.json');

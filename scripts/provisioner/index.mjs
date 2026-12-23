@@ -7,6 +7,7 @@ import { createHostingSite, createWebApp, configureAuth } from './steps/firebase
 import { createStorage } from './steps/storage.mjs';
 import { scaffoldBrand, buildWeb, writeDeployConfig, deploySilo } from './steps/brand-build.mjs';
 import { seedBrand, fixIam, capInstances, setArPolicy, verifyLive } from './steps/post-deploy.mjs';
+import { createOwnerAccess } from './steps/owner-access.mjs';
 import { exportSilo, suspendSilo, archiveSilo } from './steps/lifecycle.mjs';
 
 export const STEPS = {
@@ -27,6 +28,7 @@ export const STEPS = {
   writeDeployConfig,
   deploySilo,        // the long pole (~5-8 min)
   seedBrand,
+  createOwnerAccess, // silo-side owner auth user + staff doc + setup link
   fixIam,            // every deploy strips allUsers invoker — repair
   capInstances,      // trial blast-radius cap
   setArPolicy,

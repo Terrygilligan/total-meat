@@ -55,7 +55,16 @@ export const dailyClientSweep = onSchedule({ region: REGION, schedule: 'every da
         const c = doc.data();
         const id = doc.id;
         try {
-            if (c.status === 'trial') {
+            // 'live' is the pre-2026-12-23 runner's success status — treat as trial
+            // so silos provisioned before the status rename still get swept.
+            if (c.status === 'trial' || c.status === 'live') {
+                // Legacy 'live' docs predate trialEndsAt — backfill from liveAt so
+                // the trial clock starts instead of stranding them forever.
+                if (c.status === 'live' && !c.trialEndsAt) {
+                    const base = c.liveAt ? new Date(c.liveAt).getTime() : Date.now();
+                    await transition(id, { status: 'trial', trialEndsAt: Timestamp.fromMillis(base + 14 * DAY) }, { at: new Date().toISOString(), type: 'trial.backfilled' });
+                    continue;
+                }
                 const days = trialDaysLeft(c);
                 if (days === null)
                     continue;

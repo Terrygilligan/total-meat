@@ -1,10 +1,31 @@
 # Handover — apps/ops frontend (the signup surface)
 
+**STATUS 2026-12-23: BUILT + DEPLOYED.** `apps/ops` is live at
+https://platform-ops.web.app; all 5 ops callables deployed incl.
+`generateSiteDraft`. One known blocker: Vertex publisher-model access on
+`platform-ops-tm` is still provisioning (persistent 404 on every model/region
+despite API enabled + service agent + billing — fresh-project GenAI gate;
+a console visit to Vertex AI Studio on the project is the documented trigger,
+or it self-heals). Everything else e2e-green
+(`scripts/ops-e2e-test.mjs` = 11/12, draft call is the 12th).
+
 Written 2026-12-23 at the clean break: provisioner + control plane + lifecycle
 all proven e2e (commit `4c09c15`). Next build = `apps/ops` — the public-facing
 cafeteria: preset gallery → signup → provisioning status → owner dashboard.
 
 ## The backend is DONE and verified — don't rebuild it
+
+(2026-12-23 backend deltas that landed alongside the frontend: the runner's
+final checkpoint now writes `status:'trial'` + `trialEndsAt` instead of the
+orphaned `'live'` — sweeper treats legacy `'live'` docs as trials and
+backfills `trialEndsAt`; new `createOwnerAccess` step in
+`scripts/provisioner/steps/owner-access.mjs` creates the silo owner account
+idempotently (`getUserByEmail` → `createUser` on `user-not-found`), writes
+`staff/{uid}` `{permissions:['owner'],active:true}` and stores a
+`generatePasswordResetLink` in `ctx.ownerSetupUrl` — **links expire ~1h**, the
+dashboard labels it and falls back to the silo's `/login` forgot-password
+flow; `scaffoldBrand`/`seedBrand` accept `spec.themeCss`/`spec.seed` overrides
+from the clients doc.)
 
 **Registry** = `clients/{slug}` docs on `platform-ops-tm` (Firestore,
 europe-west3). Rules: `allow write: if false` + owner-read only
@@ -79,11 +100,18 @@ provisioned by hand; if email/password isn't on, add via identitytoolkit
    `scripts/provisioner/index.mjs`)
 4. `live` → dashboard: siteUrl, admin URL (`<siteUrl>/admin`), export
    button (`requestExport`), trial countdown (`trialEndsAt`)
-5. Generate path: Gemini draft callable (`generateSiteDraft` — NOT BUILT,
-   spec'd in SELF-SERVICE.md; Vertex Flash-Lite on platform-ops-tm,
-   structured JSON → brandJson+seed draft) + Stitch theme in parallel →
-   `approveDesign` gate → provision on Approve ONLY (decided: provision
-   never runs pre-approval — abandoned-preview churn guard)
+5. Generate path: Gemini draft callable `generateSiteDraft` BUILT
+   (`ops/functions/src/callables/draft.ts`): Vertex REST
+   `generateContent` via `accessToken()` (keyless SA auth, `DRAFT_MODEL`=
+   `gemini-2.5-flash-lite` + `DRAFT_LOCATION`=`europe-west4` params —
+   ew3's catalog doesn't serve flash-lite), `responseMimeType:'application/json'` + schema,
+   Zod-validated `{suggestedPresetId, displayName, tagline{bg,en},
+   themeVars, products[4-6]}` + post-Zod WCAG 4.5:1 luminance clamp on
+   themeVars, `HttpsError('failed-precondition')` on Vertex 403/404.
+   Runtime **Stitch** generation intentionally dropped (flaky Labs API,
+   4-min async, doesn't fit a callable). `approveDesign` gate → provision
+   on Approve ONLY (decided: provision never runs pre-approval —
+   abandoned-preview churn guard)
 
 ## Secrets (placeholders on platform-ops-tm — swap real values at public launch)
 

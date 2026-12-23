@@ -16,10 +16,12 @@ Reading order for any new agent or reviewer:
    shipped 2026-12-22** (product variants, `variableWeight` + `perishableGoods`
    flags, `/terms` + `settings.legal`, DPA template); Phases 4–5 pending.
 9. `docs/SELF-SERVICE.md` — self-service trial spec. **Control plane + silo
-   lifecycle PROVEN e2e 2026-12-23** (platform-ops-tm live, provision→export→
-   suspend→archive verified); ops frontend pending.
-10. `docs/handover/OPS-FRONTEND.md` — contract surfaces for the apps/ops
-    build: callables, clients doc schema, gallery/theme inputs, secrets.
+   lifecycle + ops frontend SHIPPED 2026-12-23** (platform-ops.web.app live;
+   provision→export→suspend→archive verified). Remaining blocker: Vertex
+   publisher-model access on platform-ops-tm still provisioning — see
+   OPS-FRONTEND.md status banner.
+10. `docs/handover/OPS-FRONTEND.md` — contract surfaces + build status for
+    apps/ops: callables, clients doc schema, gallery/theme inputs, secrets.
 
 Supporting docs:
 

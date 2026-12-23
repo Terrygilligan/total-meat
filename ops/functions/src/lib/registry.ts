@@ -5,10 +5,12 @@ import { getFirestore, FieldValue, Timestamp } from 'firebase-admin/firestore';
 export type ClientStatus =
   | 'provisioning' // machine is running; provisioningStep shows where
   | 'trial'        // live, trialEndsAt set
+  | 'live'         // legacy value (pre-2026-12-23 runner wrote this) — treated as trial
   | 'active'       // paid/converted
   | 'suspended'    // hosting off; suspendReason says which way out
   | 'archived'     // project deleted, export kept on control-plane storage
-  | 'deleted';     // record scrubbed (T+37)
+  | 'deleted'      // record scrubbed (T+37)
+  | 'failed';      // runner wedged — a human flips back to 'provisioning' to retry
 
 export type SuspendReason = 'trial_expired' | 'billing_trip';
 
@@ -37,6 +39,7 @@ export interface ClientDoc {
   provisioningStep: string;
   lastError: string | null;
   leaseExpiresAt?: Timestamp;
+  liveAt?: string; // ISO — when the runner finished provisioning
   trialEndsAt?: Timestamp;
   siteUrl?: string;
   exportAt?: string; // latest control-plane export object path
@@ -68,7 +71,7 @@ export async function transition(
 
 export async function countActive(): Promise<number> {
   const snap = await clientsCol()
-    .where('status', 'in', ['provisioning', 'trial', 'active'])
+    .where('status', 'in', ['provisioning', 'trial', 'live', 'active'])
     .get();
   return snap.size;
 }
