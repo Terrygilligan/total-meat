@@ -124,23 +124,35 @@ measured) is *shorter* than silo provisioning (~10-15 min) — run both in
 parallel so the custom theme costs zero extra wall-clock:
 
 ```
-describe business → stitch create message ─┐ parallel
-signup form + options                      ├ ~15 min total
-silo provisioning (project→deploy→seed) ───┘
-→ approve step: mockup preview → ship / regenerate / pick preset
+describe business ─┬→ Gemini draft (content+config)      ~3s
+                   ├→ Stitch theme generation            ~4min (parallel)
+                   ├→ silo provisioning (project→deploy) ~10-15min
+                   └→ review: config + mockup → approve → deploy
 ```
 
-Enablers + edges:
+Two generation engines, two different jobs (decided 2026-12-23):
 
-- **Auto-distiller** (~a day): project API returns `designTheme` —
-  `namedColors{primary,surface,on_surface,…}` + named fonts → mechanical
-  map to `theme.css` tokens + `brand.json fonts`. No eyeballing needed.
-- **Approve step is mandatory** — unreviewed generative output never ships
-  to a live brand; "regenerate" is one more message.
-- **Retry + fallback**: 503s observed on parallel calls → backoff retry,
-  else "pick a preset instead" — Stitch must never block provisioning.
-- **Look only, not content**: seed catalog still comes from the preset —
-  Stitch can't write their menu.
+- **Stitch = the look.** `designTheme.namedColors` + fonts →
+  `theme-draft.css`/`brand.json` via the auto-distiller. ~4 min, parallel
+  to provisioning, zero extra wall-clock.
+- **Gemini structured output = the content** (the part Stitch can't write):
+  `generateSiteDraft` ops callable — business description → constrained
+  JSON `{presetId, palette, heroCopy{bg,en}, products[4-6]}` validated by
+  Zod + `check-seed-i18n` before it becomes the silo's `brand.json`/seed.
+  Flash-Lite pinned via `defineString('DRAFT_MODEL')` — ~€0.003/draft, ~3s.
+  Vertex AI on `platform-ops-tm` (ops SA, no key to manage), europe-west3
+  residency (10% regional surcharge — negligible at signup volume).
+
+Guardrails:
+
+- **Approve step is mandatory** — covers BOTH engines' output;
+  unreviewed generative content never ships to a live brand.
+- **No legal fields** — AI drafts description/hero/catalog only;
+  `settings/shop.legal` trader details stay manual.
+- **Retry + fallback**: Stitch 503s (observed on parallel calls) → backoff,
+  else "pick a preset instead" — generation never blocks provisioning.
+- **Draft-only schema** — object/array/string/number/boolean/enum +
+  server-side revalidation; the model proposes, Zod disposes.
 - **Premium tier, not dependency**: presets always work without Stitch; the
   marketplace pitch "describe your shop, designed site in 15 min" is the
   upsell.
