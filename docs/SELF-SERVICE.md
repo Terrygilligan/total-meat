@@ -190,7 +190,7 @@ provision produces half-baked silos.
 |---|---|
 | Project + Firestore + Blaze + hosting + secrets + deploy + seed + auth config | Fully automatable via REST APIs already proven on this machine |
 | Trial expiry sweep (warn → suspend → export → delete) | Automatable — scheduled function on the control plane |
-| Payments (setup + annual) | Automatable — Stripe/myPOS checkout (prototype had the mock) |
+| Payments (setup + annual) | Automatable — **Paddle** checkout (decided 2026-12-23: merchant-of-record, handles VAT; not Stripe/myPOS) |
 | Trial sender email | Automatable — shared platform sender domain via Brevo |
 | Client data export | Automatable — `backup-firestore` dump → download (the `archived` artifact); CSV formatter = addon |
 | Custom domain | **Guided at conversion, not trial** — registration is manual (client's name), Cloudflare DNS records are API-automatable once the zone exists |
@@ -261,8 +261,14 @@ client-demand-driven.
 
 **v0 target — working self-service in ~2 weeks** (decided 2026-12-22): a real
 visitor lands → preset or describe-business → signup → live custom-styled
-silo on a 14-day trial in ~15 min. Deliberately excluded from v0: Stripe
-(free-beta/manual invoicing), custom domains (`<slug>.web.app` only), the
+silo on a 14-day trial in ~15 min. **Signup is guest-until-verified**
+(decided 2026-12-23): visitors can pick a template and fill the form
+unauthenticated — nothing persists and nothing provisions until they
+authenticate + verify email. **Turnstile** (Cloudflare) gates the
+provision trigger server-side — bot protection without reCAPTCHA's
+privacy/consent baggage. Deliberately excluded from v0: Paddle checkout
+(goes in at trial-end conversion; the trial itself stays free), custom
+domains (`<slug>.web.app` only), the
 billing-breaker chain (v0 substitutes low `maxInstances` + concurrent-trial
 cap ~5 + manual cost-watch — it's a scale safeguard, not a launch gate),
 ownership transfer. **Critical external dependency: file the GCP
@@ -282,18 +288,24 @@ provisioner core (end-to-end throwaway silo proof) + auto-distiller; week 2
    scaffold-from-template, checkpointed state machine, project/resource
    provisioning, deploy runner, IAM/AR hygiene, seeds. (Delivers Phase 4's
    value inside the real shape.)
-3. **Control-plane frontend** (`apps/ops/` sibling to `apps/web/` — shares
+3. **Registry + trial lifecycle** — `clients/{id}` schema, ops callables
+   (`startProvisioning` gated by Turnstile siteverify + verified-email
+   check), sweeper, notification mails, export pipeline to control-plane
+   storage. (Ordered before the frontend per operator decision 2026-12-23 —
+   a real signup can drive the pipeline the day the frontend lands.)
+4. **Control-plane frontend** (`apps/ops/` sibling to `apps/web/` — shares
    `packages/shared` types, `LocalizedText`, presets; deploy IAM/triggers stay
    strictly separate) — marketing + signup + dashboard.
-4. **Trial lifecycle** — registry states, sweeper, notification mails, export
-   pipeline to control-plane storage.
-5. **Billing** — Stripe checkout for setup + annual.
+5. **Billing** — Paddle checkout for setup + annual (merchant-of-record).
 6. **Conversion flows** — domain wizard, IAM handover (billing transfer only
    after it's proven), data export.
 
-**Decided:** 14-day trial; launch templates = weighed-goods + fixed-price
-(the flag combos that already exist), restaurant next via `allergens[]`,
-trades/services after that (booking mode needs only a `serviceRequests`
-intake; callback-only needs none); brochure skipped until a prospect asks;
+**Decided:** 14-day trial; cafeteria ships **all 7 presets** (restaurant,
+trades, retail-bee, collectibles, bakery, beauty-salon, farm-produce —
+mockups committed under `presets/`); launch templates = weighed-goods +
+fixed-price (the flag combos that already exist), restaurant next via
+`allergens[]`, trades/services after that (booking mode needs only a
+`serviceRequests` intake; callback-only needs none); brochure skipped
+until a prospect asks;
 repo layout = `apps/ops/` sibling; ownership = export+handover default,
 billing transfer optional-guided.
