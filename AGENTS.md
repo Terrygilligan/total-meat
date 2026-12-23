@@ -241,10 +241,10 @@ vendor-react/router/i18n manualChunks, hero preload, brand `fonts` <link>s).
   live at https://platform-ops.web.app (signup → verify → provisioning →
   dashboard), 5 callables + sweeper on `platform-ops-tm` (deploy from `ops/`,
   see DEPLOY.md §Ops control plane), `createOwnerAccess` provisioner step
-  mints silo owner logins. Pending: Vertex publisher-model access on
-  platform-ops-tm is still provisioning (fresh-project GenAI gate — every
-  model 404s until it completes; DECISIONS.md 2026-12-23 has the full
-  diagnosis).
+  mints silo owner logins. Pending: Vertex publisher-model access — billing
+  account is flagged prepay-required for Gemini, so every model 404s until
+  prepay credits exist or the account graduates to postpaid (DECISIONS.md
+  2026-12-23 has the full diagnosis; ops console falls back to presets).
 - Known gaps: prod auth contains the `terrythemeat@duck.com` test account with a
   random password.
 - GDPR Art. 17 erasure landed 2026-12-21: `deleteAccount` callable

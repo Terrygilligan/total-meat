@@ -19,6 +19,23 @@ if (!cfg.tokens.expires_at || cfg.tokens.expires_at < Date.now() + 120_000) {
 const P = 'platform-ops-tm';
 const loc = 'europe-west4';
 const model = 'gemini-2.5-flash-lite';
+
+// 1) try enableModel (harmless if already enabled / unsupported for google models)
+const en = await fetch(
+  `https://${loc}-aiplatform.googleapis.com/v1beta1/projects/${P}/publishers/google/models/${model}:enableModel`,
+  {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${at}`,
+      'x-goog-user-project': P,
+      'Content-Type': 'application/json; charset=utf-8',
+    },
+    body: '{}',
+  },
+);
+console.log('enableModel →', en.status, await en.text());
+
+// 2) generateContent probe
 const r = await fetch(
   `https://${loc}-aiplatform.googleapis.com/v1/projects/${P}/locations/${loc}/publishers/google/models/${model}:generateContent`,
   {
@@ -30,4 +47,4 @@ const r = await fetch(
     }),
   },
 );
-console.log('vertex', loc, model, '→', r.status, (await r.text()).slice(0, 300));
+console.log('generateContent →', r.status, await r.text());

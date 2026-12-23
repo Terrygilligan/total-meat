@@ -158,9 +158,10 @@ Params/secrets on `ops/functions`:
 `roles/aiplatform.serviceAgent` on
 `service-866614126936@gcp-sa-aiplatform.iam.gserviceaccount.com`
 (`generateServiceIdentity` creates the agent but does NOT auto-bind the role
-— bind it via setIamPolicy). Even then, fresh projects get persistent
-`Publisher model ... does not have access` 404s until Google's GenAI
-provisioning completes — triggered by a first Vertex AI Studio console
-visit on the project, or by propagation over hours. Verify with
-`scripts/ops-e2e-test.mjs` (step 12 = the live draft call) or
+— bind it via setIamPolicy). With all that done, publisher models still 404
+`does not have access` because the shared billing account
+(`01670C-BAAF2E-8FBC8A`) is flagged **"Prepay billing is required"** for
+Gemini access (AI Studio → Billing) — unblocks when prepay credits exist
+or the account graduates to postpaid. Verify with `scripts/_vprobe.mjs`
+(200 = live), `scripts/ops-e2e-test.mjs` step 12, or
 `scripts/check-ops-iam.mjs` (invoker + OPTIONS audit).

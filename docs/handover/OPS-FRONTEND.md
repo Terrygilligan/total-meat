@@ -2,11 +2,12 @@
 
 **STATUS 2026-12-23: BUILT + DEPLOYED.** `apps/ops` is live at
 https://platform-ops.web.app; all 5 ops callables deployed incl.
-`generateSiteDraft`. One known blocker: Vertex publisher-model access on
-`platform-ops-tm` is still provisioning (persistent 404 on every model/region
-despite API enabled + service agent + billing — fresh-project GenAI gate;
-a console visit to Vertex AI Studio on the project is the documented trigger,
-or it self-heals). Everything else e2e-green
+`generateSiteDraft`. One known blocker: Vertex publisher-model access is
+gated by the **billing account's prepay requirement** — `01670C-BAAF2E-8FBC8A`
+is flagged "Prepay billing is required" for Gemini access, so every model
+404s (`does not have access`) on ops AND prod projects until prepay credits
+exist or Google graduates the account to postpaid. All project-side config
+is done (API, service agent, IAM, AI Logic providers). Everything else e2e-green
 (`scripts/ops-e2e-test.mjs` = 11/12, draft call is the 12th).
 
 Written 2026-12-23 at the clean break: provisioner + control plane + lifecycle
