@@ -85,7 +85,17 @@ export async function provision(ctx, store) {
     : 0;
   const log = (m) => console.log(`[${ctx.projectId || ctx.slug}] ${m}`);
   ctx.log = ctx.log || log;
-  ctx.log(`provisioning from step ${startIdx}/${ORDER.length} (${ORDER[startIdx] || 'done'})`);
+  // Stamp the repo SHA the silo is built from — fleet drift becomes a
+  // registry query (clients where ctx.platformVersion < current).
+  if (!ctx.platformVersion) {
+    const { spawnSync } = await import('node:child_process');
+    const { join, dirname } = await import('node:path');
+    const { fileURLToPath } = await import('node:url');
+    const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+    const r = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root, encoding: 'utf8' });
+    ctx.platformVersion = (r.stdout || '').trim() || 'unknown';
+  }
+  ctx.log(`provisioning from step ${startIdx}/${ORDER.length} (${ORDER[startIdx] || 'done'}) @ ${ctx.platformVersion}`);
   for (let i = startIdx; i < ORDER.length; i++) {
     const name = ORDER[i];
     try {
