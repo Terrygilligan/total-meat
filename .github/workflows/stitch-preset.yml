@@ -5,7 +5,7 @@ name: stitch-preset
 # Deliberately workflow_dispatch, not schedule: output is generative, so
 # re-running replaces a curated mockup with a new (not better) roll.
 
-on:
+"on":
   workflow_dispatch:
     inputs:
       slug:
