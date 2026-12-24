@@ -78,7 +78,7 @@ jobs:
           gh pr create --title "preset: ${{ github.event.inputs.title }}" \
             --body "Stitch-generated mockup for \`presets/${{ github.event.inputs.slug }}/\` (screen \`$SCREEN\` in project \`$STITCH_PROJECT\`).
 
-Review the mockup, then either merge or iterate in Stitch and regenerate.
+          Review the mockup, then either merge or iterate in Stitch and regenerate.
 
-- [ ] Palette/type worth distilling to \`theme-draft.css\`?
-- [ ] Keep, iterate, or reject?"
+          - [ ] Palette/type worth distilling to \`theme-draft.css\`?
+          - [ ] Keep, iterate, or reject?"

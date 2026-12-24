@@ -67,7 +67,7 @@ jobs:
           gh pr create --title "preset: $slugs" \
             --body "Stitch-generated mockups (project 15946607357404941192).
 
-Review each mockup, then merge or iterate in Stitch and regenerate.
+          Review each mockup, then merge or iterate in Stitch and regenerate.
 
-- [ ] Palette/type worth distilling to theme-draft.css?
-- [ ] Keep, iterate, or reject?"
+          - [ ] Palette/type worth distilling to theme-draft.css?
+          - [ ] Keep, iterate, or reject?"
