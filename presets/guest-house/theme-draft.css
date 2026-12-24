@@ -1,0 +1,42 @@
+/**
+ * guest-house — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: Playfair Display, Inter.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #F7F9F8;
+  --bg-raised: #FFFFFF;
+  --bg-sunken: #EFF3F1;
+  --bg-hover: #E3EAE6;
+  --surface-paper: #2F6B4F;
+  --surface-paper-ink: #FFFFFF;
+
+  --ink: #171C1A;
+  --ink-muted: #3F4A44;
+  --ink-faint: #6C7872;
+
+  --accent-primary: #22523B;
+  --accent-primary-hover: #1c4330;
+  --accent-primary-ink: #FFFFFF;
+
+  --accent-ember: #4A5E54;
+  --accent-ember-ink: #FFFFFF;
+
+  --accent-herb: #4A5E54;
+
+  --line: #D0DBD5;
+  --line-strong: #6C7872;
+
+  --status-success: #4A5E54;
+  --status-warn: #b45309;
+  --status-error: #BA1A1A;
+  --status-info: #22523B;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  --font-display: 'Playfair Display', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}

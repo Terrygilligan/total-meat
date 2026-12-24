@@ -32,6 +32,7 @@ const PRESET_IDS = [
     'estate-lettings', 'estate-premium', 'florist', 'fitness-studio',
     'dental-clinic', 'barber', 'patisserie', 'garage', 'welder', 'courier',
     'taxi', 'cleaning', 'dogwalker',
+    'guest-house', 'coffee-roastery', 'greengrocer',
 ];
 // Mirror of packages/shared ALLERGENS (EU FIC 1169/2011) — ops functions
 // don't compile packages/shared; the enum is stable.

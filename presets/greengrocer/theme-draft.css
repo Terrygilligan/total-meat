@@ -1,0 +1,42 @@
+/**
+ * greengrocer — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: Nunito, PT Sans.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #F9FBF9;
+  --bg-raised: #FFFFFF;
+  --bg-sunken: #F1F5EB;
+  --bg-hover: #EBEFE5;
+  --surface-paper: #2E7D32;
+  --surface-paper-ink: #FFFFFF;
+
+  --ink: #181D17;
+  --ink-muted: #40493D;
+  --ink-faint: #707A6C;
+
+  --accent-primary: #1B6D24;
+  --accent-primary-hover: #16591e;
+  --accent-primary-ink: #FFFFFF;
+
+  --accent-ember: #476644;
+  --accent-ember-ink: #FFFFFF;
+
+  --accent-herb: #476644;
+
+  --line: #BFCABA;
+  --line-strong: #707A6C;
+
+  --status-success: #476644;
+  --status-warn: #b45309;
+  --status-error: #BA1A1A;
+  --status-info: #1B6D24;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 20px;
+
+  --font-display: 'Nunito', sans-serif;
+  --font-body: 'PT Sans', 'Segoe UI', system-ui, sans-serif;
+}

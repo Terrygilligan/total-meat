@@ -243,6 +243,33 @@ export const PRESETS: Preset[] = [
     brandJson: { features: bookingFlags(false) },
     settings: bookingSettings(false),
   },
+  {
+    slug: 'guest-house',
+    name: 'Вила Слънчев Бряг — guest house',
+    blurb: 'Room cards with лв/нощ, availability calendar, amenity chips.',
+    mode: 'catalog',
+    seeded: false,
+    brandJson: { features: catalogFlags },
+    settings: catalogSettings,
+  },
+  {
+    slug: 'coffee-roastery',
+    name: 'Кафе Ростерия Аромат — coffee roastery',
+    blurb: 'Origin cards with tasting notes, subscription strip, brew guide.',
+    mode: 'shop',
+    seeded: false,
+    brandJson: { features: shopFlags(false, false) },
+    settings: shopSettings(false),
+  },
+  {
+    slug: 'greengrocer',
+    name: 'Зеленчукова Борса — greengrocer',
+    blurb: 'Per-kg produce grid, seasonal strip, delivery slots, weighed goods.',
+    mode: 'shop',
+    seeded: false,
+    brandJson: { features: shopFlags(true, true) },
+    settings: shopSettings(true),
+  },
 ];
 
 export const presetById = (slug: string | null): Preset | undefined =>

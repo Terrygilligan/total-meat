@@ -34,6 +34,9 @@ Each folder holds `mockup.html` (the Stitch screen, self-contained),
 | `taxi/` | Long-distance taxi (ТрансферПро) | booking, fixed routes |
 | `cleaning/` | Cleaning service (Блясък и Ред) | booking, home-size tiers |
 | `dogwalker/` | Dog walker (Лапи на Разходка) | booking, recurring schedule |
+| `guest-house/` | Guest house (Вила Слънчев Бряг) | catalog, rooms + availability |
+| `coffee-roastery/` | Coffee roastery (Кафе Ростерия Аромат) | shop, subscriptions + origins |
+| `greengrocer/` | Greengrocer (Зеленчукова Борса) | shop + `variableWeight`, per-kg |
 
 ## Regenerating / adding a preset
 

@@ -1,0 +1,42 @@
+/**
+ * coffee-roastery — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: Cormorant Garamond, PT Sans.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #FFF8F5;
+  --bg-raised: #FFFFFF;
+  --bg-sunken: #FBF2EE;
+  --bg-hover: #F5ECE8;
+  --surface-paper: #6F4E37;
+  --surface-paper-ink: #FFFFFF;
+
+  --ink: #1E1B19;
+  --ink-muted: #50453E;
+  --ink-faint: #82746D;
+
+  --accent-primary: #553722;
+  --accent-primary-hover: #462d1c;
+  --accent-primary-ink: #FFFFFF;
+
+  --accent-ember: #6D5B4F;
+  --accent-ember-ink: #FFFFFF;
+
+  --accent-herb: #6D5B4F;
+
+  --line: #D4C3BA;
+  --line-strong: #82746D;
+
+  --status-success: #6D5B4F;
+  --status-warn: #b45309;
+  --status-error: #BA1A1A;
+  --status-info: #553722;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 20px;
+
+  --font-display: 'Cormorant Garamond', sans-serif;
+  --font-body: 'PT Sans', 'Segoe UI', system-ui, sans-serif;
+}
