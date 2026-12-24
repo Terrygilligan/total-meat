@@ -1,0 +1,42 @@
+/**
+ * welder — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: Mulish, Instrument Sans.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #F8F9FA;
+  --bg-raised: #FFFFFF;
+  --bg-sunken: #F3F4F6;
+  --bg-hover: #E5E7EB;
+  --surface-paper: #F26522;
+  --surface-paper-ink: #260D00;
+
+  --ink: #111827;
+  --ink-muted: #4B5563;
+  --ink-faint: #6B7280;
+
+  --accent-primary: #B84200;
+  --accent-primary-hover: #973600;
+  --accent-primary-ink: #FFFFFF;
+
+  --accent-ember: #4B5563;
+  --accent-ember-ink: #FFFFFF;
+
+  --accent-herb: #4B5563;
+
+  --line: #E5E7EB;
+  --line-strong: #6B7280;
+
+  --status-success: #4B5563;
+  --status-warn: #b45309;
+  --status-error: #BA1A1A;
+  --status-info: #B84200;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  --font-display: 'Mulish', sans-serif;
+  --font-body: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+}

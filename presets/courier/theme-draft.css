@@ -1,0 +1,42 @@
+/**
+ * courier — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: Mulish, Instrument Sans.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #F7FAF9;
+  --bg-raised: #FFFFFF;
+  --bg-sunken: #F1F4F4;
+  --bg-hover: #EBEEEE;
+  --surface-paper: #00696B;
+  --surface-paper-ink: #FFFFFF;
+
+  --ink: #181C1C;
+  --ink-muted: #3E4949;
+  --ink-faint: #6E7979;
+
+  --accent-primary: #004F51;
+  --accent-primary-hover: #004142;
+  --accent-primary-ink: #FFFFFF;
+
+  --accent-ember: #476364;
+  --accent-ember-ink: #FFFFFF;
+
+  --accent-herb: #476364;
+
+  --line: #D5DFDE;
+  --line-strong: #6E7979;
+
+  --status-success: #476364;
+  --status-warn: #b45309;
+  --status-error: #BA1A1A;
+  --status-info: #004F51;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  --font-display: 'Mulish', sans-serif;
+  --font-body: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+}

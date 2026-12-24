@@ -28,6 +28,9 @@ Each folder holds `mockup.html` (the Stitch screen, self-contained),
 | `dental-clinic/` | Dental clinic (Дентал Кер) | booking |
 | `barber/` | Barbershop (Барбер Класик) | booking, dark hero + slots |
 | `patisserie/` | Patisserie (Сладкарница Макарон) | shop, custom-cake orders |
+| `garage/` | Auto garage (АвтоСервиз Мастер) | booking + estimates, slots |
+| `welder/` | Welder (МеталАрт Заварки) | booking + quote requests |
+| `courier/` | Courier (ДоставиБГ) | booking, fixed tiers + tracking |
 
 ## Regenerating / adding a preset
 
