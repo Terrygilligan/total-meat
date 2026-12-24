@@ -1,4 +1,5 @@
 name: stitch-preset
+# triggers: workflow_dispatch (re-push to refresh trigger index)
 
 # Manual preset generation: prompt → Stitch screen → presets/<slug>/ → PR.
 # Deliberately workflow_dispatch, not schedule: output is generative, so
