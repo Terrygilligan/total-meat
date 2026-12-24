@@ -152,7 +152,10 @@ Params/secrets on `ops/functions`:
   until public launch; `.secret.local` carries the CF always-pass test key —
   never upload it as a real secret).
 
-`generateSiteDraft` prerequisites on platform-ops-tm:
+`generateSiteDraft` runs on `DRAFT_PROVIDER` — **`cfai` (current)** =
+Cloudflare Workers AI free tier via REST (needs only Secret Manager
+`CF_AI_TOKEN`, a dashboard-created Workers AI token on acct `81ad5ec…`;
+~10k neurons/day). **`vertex` (dormant)** = Gemini on platform-ops-tm:
 `aiplatform.googleapis.com` enabled, `roles/aiplatform.user` on
 `866614126936-compute@developer.gserviceaccount.com`,
 `roles/aiplatform.serviceAgent` on
@@ -163,5 +166,5 @@ Params/secrets on `ops/functions`:
 (`01670C-BAAF2E-8FBC8A`) is flagged **"Prepay billing is required"** for
 Gemini access (AI Studio → Billing) — unblocks when prepay credits exist
 or the account graduates to postpaid. Verify with `scripts/_vprobe.mjs`
-(200 = live), `scripts/ops-e2e-test.mjs` step 12, or
+(200 = live), `scripts/ops-draft-live-test.mjs` (prod draft call), or
 `scripts/check-ops-iam.mjs` (invoker + OPTIONS audit).

@@ -1,14 +1,15 @@
 # Handover — apps/ops frontend (the signup surface)
 
-**STATUS 2026-12-23: BUILT + DEPLOYED.** `apps/ops` is live at
+**STATUS 2026-12-24: BUILT + DEPLOYED + DRAFT LIVE.** `apps/ops` is live at
 https://platform-ops.web.app; all 5 ops callables deployed incl.
-`generateSiteDraft`. One known blocker: Vertex publisher-model access is
-gated by the **billing account's prepay requirement** — `01670C-BAAF2E-8FBC8A`
-is flagged "Prepay billing is required" for Gemini access, so every model
-404s (`does not have access`) on ops AND prod projects until prepay credits
-exist or Google graduates the account to postpaid. All project-side config
-is done (API, service agent, IAM, AI Logic providers). Everything else e2e-green
-(`scripts/ops-e2e-test.mjs` = 11/12, draft call is the 12th).
+`generateSiteDraft` — **working via `DRAFT_PROVIDER=cfai`** (Cloudflare
+Workers AI free tier, llama-3.3-70b, token in Secret Manager `CF_AI_TOKEN`).
+The Vertex path remains dormant: publisher-model access is gated by the
+**billing account's prepay requirement** — `01670C-BAAF2E-8FBC8A` is flagged
+"Prepay billing is required" for Gemini access, so every model 404s on ops
+AND prod projects until prepay credits exist or Google graduates the account.
+All project-side Vertex config is done (API, service agent, IAM, AI Logic
+providers) — flipping back is `DRAFT_PROVIDER=vertex`, no code change.
 
 Written 2026-12-23 at the clean break: provisioner + control plane + lifecycle
 all proven e2e (commit `4c09c15`). Next build = `apps/ops` — the public-facing

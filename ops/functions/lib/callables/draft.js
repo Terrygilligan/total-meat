@@ -6,8 +6,11 @@
 // publisher-model catalog is regional: ew3 serves only gemini-2.5-flash /
 // gemini-3.5-flash, while europe-west4 serves flash-lite — so the REST call
 // targets DRAFT_LOCATION (still EU). ~€0.003/draft.
+// DRAFT_PROVIDER=cfai switches to Cloudflare Workers AI REST (free tier
+// ~10k neurons/day — the billing account is prepay-gated for Gemini, so
+// cfai is the working path until prepay/postpaid access exists).
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
-import { defineString } from 'firebase-functions/params';
+import { defineString, defineSecret } from 'firebase-functions/params';
 import { logger } from 'firebase-functions/v2';
 import { z } from 'zod';
 import { requireVerified } from '../lib/auth.js';
@@ -16,6 +19,11 @@ const REGION = 'europe-west3';
 const PROJECT = 'platform-ops-tm';
 const draftModel = defineString('DRAFT_MODEL', { default: 'gemini-2.5-flash-lite' });
 const draftLocation = defineString('DRAFT_LOCATION', { default: 'europe-west4' });
+const draftProvider = defineString('DRAFT_PROVIDER', { default: 'vertex' });
+const cfAiToken = defineSecret('CF_AI_TOKEN');
+// Workers AI REST — account id is not a secret (appears in dashboard URLs).
+const CF_ACCOUNT = '81ad5ec01426ebdd01f561559d39dc41';
+const CF_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 // Mirror of the platform's preset catalogue — keep in sync with
 // apps/ops/src/presets/catalog.ts and presets/<slug> dirs.
 const PRESET_IDS = [
@@ -40,7 +48,8 @@ const THEME_VARS = [
 ];
 const localized = z.object({ bg: z.string().min(1).max(160), en: z.string().min(1).max(160) });
 const draftSchema = z.object({
-    suggestedPresetId: z.enum(PRESET_IDS),
+    // LLMs decorate enum values (":bakery", "Bakery") — normalize before match.
+    suggestedPresetId: z.preprocess((v) => String(v).trim().toLowerCase().replace(/[^a-z0-9-]/g, ''), z.enum(PRESET_IDS)),
     displayName: z.string().min(1).max(60),
     tagline: localized,
     themeVars: z
@@ -52,9 +61,16 @@ const draftSchema = z.object({
         .array(z.object({
         name: localized,
         description: localized,
-        pricePerUnit: z.number().positive().max(10000),
-        unit: z.enum(['kg', 'piece']),
-        allergens: z.array(z.enum(ALLERGENS)).default([]),
+        pricePerUnit: z.coerce.number().positive().max(10000),
+        // llama returns local units ("буханка", "шт") — map to the enum
+        // rather than failing the whole draft.
+        unit: z.preprocess((v) => {
+            const s = String(v).trim().toLowerCase();
+            return ['kg', 'кг', 'kilogram', 'kilo'].includes(s) ? 'kg' : 'piece';
+        }, z.enum(['kg', 'piece'])),
+        allergens: z.preprocess((v) => Array.isArray(v)
+            ? v.filter((a) => ALLERGENS.includes(String(a)))
+            : [], z.array(z.enum(ALLERGENS))),
     }))
         .min(2)
         .max(6),
@@ -127,12 +143,7 @@ Given the business description, return JSON with:
 - tagline: short slogan in BOTH Bulgarian (bg) and English (en)
 - themeVars: CSS palette as #rrggbb hex. --bg-* are page surfaces, --ink* are text colors, --accent-* is the primary action color. Palettes should match the business's mood (artisanal, clinical, premium...). Text must contrast strongly with backgrounds.
 - products: 4-6 realistic catalog items for the business, name+description in bg AND en, pricePerUnit in EUR, unit kg|piece, allergens from the EU 14-allergen enum (empty array if none).`;
-export const generateSiteDraft = onCall({ region: REGION }, async (request) => {
-    requireVerified(request);
-    const data = (request.data || {});
-    const prompt = String(data.prompt || '').trim();
-    if (prompt.length < 10 || prompt.length > 2000)
-        throw new HttpsError('invalid-argument', 'describe your business in 10-2000 characters');
+async function draftViaVertex(prompt, temperature) {
     const model = draftModel.value();
     const location = draftLocation.value();
     const url = `https://${location}-aiplatform.googleapis.com/v1/projects/${PROJECT}` +
@@ -152,7 +163,7 @@ export const generateSiteDraft = onCall({ region: REGION }, async (request) => {
                 generationConfig: {
                     responseMimeType: 'application/json',
                     responseSchema,
-                    temperature: data.attempt ? Math.min(0.4 + data.attempt * 0.2, 1) : 0.7,
+                    temperature,
                 },
             }),
         });
@@ -175,12 +186,79 @@ export const generateSiteDraft = onCall({ region: REGION }, async (request) => {
         logger.error('vertex error', { status: res.status, body: (await res.text()).slice(0, 300) });
         throw new HttpsError('unavailable', 'draft generation failed — try again');
     }
+    const j = (await res.json());
+    return j.candidates?.[0]?.content?.parts?.[0]?.text || '';
+}
+async function draftViaWorkersAi(prompt, temperature) {
+    const url = `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/ai/run/${CF_MODEL}`;
+    const call = (response_format) => fetch(url, {
+        method: 'POST',
+        headers: {
+            Authorization: `Bearer ${cfAiToken.value()}`,
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            messages: [
+                { role: 'system', content: SYSTEM },
+                { role: 'user', content: `Business description:\n${prompt}` },
+            ],
+            temperature,
+            // default max_tokens truncates mid-JSON — drafts need ~2k
+            max_tokens: 3072,
+            response_format,
+        }),
+    });
+    let res;
+    try {
+        // guided JSON schema; retry with plain json_object if the model build
+        // doesn't take the schema form
+        res = await call({ type: 'json_schema', json_schema: { name: 'site_draft', schema: responseSchema } });
+        if (res.status === 400)
+            res = await call({ type: 'json_object' });
+    }
+    catch (e) {
+        logger.error('cfai fetch failed', { error: String(e).slice(0, 200) });
+        throw new HttpsError('unavailable', 'draft service unreachable — try again');
+    }
+    if (res.status === 401 || res.status === 403) {
+        logger.error('cfai auth denied', { body: (await res.text()).slice(0, 300) });
+        throw new HttpsError('failed-precondition', 'draft service not provisioned on the control plane');
+    }
+    if (!res.ok) {
+        logger.error('cfai error', { status: res.status, body: (await res.text()).slice(0, 300) });
+        throw new HttpsError('unavailable', 'draft generation failed — try again');
+    }
+    // Workers AI returns OpenAI chat.completion inside the CF envelope when
+    // called with messages; with guided JSON it may instead return the parsed
+    // object in result.response — normalize both to a JSON string.
+    const j = (await res.json());
+    const r0 = j.result?.response;
+    if (typeof r0 === 'string')
+        return r0;
+    if (r0 && typeof r0 === 'object')
+        return JSON.stringify(r0);
+    return j.result?.choices?.[0]?.message?.content || '';
+}
+export const generateSiteDraft = onCall({ region: REGION, secrets: [cfAiToken] }, async (request) => {
+    requireVerified(request);
+    const data = (request.data || {});
+    const prompt = String(data.prompt || '').trim();
+    if (prompt.length < 10 || prompt.length > 2000)
+        throw new HttpsError('invalid-argument', 'describe your business in 10-2000 characters');
+    const provider = draftProvider.value();
+    const temperature = data.attempt ? Math.min(0.4 + data.attempt * 0.2, 1) : 0.7;
+    const text = provider === 'cfai' ? await draftViaWorkersAi(prompt, temperature) : await draftViaVertex(prompt, temperature);
     let raw;
     try {
-        const j = (await res.json());
-        raw = JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text || 'null');
+        // llama sometimes wraps output in ```json fences or adds prose around the
+        // object — trim to the outermost braces before parsing.
+        const cleaned = text.replace(/```[a-z]*/gi, '');
+        const start = cleaned.indexOf('{');
+        const end = cleaned.lastIndexOf('}');
+        raw = JSON.parse(start >= 0 && end > start ? cleaned.slice(start, end + 1) : 'null');
     }
     catch {
+        logger.warn('draft unparseable', { text: String(text).slice(0, 300) });
         throw new HttpsError('internal', 'draft returned unparseable output — try again');
     }
     const parsed = draftSchema.safeParse(raw);
