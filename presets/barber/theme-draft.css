@@ -1,0 +1,42 @@
+/**
+ * barber — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: Playfair Display, Inter.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #121316;
+  --bg-raised: #16181D;
+  --bg-sunken: #1B1E24;
+  --bg-hover: #21252C;
+  --surface-paper: #4D2B0B;
+  --surface-paper-ink: #FFDCC2;
+
+  --ink: #F2F0EC;
+  --ink-muted: #B8BCC6;
+  --ink-faint: #7B818B;
+
+  --accent-primary: #E79A56;
+  --accent-primary-hover: #bd7e47;
+  --accent-primary-ink: #241200;
+
+  --accent-ember: #D8B08F;
+  --accent-ember-ink: #2E1C0E;
+
+  --accent-herb: #D8B08F;
+
+  --line: #323742;
+  --line-strong: #7B818B;
+
+  --status-success: #D8B08F;
+  --status-warn: #b45309;
+  --status-error: #FFB4AB;
+  --status-info: #E79A56;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+
+  --font-display: 'Playfair Display', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}

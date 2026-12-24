@@ -81,10 +81,7 @@ jobs:
           git add "presets/${{ github.event.inputs.slug }}/"
           git commit -m "preset(${{ github.event.inputs.slug }}): Stitch mockup — ${{ github.event.inputs.title }}"
           git push origin "$BRANCH"
-          gh pr create --title "preset: ${{ github.event.inputs.title }}" \
-            --body "Stitch-generated mockup for \`presets/${{ github.event.inputs.slug }}/\` (screen \`$SCREEN\` in project \`$STITCH_PROJECT\`).
-
-          Review the mockup, then either merge or iterate in Stitch and regenerate.
-
-          - [ ] Palette/type worth distilling to \`theme-draft.css\`?
-          - [ ] Keep, iterate, or reject?"
+          # This repo blocks GITHUB_TOKEN from opening PRs (Actions setting)
+          # — the branch push is the deliverable; open the PR by hand or
+          # merge FETCH_HEAD locally.
+          echo "::notice title=Preset branch pushed::Review & merge: https://github.com/Terrygilligan/total-meat/pull/new/$BRANCH"

@@ -17,11 +17,28 @@ Each folder holds `mockup.html` (the Stitch screen, self-contained),
 | `trades-service/` | Plumber / electrician (Майстор Плюс) | booking + `serviceRequests` callback intake |
 | `retail-bee/` | Fixed-price retail (Медена Ската) | shop + variants + pickup |
 | `collectibles/` | Stamps / coins (Фила-Колект) | shop + `stockQty: 1` culture, grade as variant |
+| `bakery/` | Bakery (Златна Кора) | shop, order-for-tomorrow |
+| `beauty-salon/` | Beauty salon (Салон Елеганс) | booking, weekly slots |
+| `farm-produce/` | Farm produce (Зелена Нива) | shop + `variableWeight` |
+| `estate-residential/` | Estate agency (ДомВек) | catalog |
+| `estate-lettings/` | Estate lettings (РентМастер) | catalog |
+| `estate-premium/` | Premium estates (Престиж Естейтс) | catalog, dark |
+| `florist/` | Florist (Цветя Розалия) | shop, same-day |
+| `fitness-studio/` | Fitness studio (Студио Пулс) | booking |
+| `dental-clinic/` | Dental clinic (Дентал Кер) | booking |
+| `barber/` | Barbershop (Барбер Класик) | booking, dark hero + slots |
+| `patisserie/` | Patisserie (Сладкарница Макарон) | shop, custom-cake orders |
 
 ## Regenerating / adding a preset
 
 Authoring-time only — never called during provisioning (Stitch is a Labs
 product; committed artifacts have zero runtime dependency).
+
+Canonical path: `gh workflow run stitch-preset -f slug=<slug> -f title=<title>
+-f prompt=<prompt>` — the workflow generates + screenshots and pushes
+`preset/<slug>-<ts>`; review and merge it (Actions can't open PRs on this
+repo, so the run always ends "failed" after the push — check for the branch).
+Manual recipe for reference:
 
 ```bash
 export STITCH_API_KEY=AQ…            # API key (not an OAuth code)
