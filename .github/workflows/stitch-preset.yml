@@ -40,11 +40,17 @@ jobs:
           PROMPT: ${{ github.event.inputs.prompt }}
         run: |
           mkdir -p "presets/${{ github.event.inputs.slug }}"
-          RESP=$(npx --yes @google/stitch create message \
-            --project "$STITCH_PROJECT" --wait --wait-timeout 280 \
-            --content "$PROMPT" --json)
-          echo "$RESP" | tail -c 400
-          SCREEN=$(echo "$RESP" | jq -r '.data.screens[0].id')
+          # Stitch create-message is flaky: ~half the replies are chat-only
+          # (no screens[]). Retry once with a harder imperative nudge.
+          for i in 1 2; do
+            [ "$i" = "2" ] && PROMPT="Actually generate the screen now — do not describe it: $PROMPT"
+            RESP=$(npx --yes @google/stitch create message \
+              --project "$STITCH_PROJECT" --wait --wait-timeout 280 \
+              --content "$PROMPT" --json)
+            echo "$RESP" | tail -c 1500
+            SCREEN=$(echo "$RESP" | jq -r '[.. | objects | .screens? // empty | .[] | .id][0] // empty')
+            [ -n "$SCREEN" ] && break
+          done
           test -n "$SCREEN" && test "$SCREEN" != "null"
           echo "screen=$SCREEN" >> "$GITHUB_OUTPUT"
 
