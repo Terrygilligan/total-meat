@@ -31,6 +31,9 @@ Each folder holds `mockup.html` (the Stitch screen, self-contained),
 | `garage/` | Auto garage (АвтоСервиз Мастер) | booking + estimates, slots |
 | `welder/` | Welder (МеталАрт Заварки) | booking + quote requests |
 | `courier/` | Courier (ДоставиБГ) | booking, fixed tiers + tracking |
+| `taxi/` | Long-distance taxi (ТрансферПро) | booking, fixed routes |
+| `cleaning/` | Cleaning service (Блясък и Ред) | booking, home-size tiers |
+| `dogwalker/` | Dog walker (Лапи на Разходка) | booking, recurring schedule |
 
 ## Regenerating / adding a preset
 

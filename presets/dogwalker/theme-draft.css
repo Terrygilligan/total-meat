@@ -1,0 +1,42 @@
+/**
+ * dogwalker — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: Nunito, Inter.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #F8FAF7;
+  --bg-raised: #FFFFFF;
+  --bg-sunken: #EFF5EE;
+  --bg-hover: #E3EDE1;
+  --surface-paper: #2F732A;
+  --surface-paper-ink: #FFFFFF;
+
+  --ink: #181D17;
+  --ink-muted: #404B3F;
+  --ink-faint: #6E7B6D;
+
+  --accent-primary: #255E21;
+  --accent-primary-hover: #1e4d1b;
+  --accent-primary-ink: #FFFFFF;
+
+  --accent-ember: #4D5E4B;
+  --accent-ember-ink: #FFFFFF;
+
+  --accent-herb: #4D5E4B;
+
+  --line: #D0DDD0;
+  --line-strong: #6E7B6D;
+
+  --status-success: #4D5E4B;
+  --status-warn: #b45309;
+  --status-error: #BA1A1A;
+  --status-info: #255E21;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  --font-display: 'Nunito', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}

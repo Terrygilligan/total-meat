@@ -33,6 +33,7 @@ const PRESET_IDS = [
   'bakery', 'beauty-salon', 'farm-produce', 'estate-residential',
   'estate-lettings', 'estate-premium', 'florist', 'fitness-studio',
   'dental-clinic', 'barber', 'patisserie', 'garage', 'welder', 'courier',
+  'taxi', 'cleaning', 'dogwalker',
 ] as const;
 
 // Mirror of packages/shared ALLERGENS (EU FIC 1169/2011) — ops functions

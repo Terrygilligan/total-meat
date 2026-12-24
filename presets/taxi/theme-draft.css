@@ -1,0 +1,42 @@
+/**
+ * taxi — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: Manrope, Inter.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #F8F9FC;
+  --bg-raised: #FFFFFF;
+  --bg-sunken: #F1F3F9;
+  --bg-hover: #E8EBF4;
+  --surface-paper: #3B4FD8;
+  --surface-paper-ink: #FFFFFF;
+
+  --ink: #161925;
+  --ink-muted: #444A5E;
+  --ink-faint: #71788E;
+
+  --accent-primary: #2B3BB8;
+  --accent-primary-hover: #233097;
+  --accent-primary-ink: #FFFFFF;
+
+  --accent-ember: #4B526E;
+  --accent-ember-ink: #FFFFFF;
+
+  --accent-herb: #4B526E;
+
+  --line: #D6DBE8;
+  --line-strong: #71788E;
+
+  --status-success: #4B526E;
+  --status-warn: #b45309;
+  --status-error: #BA1A1A;
+  --status-info: #2B3BB8;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  --font-display: 'Manrope', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}

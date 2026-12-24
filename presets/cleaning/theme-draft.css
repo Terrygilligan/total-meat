@@ -1,0 +1,42 @@
+/**
+ * cleaning — distilled from Stitch design system (scripts/distill-theme.mjs).
+ * Fonts referenced: Manrope, Inter.
+ * Self-host .woff2 under brands/<brand>/assets/fonts/ before shipping —
+ * Google Fonts <link>s leak visitor IP (see AGENTS.md tracker rule).
+ */
+:root {
+  --bg-base: #F7FAF9;
+  --bg-raised: #FFFFFF;
+  --bg-sunken: #EFF5F4;
+  --bg-hover: #E4EEEC;
+  --surface-paper: #0A7869;
+  --surface-paper-ink: #FFFFFF;
+
+  --ink: #161D1B;
+  --ink-muted: #3E4B48;
+  --ink-faint: #6B7A77;
+
+  --accent-primary: #086357;
+  --accent-primary-hover: #075147;
+  --accent-primary-ink: #FFFFFF;
+
+  --accent-ember: #455E5A;
+  --accent-ember-ink: #FFFFFF;
+
+  --accent-herb: #455E5A;
+
+  --line: #D0DDD9;
+  --line-strong: #6B7A77;
+
+  --status-success: #455E5A;
+  --status-warn: #b45309;
+  --status-error: #BA1A1A;
+  --status-info: #086357;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  --font-display: 'Manrope', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
