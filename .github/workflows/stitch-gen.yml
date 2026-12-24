@@ -1,0 +1,73 @@
+name: stitch-gen
+
+# Push-triggered preset generator: commit request files under
+# presets/requests/<slug>.json ({slug,title,prompt}) → workflow runs Stitch
+# for each, screenshots the mockup, opens ONE PR with all results and
+# deletes the request files. Exists because workflow_dispatch trigger
+# indexing is broken on this repo (dispatch API 422s despite valid file).
+# Sequential loop on purpose — parallel Stitch create calls 503.
+
+"on":
+  push:
+    paths:
+      - 'presets/requests/*.json'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Generate screens via Stitch
+        env:
+          STITCH_API_KEY: ${{ secrets.STITCH_API_KEY }}
+          STITCH_PROJECT: '15946607357404941192'
+        run: |
+          for f in presets/requests/*.json; do
+            slug=$(jq -r .slug "$f")
+            prompt=$(jq -r .prompt "$f")
+            echo "== $slug =="
+            mkdir -p "presets/$slug"
+            RESP=$(npx --yes @google/stitch create message \
+              --project "$STITCH_PROJECT" --wait --wait-timeout 280 \
+              --content "$prompt" --json)
+            echo "$RESP" | tail -c 300
+            SCREEN=$(echo "$RESP" | jq -r '.data.screens[0].id')
+            test -n "$SCREEN" && test "$SCREEN" != "null"
+            npx --yes @google/stitch download screen "$SCREEN" \
+              --project "$STITCH_PROJECT" --json
+            mv node_*.html "presets/$slug/mockup.html"
+            google-chrome --headless --disable-gpu \
+              --screenshot="presets/$slug/mockup.png" \
+              --window-size=1400,2400 --virtual-time-budget=15000 \
+              "file://$PWD/presets/$slug/mockup.html"
+          done
+
+      - name: Open PR with the presets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          slugs=$(jq -r .slug presets/requests/*.json | tr '\n' ' ' | sed 's/ $//')
+          BRANCH="preset/batch-$(date +%s)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          for f in presets/requests/*.json; do git rm -q "$f"; done
+          git add presets/
+          git commit -m "preset: Stitch mockups — $slugs"
+          git push origin "$BRANCH"
+          gh pr create --title "preset: $slugs" \
+            --body "Stitch-generated mockups (project 15946607357404941192).
+
+Review each mockup, then merge or iterate in Stitch and regenerate.
+
+- [ ] Palette/type worth distilling to theme-draft.css?
+- [ ] Keep, iterate, or reject?"
